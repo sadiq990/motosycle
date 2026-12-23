@@ -3,6 +3,10 @@
 ## Flow
 
 ```
+App -> LevelSelect (level list)
+ |  -> GameSession (one ride, signals: finished, crashed, next, levels, skip)
+ +---- LevelCatalog, PlayerProgress
+
 PlayerInput -> GameSession -> Motorcycle -> BikeWheel x2, BikeChassis
                    |              |
                    |              +-- signals: crashed, landed
@@ -15,6 +19,12 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 
 | Script | Responsibility |
 |---|---|
+| `app/app.gd` | Switches between the level list and a ride, and records results |
+| `progress/player_progress.gd` | Best times, crashes, and skips, and their file |
+| `level/level_catalog.gd` | Playing order and which levels are open |
+| `level/sky_palette.gd` | Colors of one sky |
+| `ui/level_select.gd`, `level_card.gd` | Level list, and one level in it |
+| `ui/medal_badge.gd` | Draws a medal |
 | `bike/bike_tuning.gd` | Handling numbers, as a resource |
 | `bike/bike_wheel.gd` | Contact, suspension, drive, and brake for one wheel |
 | `bike/bike_chassis.gd` | Mass setup and rider contact |
@@ -29,7 +39,7 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 | `input/touch_controls.gd` | Thumb pads that press the same actions as the keyboard |
 | `input/haptics.gd` | Vibration for events |
 | `settings/game_settings.gd` | Player preferences and their file |
-| `level/level_data.gd` | One level: shape, surfaces, obstacles, checkpoints, finish |
+| `level/level_data.gd` | One level: shape, surfaces, obstacles, checkpoints, finish, sky, and medal times |
 | `level/surface_type.gd`, `surface_zone.gd` | A kind of ground, and where it starts |
 | `level/obstacle_placement.gd` | Which obstacle goes where |
 | `level/course.gd` | Places markers and obstacles, tracks progress |
@@ -57,6 +67,10 @@ Sounds come from `Tools/make_sounds.py` and play on the `Effects` bus. A limiter
 
 Pausing uses `SceneTree.paused`. The pads keep running while paused, because a finger may lift during the pause.
 
+## Progress
+
+`GameSession` does not know about progress or other levels. It reports with signals, and `App` writes to `PlayerProgress`. Results are stored under each level's `id`, so levels can be reordered but an `id` must never change after release. The file is written beside the old one and then swapped, so an interrupted save cannot damage earlier results.
+
 ## Fixed timestep
 
 Physics runs at 240 Hz regardless of display rate. Rendering reads the latest state. Because 240 is a whole multiple of 60 and 120, each frame on an iPhone covers the same number of ticks, so interpolation is off. If a display rate that does not divide 240 matters later, turn on `physics/common/physics_interpolation` and call `reset_physics_interpolation()` on spawn.
@@ -78,4 +92,12 @@ Up to 16 ticks can run per frame, so the game keeps real speed down to 15 fps.
 2. Add at least one surface zone. The first also covers everything before it.
 3. Add obstacles from `scenes/obstacles/`.
 4. Place checkpoints on level ground, clear of obstacles, and set `finish_x`. Leave about 2,000 px after the finish so the end wall stays off screen.
-5. Assign the level to `level` on the `Main` scene, and give it autopilot tests like those for the proving ground.
+5. Fill in `id`, `title`, `idea` (short enough for a card), `sky`, and the medal times, and add the level to `levels/catalog.tres`.
+6. Add it to `PLANS` in `tests/test_runner.gd` with a `_test_level_...` function, and look for places to get stuck: `tests/find_dead_ends.gd -- <id>`. The bike has no reverse.
+
+Lessons from the first ten:
+
+- Give steps taller than about 20 px a 45 degree face. The rear wheel cannot climb a vertical one from a standstill.
+- Keep water gaps wider than 200 px. The bike can wedge across a narrower one.
+- Two sharp crests need at least 60 px of level ground between them, or almost no speed works.
+- Check slow riders as well as fast ones, and each checkpoint for enough run-up.

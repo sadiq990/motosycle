@@ -3,8 +3,8 @@ config_version=5
 [application]
 
 config/name="Gravity Rush"
-config/version="0.4.0"
-run/main_scene="res://scenes/main.tscn"
+config/version="0.5.0"
+run/main_scene="res://scenes/app.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 boot_splash/bg_color=Color(0.941, 0.914, 0.859, 1)
 boot_splash/show_image=false

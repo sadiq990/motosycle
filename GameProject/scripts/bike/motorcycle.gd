@@ -8,6 +8,12 @@ signal landed(impact_speed: float, air_time: float)
 
 ## Contact gaps shorter than this are bumps, not jumps.
 const MIN_AIR_TIME: float = 0.15
+## Lying still on the bars or tail, with no rider contact, is also a crash.
+## Without this the player could be stuck with no way on.
+const OVERTURNED_TIME: float = 0.8
+## So is hanging on the frame at an edge while the engine moves nothing.
+const STRANDED_TIME: float = 2.0
+const RESTING_SPEED: float = 60.0
 
 @export var tuning: BikeTuning
 
@@ -25,6 +31,8 @@ var rider_lean: float = 0.0
 var ragdoll: RiderRagdoll
 
 var _engine_throttle: float = 0.0
+var _overturned_time: float = 0.0
+var _stranded_time: float = 0.0
 var _previous_velocity: Vector2 = Vector2.ZERO
 
 @onready var chassis: BikeChassis = $Chassis
@@ -42,6 +50,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_update_rider(delta)
 	_update_air_state(delta)
+	_check_stuck(delta)
 	rear_wheel.apply_suspension()
 	front_wheel.apply_suspension()
 	if _engine_throttle > 0.0:
@@ -108,6 +117,16 @@ func _update_air_state(delta: float) -> void:
 		landed.emit(maxf(-_previous_velocity.dot(wheel.contact_normal), 0.0), air_time)
 	is_airborne = false
 	air_time = 0.0
+
+
+func _check_stuck(delta: float) -> void:
+	var is_resting: bool = chassis.linear_velocity.length() < RESTING_SPEED
+	var is_over: bool = chassis.global_transform.y.y < 0.0
+	_overturned_time = _overturned_time + delta if is_resting and is_over else 0.0
+	var is_hanging: bool = throttle > 0.5 and chassis.get_contact_count() > 0
+	_stranded_time = _stranded_time + delta if is_resting and is_hanging else 0.0
+	if _overturned_time >= OVERTURNED_TIME or _stranded_time >= STRANDED_TIME:
+		crash()
 
 
 func _apply_lean() -> void:

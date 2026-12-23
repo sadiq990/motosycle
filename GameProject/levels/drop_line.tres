@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_data.gd" id="level"]
+[ext_resource type="Script" path="res://scripts/level/surface_zone.gd" id="zone"]
+[ext_resource type="Resource" path="res://resources/skies/late.tres" id="sky"]
+[ext_resource type="Resource" path="res://resources/surfaces/rock.tres" id="rock"]
+[ext_resource type="Resource" path="res://resources/surfaces/water.tres" id="water"]
+
+[sub_resource type="Resource" id="zone_0"]
+script = ExtResource("zone")
+start_x = -500.0
+surface = ExtResource("rock")
+
+[sub_resource type="Resource" id="zone_1"]
+script = ExtResource("zone")
+start_x = 7734.0
+surface = ExtResource("water")
+
+[sub_resource type="Resource" id="zone_2"]
+script = ExtResource("zone")
+start_x = 7942.0
+surface = ExtResource("rock")
+
+[resource]
+script = ExtResource("level")
+id = &"drop_line"
+title = "Drop Line"
+idea = "Brake early"
+gold_time = 20.5
+silver_time = 25.5
+bronze_time = 35.0
+sky = ExtResource("sky")
+points = PackedVector2Array(-500, 0, 600, 0, 1300, 230, 1800, 230, 2320, 500, 2770, 500, 3190, 770, 3390, 770, 3540, 725, 3960, 985, 4410, 985, 4411, 1055, 4711, 1055, 4712, 1125, 5012, 1125, 5013, 1195, 5313, 1195, 5563, 1195, 5983, 1525, 6163, 1525, 6293, 1445, 6423, 1525, 6873, 1525, 7333, 1885, 7593, 1885, 7733, 1845, 7734, 2045, 7942, 2045, 7943, 1875, 8393, 1875, 8773, 2175, 8953, 2175, 9333, 2495, 9493, 2495, 9613, 2425, 9733, 2495, 10033, 2495, 10533, 2695, 10733, 2695, 11433, 2695, 13833, 2695)
+corners = PackedInt32Array(8, 9, 10, 11, 12, 13, 14, 15, 19, 20, 21, 25, 26, 27, 28, 33, 34, 35)
+zones = Array[ExtResource("zone")]([SubResource("zone_0"), SubResource("zone_1"), SubResource("zone_2")])
+checkpoints = PackedFloat32Array(2570, 4210, 6673, 8193)
+finish_x = 11433.0

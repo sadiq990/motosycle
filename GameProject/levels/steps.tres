@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_data.gd" id="level"]
+[ext_resource type="Script" path="res://scripts/level/surface_zone.gd" id="zone"]
+[ext_resource type="Resource" path="res://resources/skies/day.tres" id="sky"]
+[ext_resource type="Script" path="res://scripts/level/obstacle_placement.gd" id="obstacle"]
+[ext_resource type="Resource" path="res://resources/surfaces/rock.tres" id="rock"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/crate.tscn" id="crate"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/ledge_high.tscn" id="ledge_high"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/ledge_low.tscn" id="ledge_low"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/log.tscn" id="log"]
+
+[sub_resource type="Resource" id="zone_0"]
+script = ExtResource("zone")
+start_x = -500.0
+surface = ExtResource("rock")
+
+[sub_resource type="Resource" id="obstacle_0"]
+script = ExtResource("obstacle")
+scene = ExtResource("ledge_low")
+x = 750.0
+lift = 0.0
+
+[sub_resource type="Resource" id="obstacle_1"]
+script = ExtResource("obstacle")
+scene = ExtResource("ledge_low")
+x = 1300.0
+lift = 0.0
+
+[sub_resource type="Resource" id="obstacle_2"]
+script = ExtResource("obstacle")
+scene = ExtResource("ledge_high")
+x = 1700.0
+lift = 0.0
+
+[sub_resource type="Resource" id="obstacle_3"]
+script = ExtResource("obstacle")
+scene = ExtResource("log")
+x = 4824.0
+lift = 0.0
+
+[sub_resource type="Resource" id="obstacle_4"]
+script = ExtResource("obstacle")
+scene = ExtResource("crate")
+x = 7808.0
+lift = 0.0
+
+[sub_resource type="Resource" id="obstacle_5"]
+script = ExtResource("obstacle")
+scene = ExtResource("crate")
+x = 7808.0
+lift = 36.0
+
+[resource]
+script = ExtResource("level")
+id = &"steps"
+title = "Steps"
+idea = "Lift the front wheel"
+gold_time = 26.0
+silver_time = 32.5
+bronze_time = 44.0
+sky = ExtResource("sky")
+points = PackedVector2Array(-500, 0, 600, 0, 800, 0, 1300, 0, 1700, 0, 2200, 0, 2224, -24, 2554, -24, 2578, -48, 2908, -48, 2932, -72, 3262, -72, 3462, -72, 3496, -106, 3816, -106, 3850, -140, 4170, -140, 4204, -174, 4524, -174, 4724, -174, 5224, -174, 5225, -140, 5485, -140, 5486, -106, 5746, -106, 5747, -72, 6007, -72, 6008, -38, 6268, -38, 6418, -38, 6446, -66, 6646, -66, 6674, -94, 6874, -94, 6902, -122, 7102, -122, 7130, -150, 7330, -150, 7358, -178, 7558, -178, 7808, -178, 8208, -178, 8244, -214, 8664, -214, 8704, -254, 9104, -254, 9132, -282, 9302, -282, 9336, -316, 9506, -316, 9546, -356, 9716, -356, 9916, -356, 10616, -96, 11316, -96, 13716, -96)
+corners = PackedInt32Array(5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 20, 21, 22, 23, 24, 25, 26, 27, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50)
+zones = Array[ExtResource("zone")]([SubResource("zone_0")])
+obstacles = Array[ExtResource("obstacle")]([SubResource("obstacle_0"), SubResource("obstacle_1"), SubResource("obstacle_2"), SubResource("obstacle_3"), SubResource("obstacle_4"), SubResource("obstacle_5")])
+checkpoints = PackedFloat32Array(2000, 4524, 6268, 8904)
+finish_x = 11316.0

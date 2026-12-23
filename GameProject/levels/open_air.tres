@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_data.gd" id="level"]
+[ext_resource type="Script" path="res://scripts/level/surface_zone.gd" id="zone"]
+[ext_resource type="Resource" path="res://resources/skies/day.tres" id="sky"]
+[ext_resource type="Resource" path="res://resources/surfaces/rock.tres" id="rock"]
+
+[sub_resource type="Resource" id="zone_0"]
+script = ExtResource("zone")
+start_x = -500.0
+surface = ExtResource("rock")
+
+[resource]
+script = ExtResource("level")
+id = &"open_air"
+title = "Open Air"
+idea = "Match the landing"
+gold_time = 20.0
+silver_time = 25.0
+bronze_time = 34.0
+sky = ExtResource("sky")
+points = PackedVector2Array(-500, 0, 600, 0, 920, -70, 1120, -70, 1500, 0, 2000, 0, 2320, -90, 2650, -90, 3070, 0, 3520, 0, 3860, -100, 3950, -30, 4150, -30, 4570, 70, 5120, 70, 5460, -30, 5700, 90, 5920, 90, 6100, 30, 6220, 30, 6680, 220, 7280, 220, 7620, 90, 7900, 250, 8140, 250, 8360, 170, 8480, 170, 8960, 430, 9460, 430, 9780, 280, 10200, 610, 10460, 650, 10910, 650, 11230, 500, 11750, 900, 12010, 940, 12310, 940, 13010, 940, 15410, 940)
+corners = PackedInt32Array(2, 3, 6, 7, 10, 15, 19, 22, 26, 29, 30, 33, 34)
+zones = Array[ExtResource("zone")]([SubResource("zone_0")])
+checkpoints = PackedFloat32Array(3320, 6930)
+finish_x = 13010.0

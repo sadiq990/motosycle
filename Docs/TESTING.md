@@ -6,7 +6,7 @@ Run everything from Git Bash:
 bash Tools/test.sh
 ```
 
-It imports the project, checks that every script compiles, and runs each physics test in its own headless Godot process, four at a time. It takes about 30 seconds here and exits with 1 on any failure. Logs go to `Tests-output/`.
+It imports the project, checks that every script compiles, and runs each physics test in its own headless Godot process, six at a time. It takes about a minute here and exits with 1 on any failure. Logs go to `Tests-output/`.
 
 ## What is covered
 
@@ -34,6 +34,12 @@ It imports the project, checks that every script compiles, and runs each physics
 | `crash_throws_the_rider`, `retry_removes_the_thrown_rider` | The thrown rider holds together and leaves nothing behind |
 | `dust_*`, `camera_shake_settles` | Effects match the surface and end |
 | `sounds_loop_and_have_no_clipping` | Sound files are technically clean. It cannot judge how they sound. |
+| `level_*` | Each level can be ridden for gold without a crash, and from every checkpoint to the next |
+| `holding_gas_is_not_enough` | Level 2 and levels 4 to 10 stop a rider who only holds the gas |
+| `levels_are_well_formed` | Names, medal order, run-out, and markers on level ground |
+| `water_*`, `lying_*`, `hanging_*` | Water and a bike that cannot go on end the attempt |
+| `medals_*`, `progress_*`, `levels_unlock_*` | Medals match the shown time, results survive a restart and bad data, and levels open in order |
+| `app_*`, `skip_*`, `level_list_*` | List, ride, result, next level, and skip work, and fit every screen |
 | `finishes_from_checkpoint_*`, `slow_rider_finishes` | No checkpoint or low speed leaves the rider stuck |
 
 ## Frame rate independence
@@ -45,7 +51,18 @@ FPS=144 bash Tools/test.sh
 
 On 2026-12-23 the proving ground run ended at the same position and time (8559.138 px, 14.842 s) at 30, 60, 120, and 144 fps.
 
+## Places to get stuck
+
+```bash
+Tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --path GameProject \
+    --script res://tests/find_dead_ends.gd -- the_gap 400
+```
+
+It starts the bike at rest every 400 px and reports each place where neither riding on, leaning, nor crashing ends the situation. On 2026-12-23 it found none in the ten levels at a spacing of 400 to 700 px, so spots between those points are not covered.
+
 ## Looking at it
+
+`tests/capture_levels.gd` takes the same options and saves the level list, the panels, and two views of every level.
 
 `tests/capture.gd` rides the track in a real window and saves screenshots. Add `phone` after the folder for the shape, margins, and touch controls of an iPhone with a notch. The window ignores input, so typing elsewhere cannot disturb it. On a GeForce GT 730 the median and 95th percentile frame times were both 16.7 ms, limited by VSync.
 
@@ -62,3 +79,6 @@ On 2026-12-23 the proving ground run ended at the same position and time (8559.1
 3. Can you correct a bad takeoff in the air?
 4. Does the bike feel heavy, light, or right?
 5. Did you want another try?
+6. Which level felt too hard for its place in the list, and where in it?
+7. Did you notice what each level was teaching?
+8. Is gold hard but possible?

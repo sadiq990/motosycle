@@ -34,9 +34,11 @@
 - [ ] A person tries the touch controls with two thumbs
 - [ ] First run on a real iPhone. Do this early: it is the largest unknown.
 
-## Phase 5: Content
-- [ ] Ten levels, each with one new idea (listed in the GDD)
-- [ ] Level select, medals, saved progress
+## Phase 5: Content (built, awaiting playtest)
+- [x] Ten levels, each with one new idea (listed in the GDD)
+- [x] Level select, medals, saved progress
+- [x] Skip offered after ten crashes on a level
+- [ ] Adjust difficulty and medal times after people have ridden the levels
 
 ## Phase 6: Release
 - [ ] Credits screen with the Barlow license text

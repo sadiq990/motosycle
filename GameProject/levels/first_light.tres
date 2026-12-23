@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_data.gd" id="level"]
+[ext_resource type="Script" path="res://scripts/level/surface_zone.gd" id="zone"]
+[ext_resource type="Resource" path="res://resources/skies/dawn.tres" id="sky"]
+[ext_resource type="Resource" path="res://resources/surfaces/rock.tres" id="rock"]
+
+[sub_resource type="Resource" id="zone_0"]
+script = ExtResource("zone")
+start_x = -500.0
+surface = ExtResource("rock")
+
+[resource]
+script = ExtResource("level")
+id = &"first_light"
+title = "First Light"
+idea = "Throttle and brake"
+gold_time = 14.5
+silver_time = 18.0
+bronze_time = 24.5
+sky = ExtResource("sky")
+points = PackedVector2Array(-500, 0, 600, 0, 950, -40, 1300, 0, 1625, -55, 1950, 0, 2200, 0, 2500, -80, 2800, 0, 3200, 70, 3550, 10, 3900, 70, 4200, 70, 4700, -40, 4950, -40, 5400, 80, 5680, 10, 5960, 80, 6220, 10, 6480, 80, 6680, 80, 7100, -10, 7480, 30, 7900, -60, 8600, 140, 8850, 80, 9100, 140, 9800, 140, 12200, 140)
+corners = PackedInt32Array()
+zones = Array[ExtResource("zone")]([SubResource("zone_0")])
+checkpoints = PackedFloat32Array(4050)
+finish_x = 9800.0

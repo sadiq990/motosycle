@@ -17,6 +17,8 @@
 | Soil, ramps, and ledges | `#1C313A` |
 | Ground edge, grass, far limbs | `#2F4A50` |
 | Sun | `#FBF6EA` |
+| Water | `#3D6470` |
+| Gold, silver, bronze | `#D3A02C`, `#93A5AA`, `#A8734A` |
 | Bike and jersey | `#F2541B` |
 | Orange in shade | `#C73F10` |
 | Boots, plates, and panels | `#F0E9DB` |
@@ -24,6 +26,10 @@
 | Interface text | `#14232A` |
 
 Orange means "you". It is used for the bike and for the one primary action on a screen, and nowhere else.
+
+## Skies
+
+The colors above are the "day" sky. Dawn, overcast, and late sun shift the sky, ridges, and sun in `resources/skies/`, so neighbouring levels feel different. All four stay pale and cool to neutral, and the ground never changes, so the rideable edge reads the same everywhere.
 
 ## Shape
 
@@ -36,6 +42,8 @@ Orange means "you". It is used for the bike and for the one primary action on a 
 
 - One typeface with two weights: Barlow SemiBold for the clock, titles, and buttons, and Medium for the rest. Digits use fixed width.
 - Spacing in multiples of 8.
+- Medals show one, two, or three peaks, so rank never depends on color.
+- A level card draws the real track. The card with orange ground is the one to ride next.
 - During a ride, show only time, speed, and restart.
 
 ## Motion

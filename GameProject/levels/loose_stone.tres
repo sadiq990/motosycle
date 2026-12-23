@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_data.gd" id="level"]
+[ext_resource type="Script" path="res://scripts/level/surface_zone.gd" id="zone"]
+[ext_resource type="Resource" path="res://resources/skies/overcast.tres" id="sky"]
+[ext_resource type="Resource" path="res://resources/surfaces/gravel.tres" id="gravel"]
+[ext_resource type="Resource" path="res://resources/surfaces/ice.tres" id="ice"]
+[ext_resource type="Resource" path="res://resources/surfaces/rock.tres" id="rock"]
+
+[sub_resource type="Resource" id="zone_0"]
+script = ExtResource("zone")
+start_x = -500.0
+surface = ExtResource("rock")
+
+[sub_resource type="Resource" id="zone_1"]
+script = ExtResource("zone")
+start_x = 600.0
+surface = ExtResource("gravel")
+
+[sub_resource type="Resource" id="zone_2"]
+script = ExtResource("zone")
+start_x = 4460.0
+surface = ExtResource("rock")
+
+[sub_resource type="Resource" id="zone_3"]
+script = ExtResource("zone")
+start_x = 4860.0
+surface = ExtResource("ice")
+
+[sub_resource type="Resource" id="zone_4"]
+script = ExtResource("zone")
+start_x = 6120.0
+surface = ExtResource("rock")
+
+[sub_resource type="Resource" id="zone_5"]
+script = ExtResource("zone")
+start_x = 7270.0
+surface = ExtResource("gravel")
+
+[sub_resource type="Resource" id="zone_6"]
+script = ExtResource("zone")
+start_x = 9950.0
+surface = ExtResource("ice")
+
+[sub_resource type="Resource" id="zone_7"]
+script = ExtResource("zone")
+start_x = 11150.0
+surface = ExtResource("rock")
+
+[resource]
+script = ExtResource("level")
+id = &"loose_stone"
+title = "Loose Stone"
+idea = "Plan for low grip"
+gold_time = 21.5
+silver_time = 27.0
+bronze_time = 36.5
+sky = ExtResource("sky")
+points = PackedVector2Array(-500, 0, 600, 0, 1100, 0, 1450, -60, 1800, 0, 2360, -130, 2660, -130, 3080, 0, 3640, -150, 3900, -150, 4460, 0, 4860, 0, 5260, 0, 5860, 90, 6120, 90, 6180, 90, 6330, -5, 6480, 90, 6640, 90, 6780, 5, 6920, 90, 7270, 90, 7770, 200, 8470, 10, 8720, 10, 9020, -70, 9280, -50, 9700, 80, 9950, 80, 10150, 80, 10850, 270, 11150, 270, 11210, 270, 11360, 170, 11510, 270, 11570, 270, 11720, 170, 11870, 270, 12120, 270, 12820, 270, 15220, 270)
+corners = PackedInt32Array(15, 16, 17, 18, 19, 20, 25, 26, 32, 33, 34, 35, 36, 37)
+zones = Array[ExtResource("zone")]([SubResource("zone_0"), SubResource("zone_1"), SubResource("zone_2"), SubResource("zone_3"), SubResource("zone_4"), SubResource("zone_5"), SubResource("zone_6"), SubResource("zone_7")])
+checkpoints = PackedFloat32Array(4660, 7100)
+finish_x = 12820.0

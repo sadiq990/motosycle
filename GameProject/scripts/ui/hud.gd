@@ -8,14 +8,21 @@ signal restart_requested
 ## Continue from the last checkpoint, if there is one.
 signal retry_requested
 signal pause_requested
+signal next_requested
+signal levels_requested
+## The player has crashed often enough to be offered a way past.
+signal skip_requested
 
 const PIXELS_PER_METRE: float = 86.0
 const TOAST_TIME: float = 1.2
+const TITLE_TIME: float = 2.4
 const FADE_TIME: float = 0.16
 const PANEL_RISE: float = 24.0
 
 var _toast_tween: Tween
 var _panel_tween: Tween
+## What the main button of the panel means right now.
+var _primary_signal: Signal = retry_requested
 
 @onready var _time: Label = %Time
 @onready var _speed: Label = %Speed
@@ -26,6 +33,9 @@ var _panel_tween: Tween
 @onready var _detail: Label = %PanelDetail
 @onready var _primary: Button = %Primary
 @onready var _secondary: Button = %Secondary
+@onready var _skip: Button = %Skip
+@onready var _levels: Button = %Levels
+@onready var _medal: MedalBadge = %Medal
 @onready var _touch: TouchControls = %TouchControls
 
 @onready var pause_menu: PauseMenu = %PauseMenu
@@ -34,8 +44,10 @@ var _panel_tween: Tween
 func _ready() -> void:
 	(%Restart as Button).pressed.connect(restart_requested.emit)
 	(%Pause as Button).pressed.connect(pause_requested.emit)
-	_primary.pressed.connect(retry_requested.emit)
+	_primary.pressed.connect(func() -> void: _primary_signal.emit())
 	_secondary.pressed.connect(restart_requested.emit)
+	_skip.pressed.connect(skip_requested.emit)
+	_levels.pressed.connect(levels_requested.emit)
 	_toast.hide()
 	show_riding()
 	# "--touch" lets a mouse try the touch controls on a computer.
@@ -79,19 +91,58 @@ func show_crashed(has_checkpoint: bool) -> void:
 			"Back to checkpoint" if has_checkpoint else "Try again", has_checkpoint)
 
 
-func show_finished(seconds: float, is_clean: bool) -> void:
-	_show_panel(format_time(seconds),
-			"Finished without a retry" if is_clean else "Finished", "Ride again", false)
+func show_finished(seconds: float, is_clean: bool, level: LevelData) -> void:
+	var medal: LevelData.Medal = level.medal_for(seconds)
+	var lines: PackedStringArray = ["Finished without a retry" if is_clean else "Finished"]
+	if level.gold_time > 0.0:
+		lines[0] = "%s. %s" % [LevelData.MEDAL_TITLES[medal], lines[0]]
+		if medal < LevelData.Medal.GOLD:
+			var next := (medal + 1) as LevelData.Medal
+			lines.append("%s at %s" % [
+					LevelData.MEDAL_TITLES[next], format_time(level.medal_time(next))])
+	_show_panel(format_time(seconds), "\n".join(lines), "Ride again", false)
+	_medal.medal = medal
+	_medal.visible = medal != LevelData.Medal.NONE
+
+
+## Adds what only the level list knows to the finish panel.
+func offer_levels(has_next: bool, is_best: bool) -> void:
+	_levels.show()
+	if is_best:
+		_detail.text = "New best. " + _detail.text
+	if has_next:
+		_primary.text = "Next level"
+		_primary_signal = next_requested
+		_secondary.text = "Ride again"
+		_secondary.show()
+
+
+## Adds a way past a level that has stopped being fun.
+func offer_skip() -> void:
+	_skip.show()
+
+
+## Does what the main button does, for keyboards.
+func press_primary() -> void:
+	_primary.pressed.emit()
 
 
 func show_checkpoint(number: int, total: int) -> void:
+	_show_toast("Checkpoint %d of %d" % [number, total], TOAST_TIME)
+
+
+func show_title(title: String, idea: String) -> void:
+	_show_toast("%s: %s" % [title, idea.to_lower()], TITLE_TIME)
+
+
+func _show_toast(text: String, duration: float) -> void:
 	if _toast_tween:
 		_toast_tween.kill()
-	_toast.text = "Checkpoint %d of %d" % [number, total]
+	_toast.text = text
 	_toast.modulate.a = 1.0
 	_toast.show()
 	_toast_tween = create_tween()
-	_toast_tween.tween_property(_toast, "modulate:a", 0.0, FADE_TIME).set_delay(TOAST_TIME)
+	_toast_tween.tween_property(_toast, "modulate:a", 0.0, FADE_TIME).set_delay(duration)
 	_toast_tween.tween_callback(_toast.hide)
 
 
@@ -117,7 +168,12 @@ func _show_panel(title: String, detail: String, primary: String, has_secondary: 
 	_detail.text = detail
 	_detail.visible = not detail.is_empty()
 	_primary.text = primary
+	_primary_signal = retry_requested
+	_secondary.text = "Start over"
 	_secondary.visible = has_secondary
+	_skip.hide()
+	_levels.hide()
+	_medal.hide()
 	_panel.show()
 	_animate_panel()
 

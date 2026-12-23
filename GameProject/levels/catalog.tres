@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="LevelCatalog" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_catalog.gd" id="catalog"]
+[ext_resource type="Script" path="res://scripts/level/level_data.gd" id="level"]
+[ext_resource type="Resource" path="res://levels/first_light.tres" id="first_light"]
+[ext_resource type="Resource" path="res://levels/long_shadow.tres" id="long_shadow"]
+[ext_resource type="Resource" path="res://levels/open_air.tres" id="open_air"]
+[ext_resource type="Resource" path="res://levels/loose_stone.tres" id="loose_stone"]
+[ext_resource type="Resource" path="res://levels/washboard.tres" id="washboard"]
+[ext_resource type="Resource" path="res://levels/steps.tres" id="steps"]
+[ext_resource type="Resource" path="res://levels/the_gap.tres" id="the_gap"]
+[ext_resource type="Resource" path="res://levels/backbone.tres" id="backbone"]
+[ext_resource type="Resource" path="res://levels/drop_line.tres" id="drop_line"]
+[ext_resource type="Resource" path="res://levels/ridge_run.tres" id="ridge_run"]
+
+[resource]
+script = ExtResource("catalog")
+levels = Array[ExtResource("level")]([ExtResource("first_light"), ExtResource("long_shadow"), ExtResource("open_air"), ExtResource("loose_stone"), ExtResource("washboard"), ExtResource("steps"), ExtResource("the_gap"), ExtResource("backbone"), ExtResource("drop_line"), ExtResource("ridge_run")])

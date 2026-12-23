@@ -23,8 +23,36 @@ const TESTS: PackedStringArray = [
 	"clock_does_not_jitter",
 	"touch_pads_press_actions", "touch_survives_crash_and_pause", "swapped_touch_sides",
 	"pause_stops_everything", "app_switch_pauses_the_ride", "settings_are_saved",
-	"settings_take_effect", "safe_area_margins"]
+	"settings_take_effect", "safe_area_margins",
+	"level_first_light", "level_long_shadow", "level_open_air", "level_loose_stone",
+	"level_washboard", "level_steps", "level_the_gap", "level_backbone", "level_drop_line",
+	"level_ridge_run", "holding_gas_is_not_enough", "levels_are_well_formed",
+	"medals_follow_time", "water_ends_the_ride", "lying_overturned_is_a_crash",
+	"hanging_at_an_edge_is_a_crash",
+	"progress_is_saved", "levels_unlock_in_order", "app_records_and_moves_on",
+	"skip_is_offered_after_ten_crashes", "level_list_fits_screens"]
 
+## Speeds that ride each level well, as pairs of distance and target speed.
+const PLANS: Dictionary[String, PackedVector2Array] = {
+	"first_light": [Vector2(0, 950)],
+	"long_shadow": [Vector2(0, 950)],
+	"open_air": [Vector2(0, 950)],
+	"loose_stone": [
+		Vector2(0, 900), Vector2(4500, 650), Vector2(6900, 900), Vector2(10400, 650)],
+	"washboard": [Vector2(0, 950)],
+	"steps": [Vector2(0, 950)],
+	"the_gap": [
+		Vector2(0, 640), Vector2(3500, 700), Vector2(6400, 600), Vector2(6900, 900),
+		Vector2(8200, 900), Vector2(10700, 600), Vector2(11200, 800)],
+	"backbone": [
+		Vector2(0, 557), Vector2(2560, 579), Vector2(4950, 410), Vector2(6390, 586),
+		Vector2(8900, 497)],
+	"drop_line": [
+		Vector2(0, 689), Vector2(793, 709), Vector2(2169, 801), Vector2(3321, 856),
+		Vector2(4954, 497), Vector2(5720, 604), Vector2(6812, 591), Vector2(8932, 799),
+		Vector2(9876, 733), Vector2(10709, 592)],
+	"ridge_run": [Vector2(0, 800)],
+}
 var _failures: int = 0
 var _checks: int = 0
 var _world: Node2D
@@ -192,6 +220,18 @@ func _test_frame_contact_is_not_a_crash() -> bool:
 		frame_touched = frame_touched or bike.chassis.get_contact_count() > 0
 	_check("frame touched the crest", frame_touched)
 	_check("no crash", not bike.is_crashed)
+	return true
+
+
+## Hanging on the frame at an edge offers no way on, so it ends the attempt.
+func _test_hanging_at_an_edge_is_a_crash() -> bool:
+	var session: GameSession = _start_session("the_gap")
+	session.bike.position = Vector2(6180, session.terrain.height_at(6180.0) - 86.0)
+	session.rider = FullGas.new()
+	await _seconds(1.0)
+	_check("rocking is allowed for a while", not session.bike.is_crashed)
+	await _seconds(5.0)
+	_check("then the attempt ends", session.bike.is_crashed)
 	return true
 
 
@@ -830,6 +870,326 @@ func _test_safe_area_margins() -> bool:
 	return true
 
 
+func _test_level_first_light() -> bool:
+	return await _ride_level("first_light")
+
+
+func _test_level_long_shadow() -> bool:
+	return await _ride_level("long_shadow")
+
+
+func _test_level_open_air() -> bool:
+	return await _ride_level("open_air")
+
+
+func _test_level_loose_stone() -> bool:
+	return await _ride_level("loose_stone")
+
+
+func _test_level_washboard() -> bool:
+	return await _ride_level("washboard")
+
+
+func _test_level_steps() -> bool:
+	return await _ride_level("steps")
+
+
+func _test_level_the_gap() -> bool:
+	return await _ride_level("the_gap")
+
+
+func _test_level_backbone() -> bool:
+	return await _ride_level("backbone")
+
+
+func _test_level_drop_line() -> bool:
+	return await _ride_level("drop_line")
+
+
+func _test_level_ridge_run() -> bool:
+	return await _ride_level("ridge_run")
+
+
+## Rides the whole level, then from each checkpoint to the next. Together this
+## shows that no checkpoint leaves the rider without enough run-up.
+func _ride_level(id: String) -> bool:
+	var session: GameSession = _start_session(id)
+	await _seconds(0.5)
+	var pilot := Autopilot.new(session)
+	pilot.plan = PLANS[id]
+	session.rider = pilot
+	var error: float = 0.0
+	var ticks: int = 0
+	while ticks < 60 * TICKS and not session.bike.is_crashed and not session.is_finished:
+		await physics_frame
+		ticks += 1
+		error = maxf(error, _joint_error(session.bike))
+	print("INFO %s x=%.3f time=%.3fs" % [
+			id, session.bike.chassis.global_position.x, session.elapsed])
+	_check("finished without a crash", session.is_finished and not session.bike.is_crashed)
+	_check("earns gold", session.level.medal_for(session.elapsed) == LevelData.Medal.GOLD)
+	_check_range("joint error px", error, 0.0, 14.0)
+	for i: int in session.level.checkpoints.size():
+		var is_last: bool = i == session.level.checkpoints.size() - 1
+		var goal: float = (session.level.finish_x if is_last
+				else session.level.checkpoints[i + 1])
+		session.restart()
+		session.course.update_progress(session.level.checkpoints[i])
+		session.retry()
+		ticks = 0
+		while (ticks < 30 * TICKS and not session.bike.is_crashed
+				and session.bike.rear_wheel.global_position.x < goal):
+			await physics_frame
+			ticks += 1
+		_check("goes on from checkpoint %d" % (i + 1),
+				session.bike.rear_wheel.global_position.x >= goal)
+	return true
+
+
+## Levels 1 and 3 forgive this. The rest must ask for more.
+func _test_holding_gas_is_not_enough() -> bool:
+	for id: String in ["long_shadow", "loose_stone", "washboard", "steps", "the_gap", "backbone",
+			"drop_line", "ridge_run"]:
+		var session: GameSession = _start_session(id)
+		await _seconds(0.5)
+		session.rider = FullGas.new()
+		var ticks: int = 0
+		while ticks < 40 * TICKS and not session.bike.is_crashed and not session.is_finished:
+			await physics_frame
+			ticks += 1
+		_check("%s stops full gas at x=%.0f" % [id, session.bike.chassis.global_position.x],
+				session.bike.is_crashed and not session.is_finished)
+		session.free()
+	return true
+
+
+func _test_levels_are_well_formed() -> bool:
+	var catalog: LevelCatalog = load("res://levels/catalog.tres")
+	_check("ten levels", catalog.levels.size() == 10)
+	var ids: Dictionary[StringName, bool] = {}
+	for level: LevelData in catalog.levels:
+		var problems: PackedStringArray = []
+		if level.id.is_empty() or ids.has(level.id):
+			problems.append("id is missing or repeated")
+		ids[level.id] = true
+		if level.title.is_empty() or level.idea.is_empty() or level.sky == null:
+			problems.append("title, idea, or sky is missing")
+		if not (0.0 < level.gold_time and level.gold_time < level.silver_time
+				and level.silver_time < level.bronze_time):
+			problems.append("medal times are out of order")
+		for i: int in level.points.size() - 1:
+			if level.points[i + 1].x <= level.points[i].x:
+				problems.append("point %d goes backwards" % (i + 1))
+		if level.points[level.points.size() - 1].x < level.finish_x + 2000.0:
+			problems.append("the run-out is short")
+		var terrain := Terrain.new()
+		_world.add_child(terrain)
+		terrain.build(level)
+		var previous: float = level.start_x
+		for x: float in Array(level.checkpoints) + [level.finish_x]:
+			if x <= previous:
+				problems.append("marker %.0f is out of order" % x)
+			previous = x
+			var heights: Array = [-90.0, -45.0, 0.0, 45.0, 90.0].map(
+					func(offset: float) -> float: return terrain.height_at(x + offset))
+			if heights.max() - heights.min() > 4.0:
+				problems.append("marker %.0f is not on level ground" % x)
+			for placement: ObstaclePlacement in level.obstacles:
+				if absf(placement.x - x) < 180.0:
+					problems.append("marker %.0f is on an obstacle" % x)
+		terrain.queue_free()
+		_check("%s %s" % [level.title, problems], problems.is_empty())
+	return true
+
+
+func _test_medals_follow_time() -> bool:
+	var level := LevelData.new()
+	level.gold_time = 10.0
+	level.silver_time = 12.0
+	level.bronze_time = 15.0
+	_check("gold at the limit, as displayed", level.medal_for(10.004) == LevelData.Medal.GOLD)
+	_check("silver just after", level.medal_for(10.01) == LevelData.Medal.SILVER)
+	_check("bronze", level.medal_for(15.0) == LevelData.Medal.BRONZE)
+	_check("none when slow", level.medal_for(15.01) == LevelData.Medal.NONE)
+	_check("none without targets", LevelData.new().medal_for(1.0) == LevelData.Medal.NONE)
+	return true
+
+
+func _test_water_ends_the_ride() -> bool:
+	var session: GameSession = _start_session("the_gap")
+	for zone: SurfaceZone in session.level.zones:
+		if zone.surface.is_deadly:
+			session.bike.position.x += zone.start_x + 110.0
+			break
+	await _seconds(2.0)
+	_check("crashed in the water", session.bike.is_crashed)
+	return true
+
+
+func _test_lying_overturned_is_a_crash() -> bool:
+	var bike: Motorcycle = _spawn(Vector2.ZERO)
+	# Without solid ground near the rider, only the resting rule can apply.
+	for body: RigidBody2D in [bike.chassis, bike.rear_wheel, bike.front_wheel]:
+		body.freeze = true
+	await _seconds(1.5)
+	_check("standing still upright is fine", not bike.is_crashed)
+	bike.chassis.rotation = PI * 0.75
+	await _seconds(0.5)
+	_check("a moment upside down is fine", not bike.is_crashed)
+	await _seconds(0.5)
+	_check("staying there is a crash", bike.is_crashed)
+	return true
+
+
+func _test_progress_is_saved() -> bool:
+	var path: String = _progress_path()
+	var first := PlayerProgress.new(path)
+	_check("starts empty", not first.is_finished(&"a") and first.best_time(&"a") == 0.0)
+	_check("first finish is a best", first.record_finish(&"a", 20.0, false))
+	_check("a slower one is not", not first.record_finish(&"a", 25.0, true))
+	_check("a faster one is", first.record_finish(&"a", 18.5, false))
+	first.skip(&"b")
+	var second := PlayerProgress.new(path)
+	_check("best time returns", is_equal_approx(second.best_time(&"a"), 18.5))
+	_check("clean ride is remembered", second.is_clean(&"a"))
+	_check("skipped is passed, not finished", second.is_passed(&"b")
+			and not second.is_finished(&"b"))
+	_check("no temporary file is left", not FileAccess.file_exists(path + ".new"))
+	var file := ConfigFile.new()
+	file.set_value("a", "best_time", "fast")
+	file.set_value("b", "best_time", -4.0)
+	file.set_value("c", "best_time", 12.0)
+	file.save(path)
+	var third := PlayerProgress.new(path)
+	_check("bad values are ignored alone", not third.is_finished(&"a")
+			and not third.is_finished(&"b") and third.is_finished(&"c"))
+	DirAccess.remove_absolute(path)
+	return true
+
+
+func _test_levels_unlock_in_order() -> bool:
+	var catalog: LevelCatalog = load("res://levels/catalog.tres")
+	var progress := PlayerProgress.new(_progress_path())
+	_check("only the first is open", catalog.is_unlocked(0, progress)
+			and not catalog.is_unlocked(1, progress))
+	_check("the first is next", catalog.next_to_ride(progress) == 0)
+	progress.record_finish(catalog.levels[0].id, 30.0, true)
+	progress.skip(catalog.levels[1].id)
+	_check("finishing and skipping open the next", catalog.is_unlocked(1, progress)
+			and catalog.is_unlocked(2, progress) and not catalog.is_unlocked(3, progress))
+	_check("next is the first open one", catalog.next_to_ride(progress) == 2)
+	for i: int in range(2, catalog.levels.size()):
+		progress.record_finish(catalog.levels[i].id, 30.0, true)
+	_check("a skipped level comes back at the end", catalog.next_to_ride(progress) == 1)
+	progress.record_finish(catalog.levels[1].id, 30.0, true)
+	_check("nothing is next when all are done", catalog.next_to_ride(progress) == -1
+			and catalog.finished_count(progress) == 10)
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+func _test_app_records_and_moves_on() -> bool:
+	var app: App = _start_app()
+	await process_frame
+	var cards: Array[Node] = app.level_select.find_children("*", "LevelCard", true, false)
+	_check("one card per level", cards.size() == app.catalog.levels.size())
+	_check("later levels are locked", (cards[1] as LevelCard).disabled
+			and not (cards[0] as LevelCard).disabled)
+	(cards[0] as LevelCard).pressed.emit()
+	await _seconds(0.3)
+	_check("one tap starts the ride", app.session != null and app.level_select == null)
+	app.session.elapsed = 30.0
+	app.session.course.update_progress(app.session.level.finish_x)
+	_check("time is recorded", is_equal_approx(app.progress.best_time(&"first_light"), 30.0))
+	_check("offers the next level", _button(app.session, "Primary").text == "Next level"
+			and _button(app.session, "Secondary").visible and _button(app.session, "Levels").visible)
+	_send_key(KEY_SPACE, true)
+	_send_key(KEY_SPACE, false)
+	await _seconds(0.2)
+	_check("the space bar goes to the next level", app.session.level.id == &"long_shadow")
+	_check("one ride at a time", app.find_children("*", "GameSession", true, false).size() == 1)
+	app.session.pause()
+	_button(app.session, "LevelList").pressed.emit()
+	await process_frame
+	_check("the pause menu leads back", app.session == null and app.level_select != null
+			and not paused)
+	cards = app.level_select.find_children("*", "LevelCard", true, false)
+	_check("the next level is open now", not (cards[1] as LevelCard).disabled)
+	app.ride(app.catalog.levels.size() - 1)
+	app.session.course.update_progress(app.session.level.finish_x)
+	_check("the last level offers no next", _button(app.session, "Primary").text == "Ride again")
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+func _test_skip_is_offered_after_ten_crashes() -> bool:
+	var app: App = _start_app()
+	app.ride(0)
+	for i: int in PlayerProgress.SKIP_AFTER:
+		_check("no offer before crash %d" % (i + 1), not _button(app.session, "Skip").visible)
+		app.session.bike.crash()
+		if i < PlayerProgress.SKIP_AFTER - 1:
+			app.session.retry()
+	_check("offered after ten", _button(app.session, "Skip").visible)
+	_button(app.session, "Skip").pressed.emit()
+	await process_frame
+	_check("skipping opens the next level", app.session.level.id == &"long_shadow")
+	app.ride(0)
+	app.session.bike.crash()
+	_check("not offered again once skipped", not _button(app.session, "Skip").visible)
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+func _test_level_list_fits_screens() -> bool:
+	var screens: Dictionary[Vector2i, Vector4] = {
+		Vector2i(1280, 720): Vector4.ZERO, Vector2i(1280, 960): Vector4.ZERO,
+		Vector2i(1560, 720): Vector4(108, 0, 108, 39)}
+	for size: Vector2i in screens:
+		var viewport := SubViewport.new()
+		viewport.size = size
+		_world.add_child(viewport)
+		var app: App = _start_app(viewport)
+		var margins: Vector4 = screens[size]
+		(app.find_child("SafeArea", true, false) as SafeArea).apply(margins)
+		await process_frame
+		await process_frame
+		var safe := Rect2(margins.x, margins.y, size.x - margins.x - margins.z,
+				size.y - margins.y - margins.w)
+		_check_layout(app.level_select, safe, "level list at %s" % size)
+		for node: Node in app.level_select.find_children("*", "LevelCard", true, false):
+			var card := node as LevelCard
+			if not card.text_fits():
+				_check("text fits on card %s at %s" % [card.get_index() + 1, size], false)
+		# The widest and tallest results, with every button showing.
+		app.ride(0)
+		(app.find_child("SafeArea", true, false) as SafeArea).apply(margins)
+		app.session.elapsed = app.session.level.bronze_time
+		app.session.course.update_progress(app.session.level.finish_x)
+		for i: int in 15:
+			await process_frame
+		_check_layout(app.session, safe, "finish panel at %s" % size)
+		viewport.queue_free()
+		await process_frame
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+class FullGas:
+	extends PlayerInput
+
+	func throttle() -> float:
+		return 1.0
+
+	func brake() -> float:
+		return 0.0
+
+	func lean() -> float:
+		return 0.0
+
+
 class PulseCounter:
 	extends Haptics
 	var count: int = 0
@@ -841,6 +1201,19 @@ class PulseCounter:
 ## Tests must never read or change the player's own settings.
 func _settings_path() -> String:
 	return "user://test_settings_%d.cfg" % OS.get_process_id()
+
+
+func _progress_path() -> String:
+	return "user://test_progress_%d.cfg" % OS.get_process_id()
+
+
+func _start_app(parent: Node = _world) -> App:
+	DirAccess.remove_absolute(_progress_path())
+	var app: App = load("res://scenes/app.tscn").instantiate()
+	app.progress_path = _progress_path()
+	app.settings_path = _settings_path()
+	parent.add_child(app)
+	return app
 
 
 func _pad(pads: TouchControls, index: int) -> Vector2:

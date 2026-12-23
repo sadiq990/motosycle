@@ -2,7 +2,22 @@ class_name LevelData
 extends Resource
 ## A track described by control points, ordered left to right.
 
+enum Medal { NONE, BRONZE, SILVER, GOLD }
+
+const MEDAL_TITLES: PackedStringArray = ["No medal", "Bronze", "Silver", "Gold"]
+
+## Names the level in the progress file. Never change it after release.
+@export var id: StringName = &""
 @export var title: String = ""
+## The one thing this level teaches, in a few words.
+@export var idea: String = ""
+@export var sky: SkyPalette
+@export_group("Medals")
+## Slowest time in seconds that still earns each medal. Zero means no medal.
+@export var gold_time: float = 0.0
+@export var silver_time: float = 0.0
+@export var bronze_time: float = 0.0
+@export_group("Track")
 ## Surface control points. Y points down, so hills have negative Y.
 @export var points: PackedVector2Array = []
 ## Indices of points that stay sharp, such as ramp lips. Others are smoothed.
@@ -46,6 +61,18 @@ func surface_at(x: float) -> SurfaceType:
 		if x >= zone.start_x:
 			current = zone.surface
 	return current
+
+
+func medal_time(medal: Medal) -> float:
+	return [0.0, bronze_time, silver_time, gold_time][medal]
+
+
+## Compares whole hundredths, because that is what the player sees.
+func medal_for(seconds: float) -> Medal:
+	for medal: Medal in [Medal.GOLD, Medal.SILVER, Medal.BRONZE]:
+		if roundi(seconds * 100.0) <= roundi(medal_time(medal) * 100.0):
+			return medal
+	return Medal.NONE
 
 
 ## Slope at a control point, as seen from the given segment.
