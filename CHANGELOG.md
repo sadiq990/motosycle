@@ -1,5 +1,54 @@
 # Changelog
 
+## 0.4.0 (2026-12-23)
+
+### Added
+- Touch controls: four thumb pads that react to a large area and allow sliding between neighbours.
+- Pause menu with resume, back to checkpoint, and restart. It opens by itself when the player leaves the app.
+- Settings for sound, vibration, camera shake, large controls, and swapped sides, saved on the device.
+- Vibration on hard landings, crashes, and checkpoints.
+- Margins for the notch, rounded corners, and home indicator.
+- `Tools\play.cmd touch` tries the touch controls with a mouse.
+- 8 more tests.
+
+### Changed
+- Every button is at least 44 pt on the smallest iPhone screen.
+- Clock and corner buttons stay readable over any background.
+
+## 0.3.0 (2026-12-23)
+
+### Added
+- New bike and rider art, drawn in code.
+- The rider is thrown from the bike in a crash.
+- Dust that matches the surface, landing bursts, and camera shake.
+- A low sun, mist, conifers, soil, grass, and cracks in ice.
+- Engine, tire, landing, crash, checkpoint, and finish sounds, all synthesized by `Tools/make_sounds.py`.
+- Barlow typeface for all interface text, with fixed-width digits so the clock holds still.
+- 7 more tests.
+
+### Changed
+- Bolder time and titles, pressed states on buttons, and a short panel animation.
+- The test script stops if the asset import does not finish.
+
+Handling is unchanged: the autopilot still finishes at the same position and time.
+
+## 0.2.0 (2026-12-23)
+
+### Added
+- Checkpoints, a finish line, and a completion screen that notes a ride without a retry.
+- Rock, gravel, and ice, each with its own grip and look.
+- Reusable obstacles: kicker ramp, two ledges, log, and crate.
+- Proving Ground, a track that uses all of them. It is now the level that opens.
+- Space or Enter returns to the last checkpoint.
+- 13 more tests, including a finish from every checkpoint and at low speed.
+
+### Changed
+- The rider's hit shapes follow the lean, so they match the drawing.
+- Only solid ground crashes the rider. Loose props do not.
+
+### Fixed during development
+- Pushed props could pile up against a ramp and trap the bike. A prop now clears away one second after the bike hits it.
+
 ## 0.1.0 (2026-12-23)
 
 ### Added

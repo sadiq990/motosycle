@@ -1,6 +1,7 @@
 class_name FollowCamera
 extends Camera2D
-## Follows the bike, looks ahead along its motion, and widens with speed.
+## Follows the bike, looks ahead along its motion, widens with speed, and
+## shakes on impacts.
 
 @export var follow_rate: float = 7.0
 @export var look_ahead_time: float = 0.28
@@ -13,16 +14,29 @@ extends Camera2D
 @export var far_zoom_speed: float = 950.0
 @export var zoom_rate: float = 1.6
 
+## Largest shake in pixels, at full strength.
+@export var max_shake: float = 14.0
+@export var shake_fade: float = 2.4
+
 var target: RigidBody2D
 
 var _look_ahead: Vector2 = Vector2.ZERO
+var _shake: float = 0.0
+var _shake_time: float = 0.0
 
 
 ## Jumps to the target without smoothing, for starts and restarts.
 func snap_to_target() -> void:
 	_look_ahead = Vector2.ZERO
+	_shake = 0.0
+	offset = Vector2.ZERO
 	global_position = target.global_position + base_offset
 	zoom = Vector2.ONE * near_zoom
+
+
+## Adds an impact from 0 to 1.
+func shake(strength: float) -> void:
+	_shake = clampf(maxf(_shake, strength), 0.0, 1.0)
 
 
 func _process(delta: float) -> void:
@@ -36,6 +50,15 @@ func _process(delta: float) -> void:
 	var speed_ratio: float = clampf(velocity.length() / far_zoom_speed, 0.0, 1.0)
 	var wanted_zoom: float = lerpf(near_zoom, far_zoom, speed_ratio)
 	zoom = Vector2.ONE * lerpf(zoom.x, wanted_zoom, _weight(zoom_rate, delta))
+	_update_shake(delta)
+
+
+func _update_shake(delta: float) -> void:
+	_shake = maxf(_shake - shake_fade * delta, 0.0)
+	_shake_time += delta
+	# Squared, so small knocks stay subtle.
+	offset = Vector2(sin(_shake_time * 71.0), sin(_shake_time * 93.0 + 1.0)) \
+			* max_shake * _shake * _shake
 
 
 ## Smoothing that behaves the same at every frame rate.

@@ -6,7 +6,7 @@ Run everything from Git Bash:
 bash Tools/test.sh
 ```
 
-It imports the project, checks that every script compiles, and runs each physics test in its own headless Godot process, four at a time. It takes about 20 seconds here and exits with 1 on any failure. Logs go to `Tests-output/`.
+It imports the project, checks that every script compiles, and runs each physics test in its own headless Godot process, four at a time. It takes about 30 seconds here and exits with 1 on any failure. Logs go to `Tests-output/`.
 
 ## What is covered
 
@@ -22,7 +22,19 @@ It imports the project, checks that every script compiles, and runs each physics
 | `crashes_on_head_contact`, `frame_contact_is_not_a_crash` | Crash rule |
 | `restart_is_clean` | 20 restarts leave no trace |
 | `keyboard_controls_the_bike` | Real key events reach the bike |
-| `autopilot_rides_test_track` | The track can be finished |
+| `grip_differs_by_surface` | Rock, gravel, and ice behave differently |
+| `checkpoint_retry`, `finish_completes_the_level` | Progress, clock, and panels |
+| `rider_shapes_follow_lean` | Hits match the drawing |
+| `loose_props_*`, `restart_resets_obstacles` | Props are fair, clear away, and come back |
+| `panel_fits_screens`, `safe_area_margins` | Interface fits 16:9, 4:3, and 19.5:9 with a notch, and buttons are large enough |
+| `touch_*`, `swapped_touch_sides` | Pads work together, slide, and never stick |
+| `pause_*`, `app_switch_*` | Nothing moves while paused, and leaving the app pauses |
+| `settings_*` | Settings are saved and take effect |
+| `autopilot_rides_*` | Both tracks can be finished without a crash |
+| `crash_throws_the_rider`, `retry_removes_the_thrown_rider` | The thrown rider holds together and leaves nothing behind |
+| `dust_*`, `camera_shake_settles` | Effects match the surface and end |
+| `sounds_loop_and_have_no_clipping` | Sound files are technically clean. It cannot judge how they sound. |
+| `finishes_from_checkpoint_*`, `slow_rider_finishes` | No checkpoint or low speed leaves the rider stuck |
 
 ## Frame rate independence
 
@@ -31,16 +43,16 @@ FPS=30 bash Tools/test.sh
 FPS=144 bash Tools/test.sh
 ```
 
-On 2026-12-23 the autopilot run ended at the same position and time (7601.535 px, 13.271 s) at 30, 60, 120, and 144 fps.
+On 2026-12-23 the proving ground run ended at the same position and time (8559.138 px, 14.842 s) at 30, 60, 120, and 144 fps.
 
 ## Looking at it
 
-`tests/capture.gd` rides the track in a real window and saves screenshots. On a GeForce GT 730 the median and 95th percentile frame times were both 16.7 ms, limited by VSync.
+`tests/capture.gd` rides the track in a real window and saves screenshots. Add `phone` after the folder for the shape, margins, and touch controls of an iPhone with a notch. The window ignores input, so typing elsewhere cannot disturb it. On a GeForce GT 730 the median and 95th percentile frame times were both 16.7 ms, limited by VSync.
 
 ## Not covered
 
 - How the bike feels. Only a person can judge that.
-- Any iPhone: performance, touch, heat, and safe areas.
+- Any iPhone: performance, heat, real fingers, vibration, and the margins iOS reports. Touch and margins are tested with simulated values only.
 - Exact repeatability across different processors.
 
 ## Playtest questions

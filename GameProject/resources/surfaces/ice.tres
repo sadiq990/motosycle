@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SurfaceType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level/surface_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Ice"
+friction = 0.2
+edge_color = Color(0.875, 0.945, 0.949, 1)
+edge_width = 14.0
+has_pebbles = false
+is_slick = true
+dust_color = Color(0.945, 0.980, 0.980, 1)
+dust = 0.6

@@ -10,7 +10,11 @@ jobs=4
 mkdir -p "$out"
 
 if [ -z "$SKIP_IMPORT" ]; then
-	timeout 60 "$godot" --headless --path "$project" --import >"$out/import.log" 2>&1
+	# A half-finished import makes every later result meaningless.
+	if ! timeout 60 "$godot" --headless --path "$project" --import >"$out/import.log" 2>&1; then
+		echo "FAIL import (see $out/import.log). Run it again before trusting any test."
+		exit 1
+	fi
 fi
 # The compile check does not depend on the tests, so it runs beside them.
 timeout 60 "$godot" --headless --path "$project" \

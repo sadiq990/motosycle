@@ -6,7 +6,7 @@
 PlayerInput -> GameSession -> Motorcycle -> BikeWheel x2, BikeChassis
                    |              |
                    |              +-- signals: crashed, landed
-                   +-- FollowCamera, Hud, Terrain, Backdrop
+                   +-- Terrain, Course, FollowCamera, Hud, Backdrop
 ```
 
 Calls go down and signals go up. `Motorcycle` accepts three numbers through `set_controls()` and does not know where they come from, so the keyboard, touch controls, and the test autopilot all drive it the same way.
@@ -19,14 +19,43 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 | `bike/bike_wheel.gd` | Contact, suspension, drive, and brake for one wheel |
 | `bike/bike_chassis.gd` | Mass setup and rider contact |
 | `bike/motorcycle.gd` | Combines controls, wheels, lean, and air state |
+| `bike/rider_figure.gd` | Draws the rider from joints, seated or thrown |
+| `bike/rider_ragdoll.gd` | Jointed rider after a crash |
+| `effects/ride_effects.gd` | Dust from a fixed pool |
+| `audio/bike_audio.gd` | Engine, tire, and impact sounds |
+| `bike/rider_pose.gd` | Rider joints for a given lean, shared by drawing and hit shapes |
 | `bike/bike_visual.gd` | Draws the bike. Reads physics, never writes it. |
 | `input/player_input.gd` | Reads the input map |
-| `level/level_data.gd` | Track control points and smoothing |
+| `input/touch_controls.gd` | Thumb pads that press the same actions as the keyboard |
+| `input/haptics.gd` | Vibration for events |
+| `settings/game_settings.gd` | Player preferences and their file |
+| `level/level_data.gd` | One level: shape, surfaces, obstacles, checkpoints, finish |
+| `level/surface_type.gd`, `surface_zone.gd` | A kind of ground, and where it starts |
+| `level/obstacle_placement.gd` | Which obstacle goes where |
+| `level/course.gd` | Places markers and obstacles, tracks progress |
+| `level/course_marker.gd` | Draws a checkpoint flag or the finish |
+| `level/loose_prop.gd` | Movable obstacle that clears away after a hit |
+| `level/shape_visual.gd` | Draws an obstacle from its collision shape |
 | `level/terrain.gd` | Collision and ground drawing from the same points |
-| `level/backdrop.gd` | Sky and ridges |
-| `camera/follow_camera.gd` | Follow, look-ahead, and zoom |
-| `ui/hud.gd` | Ride display and crash prompt |
-| `game/game_session.gd` | One attempt: spawn, clock, crash, restart |
+| `level/terrain_detail.gd` | Soil, grass, stones, and cracks |
+| `level/backdrop.gd` | Sky, sun, mist, ridges, and trees |
+| `camera/follow_camera.gd` | Follow, look-ahead, zoom, and shake |
+| `ui/hud.gd` | Ride display, crash panel, and finish panel |
+| `ui/pause_menu.gd` | Pause screen with settings |
+| `ui/safe_area.gd` | Margins for the notch and home indicator |
+| `game/game_session.gd` | One ride: spawn, clock, crash, retry, finish, pause |
+
+## Art, effects, and sound
+
+`BikeVisual`, `RideEffects`, and `BikeAudio` read the bike and never write to it, so removing any of them leaves the ride identical. Each terrain body carries its `SurfaceType`, which wheels report through `surface()`.
+
+Sounds come from `Tools/make_sounds.py` and play on the `Effects` bus. A limiter on the master bus prevents clipping.
+
+## Interface
+
+`resources/ui/theme.tres` holds every font, color, and button style. Scenes choose a variation (`Primary`, `Chip`, `Title`, `OnScene`) and avoid their own styles. Everything the player reads or presses goes under `SafeArea` in `scenes/ui/hud.tscn`. Buttons are at least 82 units, which is 44 pt on the shortest iPhone.
+
+Pausing uses `SceneTree.paused`. The pads keep running while paused, because a finger may lift during the pause.
 
 ## Fixed timestep
 
@@ -39,8 +68,14 @@ Up to 16 ticks can run per frame, so the game keeps real speed down to 15 fps.
 | Layer | Name | Collides with |
 |---|---|---|
 | 1 | terrain | nothing (static) |
-| 2 | bike | terrain |
+| 2 | bike | terrain, loose |
+| 3 | loose | terrain, bike, loose |
+| 4 | rider | terrain (the thrown rider only) |
 
 ## Adding a level
 
-Create a `LevelData` resource, list control points from left to right, and mark sharp ones in `corners`. Assign it to `level` on the `Main` scene. The autopilot test shows whether the track can be ridden.
+1. Create a `LevelData` resource and list control points from left to right. Mark sharp ones in `corners`.
+2. Add at least one surface zone. The first also covers everything before it.
+3. Add obstacles from `scenes/obstacles/`.
+4. Place checkpoints on level ground, clear of obstacles, and set `finish_x`. Leave about 2,000 px after the finish so the end wall stays off screen.
+5. Assign the level to `level` on the `Main` scene, and give it autopilot tests like those for the proving ground.

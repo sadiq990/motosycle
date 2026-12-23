@@ -1,0 +1,79 @@
+class_name TerrainDetail
+extends Node2D
+## Decoration for one stretch of ground: grass on rock, stones in gravel, and
+## cracks in ice. Everything stays small and dark, so it never looks rideable.
+
+const SOIL := Color("1c313a")
+const GRASS := Color("2f4a50")
+const SPACING: float = 26.0
+const SOIL_DEPTH: float = 58.0
+
+var _terrain: Terrain
+var _points: PackedVector2Array
+var _type: SurfaceType
+
+
+func setup(terrain: Terrain, points: PackedVector2Array, type: SurfaceType) -> void:
+	_terrain = terrain
+	_points = points
+	_type = type
+
+
+func _draw() -> void:
+	_draw_soil()
+	var x: float = _points[0].x + SPACING
+	while x < _points[_points.size() - 1].x - SPACING:
+		# Steady per position, so the ground looks the same on every visit.
+		var random: float = _noise(x)
+		if _type.has_pebbles:
+			_draw_pebble(x, random)
+		elif _type.is_slick:
+			_draw_crack(x, random)
+		elif random > 0.52:
+			_draw_grass(x, random)
+		x += SPACING
+
+
+## A lighter band under the surface, with an uneven lower edge.
+func _draw_soil() -> void:
+	for i: int in _points.size() - 1:
+		var a: Vector2 = _points[i]
+		var b: Vector2 = _points[i + 1]
+		if b.x - a.x < 2.0:
+			continue
+		var top: Vector2 = Vector2.DOWN * (_type.edge_width - 1.0)
+		draw_colored_polygon([a + top, b + top, b + Vector2.DOWN * _soil_depth(b.x),
+				a + Vector2.DOWN * _soil_depth(a.x)], SOIL)
+
+
+func _soil_depth(x: float) -> float:
+	return SOIL_DEPTH + sin(x * 0.011) * 14.0 + sin(x * 0.037) * 6.0
+
+
+func _draw_pebble(x: float, random: float) -> void:
+	draw_circle(Vector2(x, _terrain.height_at(x) + 12.0 + random * 22.0), 2.5 + random * 2.5,
+			_type.edge_color.darkened(0.25), true, -1.0, true)
+
+
+func _draw_crack(x: float, random: float) -> void:
+	if random < 0.6:
+		return
+	var top := Vector2(x, _terrain.height_at(x) + 2.0)
+	var bend: Vector2 = top + Vector2((random - 0.8) * 30.0, 7.0)
+	draw_polyline([top, bend, bend + Vector2((0.8 - random) * 40.0, 6.0)],
+			Color("9dbcc1"), 1.5, true)
+
+
+func _draw_grass(x: float, random: float) -> void:
+	var angle: float = _terrain.angle_at(x)
+	if absf(angle) > 0.6:
+		return
+	var root := Vector2(x, _terrain.height_at(x) + 2.0)
+	for blade: float in [-1.0, 0.0, 1.0]:
+		var tip := Vector2(blade * 6.0 + random * 4.0, -7.0 - random * 9.0 + absf(blade) * 4.0)
+		draw_colored_polygon([root + Vector2(blade * 3.0 - 1.8, 0),
+				root + tip, root + Vector2(blade * 3.0 + 1.8, 0)], GRASS)
+
+
+func _noise(x: float) -> float:
+	return fposmod(sin(x * 12.9898) * 43758.5453, 1.0)

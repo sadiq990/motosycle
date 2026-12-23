@@ -71,7 +71,13 @@ All in `GameProject/resources/bike/trail_bike.tres`, with defaults in `bike_tuni
 | `max_lean_rotation` | 5.5 rad/s | Allow faster flips |
 | `air_rotation_drag` | 0.35 | Settle sooner in the air |
 
-World gravity is 1100 px/s². Tire friction is 1.3 and ground friction 1.2. Godot uses the lower of the two.
+World gravity is 1100 px/s². Tire friction is 1.3. Godot uses the lower of tire and ground friction.
+
+| Surface | Friction | Speed after 1 s of throttle |
+|---|---|---|
+| Rock | 1.2 | 591 px/s |
+| Gravel | 0.6 | 483 px/s |
+| Ice | 0.2 | 123 px/s |
 
 ## Measured behavior
 
@@ -90,8 +96,11 @@ World gravity is 1100 px/s². Tire friction is 1.3 and ground friction 1.2. Godo
 - **Brake creep.** The first brake cancelled only the spin seen in the current tick. Friction re-spun the wheel each tick, and the bike slid 31 px in 2 s. Remembering the held torque fixed it.
 - **Rocking after a stop.** This looked like a brake fault, but it was the same at every brake gain. With both wheels locked the bike pitches about its contact patches, which raises its effective inertia and leaves the suspension underdamped. Raising damping from 38/56 to 60/90 cut the residual motion from 11.0 to 3.4 px/s. A 300 px drop still uses 38 of the 40 px of travel.
 
+- **Trapped by props.** Riding at a steady speed never showed it, but starting from a checkpoint did: the bike pushed a log and crates across the ice until they wedged it on the next ramp. Tests now finish the track from every checkpoint and at low speed.
+- **Joint limits on the thrown rider.** The angle limits built into `PinJoint2D` added energy until limbs flew off. `RiderRagdoll` uses damped springs instead. 99 crashes across the track gave at most 1.6 px of limb stretch and no joint below the ground.
+- **Obstacle shapes must be convex.** A ramp drawn with a hollow curve gave Godot invalid collision and tore an axle 141 px off its line. Build curved ramps from terrain points instead.
+
 ## Known limits
 
-- Rider hit shapes do not move with the lean animation. The drawn head can be up to about 13 px from its hit shape.
 - Lean torque changes at once when a wheel leaves the ground.
 - Handling was tuned against numbers and an autopilot. It still needs a human verdict.

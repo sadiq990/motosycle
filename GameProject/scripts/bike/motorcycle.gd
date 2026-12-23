@@ -21,6 +21,8 @@ var is_airborne: bool = false
 var air_time: float = 0.0
 ## Lean after rider reaction time, for physics and drawing.
 var rider_lean: float = 0.0
+## The thrown rider. Null until a crash.
+var ragdoll: RiderRagdoll
 
 var _engine_throttle: float = 0.0
 var _previous_velocity: Vector2 = Vector2.ZERO
@@ -68,6 +70,9 @@ func crash() -> void:
 		return
 	set_controls(0.0, 0.0, 0.0)
 	is_crashed = true
+	# Crashes start inside a physics callback, where bodies cannot be added.
+	_throw_rider.call_deferred(chassis.global_position, _previous_velocity,
+			chassis.angular_velocity)
 	crashed.emit()
 
 
@@ -76,9 +81,21 @@ func forward_speed() -> float:
 	return chassis.linear_velocity.dot(chassis.global_transform.x)
 
 
+func _throw_rider(centre: Vector2, velocity: Vector2, spin: float) -> void:
+	if not is_inside_tree():
+		return
+	chassis.remove_rider_shapes()
+	ragdoll = RiderRagdoll.new()
+	add_child(ragdoll)
+	ragdoll.setup(chassis.global_transform * RiderPose.joints(rider_lean), chassis.global_rotation,
+			func(at: Vector2) -> Vector2:
+				return velocity + spin * Vector2(centre.y - at.y, at.x - centre.x))
+
+
 func _update_rider(delta: float) -> void:
 	_engine_throttle = move_toward(_engine_throttle, throttle, delta / tuning.throttle_rise_time)
 	rider_lean = move_toward(rider_lean, lean, delta / tuning.lean_time)
+	chassis.pose_rider(rider_lean)
 
 
 func _update_air_state(delta: float) -> void:

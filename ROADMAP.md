@@ -11,22 +11,27 @@
 - [x] Automated physics tests
 - [ ] A person plays it and signs off on the feel
 
-## Phase 2: Gameplay foundation (next)
+## Phase 2: Gameplay foundation (built, awaiting playtest)
+- [x] Checkpoints, finish line, completion screen
+- [x] Surface types with different grip
+- [x] Ramps, ledges, and loose obstacles as reusable level pieces
+- [x] Rider hit shapes that follow the lean animation
 - [ ] Tune handling from playtest notes
-- [ ] Checkpoints, finish line, completion screen
-- [ ] Surface types with different grip
-- [ ] Ramps, ledges, and loose obstacles as reusable level pieces
-- [ ] Rider hit shapes that follow the lean animation
 
-## Phase 3: Visual design
-- [ ] Licensed typeface and final interface style
-- [ ] Bike and rider art, animated crash
-- [ ] Dust, landing, and skid effects
-- [ ] Engine and surface audio
+## Phase 3: Visual design (built, awaiting review)
+- [x] Bike and rider art, animated crash
+- [x] Dust, landing, and skid effects, camera shake
+- [x] Sun, mist, trees, and ground detail
+- [x] Engine, surface, and event sounds
+- [x] Interface weight, pressed states, and panel motion
+- [x] Licensed typeface
+- [ ] A person listens to the sounds and signs off on them
 
-## Phase 4: Mobile
-- [ ] Touch controls, safe areas, haptics
-- [ ] Pause, settings, sound controls
+## Phase 4: Mobile (built on Windows, not yet run on an iPhone)
+- [x] Touch controls, safe areas, haptics
+- [x] Pause, settings, sound control, and an option to turn off camera shake
+- [x] `Restart` stays readable when tall ground is behind it
+- [ ] A person tries the touch controls with two thumbs
 - [ ] First run on a real iPhone. Do this early: it is the largest unknown.
 
 ## Phase 5: Content
@@ -34,6 +39,7 @@
 - [ ] Level select, medals, saved progress
 
 ## Phase 6: Release
+- [ ] Credits screen with the Barlow license text
 - [ ] Final name and store assets
 - [ ] iOS export through a Mac or a cloud macOS build
 - [ ] Performance, memory, and thermal tests on device

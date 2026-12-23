@@ -8,7 +8,12 @@ extends Resource
 ## Indices of points that stay sharp, such as ramp lips. Others are smoothed.
 @export var corners: PackedInt32Array = []
 @export var start_x: float = 0.0
-@export var friction: float = 1.2
+## Ordered left to right. The first zone also covers everything before it.
+@export var zones: Array[SurfaceZone] = []
+@export var obstacles: Array[ObstaclePlacement] = []
+## Place checkpoints on level ground: the bike returns upright.
+@export var checkpoints: PackedFloat32Array = []
+@export var finish_x: float = 0.0
 
 
 ## Samples the smoothed surface. Tangents are limited so that the curve never
@@ -35,13 +40,12 @@ func build_surface(step: float = 14.0) -> PackedVector2Array:
 	return surface
 
 
-func height_at(x: float) -> float:
-	var surface: PackedVector2Array = build_surface()
-	for i: int in surface.size() - 1:
-		if x <= surface[i + 1].x:
-			var weight: float = inverse_lerp(surface[i].x, surface[i + 1].x, x)
-			return lerpf(surface[i].y, surface[i + 1].y, clampf(weight, 0.0, 1.0))
-	return surface[surface.size() - 1].y
+func surface_at(x: float) -> SurfaceType:
+	var current: SurfaceType = zones[0].surface
+	for zone: SurfaceZone in zones:
+		if x >= zone.start_x:
+			current = zone.surface
+	return current
 
 
 ## Slope at a control point, as seen from the given segment.

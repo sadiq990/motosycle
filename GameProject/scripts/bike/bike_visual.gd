@@ -5,18 +5,34 @@ extends Node2D
 const ORANGE := Color("f2541b")
 const ORANGE_DARK := Color("c73f10")
 const DARK := Color("1b2a30")
+const DARK_LIGHT := Color("2f4a50")
 const METAL := Color("8fa3a4")
+const PALE := Color("f0e9db")
 const WHEEL_RADIUS: float = 28.0
-const SPOKES: int = 5
+const KNOBS: int = 20
+const SPOKES: int = 9
 
-const _TANK: PackedVector2Array = [
-	Vector2(-14, -16), Vector2(8, -24), Vector2(34, -18), Vector2(40, -4),
-	Vector2(18, 2), Vector2(-10, 0)]
 const _TAIL: PackedVector2Array = [
-	Vector2(-60, -28), Vector2(-46, -22), Vector2(-10, -14), Vector2(-10, -4),
-	Vector2(-34, -8)]
+	Vector2(-74, -36), Vector2(-48, -28), Vector2(-10, -20), Vector2(-10, -8),
+	Vector2(-30, -11), Vector2(-52, -23)]
+const _SEAT: PackedVector2Array = [
+	Vector2(-52, -31), Vector2(-16, -26), Vector2(4, -30), Vector2(6, -22),
+	Vector2(-12, -18), Vector2(-48, -26)]
+const _SHROUD: PackedVector2Array = [
+	Vector2(-14, -19), Vector2(4, -29), Vector2(28, -27), Vector2(38, -19),
+	Vector2(30, 1), Vector2(18, 7), Vector2(8, -6), Vector2(-12, -7)]
+const _SHROUD_SHADE: PackedVector2Array = [
+	Vector2(8, -6), Vector2(33, -8), Vector2(30, 1), Vector2(18, 7)]
+const _PLATE: PackedVector2Array = [
+	Vector2(-45, -22), Vector2(-20, -16), Vector2(-20, -5), Vector2(-35, -8)]
+const _FENDER: PackedVector2Array = [
+	Vector2(36, -21), Vector2(62, -21), Vector2(88, -8), Vector2(86, -5),
+	Vector2(60, -14), Vector2(37, -13)]
+const _FRONT_PLATE: PackedVector2Array = [
+	Vector2(37, -37), Vector2(43, -36), Vector2(49, -20), Vector2(40, -19)]
 const _ENGINE: PackedVector2Array = [
-	Vector2(-20, -2), Vector2(24, 0), Vector2(20, 20), Vector2(-14, 22)]
+	Vector2(-16, -4), Vector2(18, -2), Vector2(24, 10), Vector2(16, 21), Vector2(-14, 22),
+	Vector2(-20, 10)]
 
 @export var bike: Motorcycle
 
@@ -30,64 +46,66 @@ func _draw() -> void:
 	var body: Transform2D = to_local_space * bike.chassis.global_transform
 	var rear: Transform2D = to_local_space * bike.rear_wheel.global_transform
 	var front: Transform2D = to_local_space * bike.front_wheel.global_transform
-	var fork_top: Vector2 = body * Vector2(34, -26)
+	var joints: PackedVector2Array
+	var head_angle: float = body.get_rotation()
+	if bike.ragdoll:
+		joints = to_local_space * bike.ragdoll.joints()
+		head_angle = bike.ragdoll.head_angle() - global_rotation
+	else:
+		joints = body * RiderPose.joints(bike.rider_lean)
+		RiderFigure.draw_far_limbs(self, joints)
 
 	_draw_wheel(rear)
 	_draw_wheel(front)
-	_line(body * Vector2(-10, 14), rear.origin, METAL, 7.0)
-	_line(fork_top, front.origin, METAL, 6.0)
-	_line(fork_top, fork_top.lerp(front.origin, 0.5), DARK, 9.0)
-
-	draw_set_transform_matrix(body)
-	draw_colored_polygon(_ENGINE, DARK)
-	draw_colored_polygon(_TAIL, ORANGE_DARK)
-	draw_colored_polygon(_TANK, ORANGE)
-	_line(Vector2(34, -26), Vector2(28, -38), DARK, 5.0)
-	_draw_rider(bike.rider_lean)
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+	_draw_suspension(body, rear.origin, front.origin)
+	_draw_body(body)
+	if bike.ragdoll:
+		RiderFigure.draw_far_limbs(self, joints)
+	RiderFigure.draw_body(self, joints, head_angle)
 
 
 func _draw_wheel(wheel: Transform2D) -> void:
 	draw_set_transform_matrix(wheel)
-	draw_circle(Vector2.ZERO, WHEEL_RADIUS - 4.0, DARK, false, 8.0, true)
-	draw_circle(Vector2.ZERO, WHEEL_RADIUS - 10.0, METAL, false, 2.0, true)
+	for i: int in KNOBS:
+		var direction: Vector2 = Vector2.from_angle(TAU * i / KNOBS)
+		draw_line(direction * 24.0, direction * WHEEL_RADIUS, DARK, 5.0)
+	draw_circle(Vector2.ZERO, 22.5, DARK, false, 7.0, true)
+	draw_circle(Vector2.ZERO, 18.0, METAL, false, 2.5, true)
 	for i: int in SPOKES:
-		draw_line(Vector2.ZERO, Vector2.from_angle(TAU * i / SPOKES) * (WHEEL_RADIUS - 9.0),
-				METAL, 2.0, true)
-	draw_circle(Vector2.ZERO, 5.0, DARK)
+		draw_line(Vector2.ZERO, Vector2.from_angle(TAU * i / SPOKES) * 18.0, METAL, 1.2, true)
+	draw_circle(Vector2.ZERO, 8.0, METAL, false, 2.0, true)
+	draw_circle(Vector2.ZERO, 5.0, DARK, true, -1.0, true)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-func _draw_rider(lean: float) -> void:
-	var hip := Vector2(-20.0 + lean * 8.0, -26.0 - absf(lean) * 3.0)
-	var shoulder := Vector2(-2.0 + lean * 12.0, -56.0 + maxf(lean, 0.0) * 5.0)
-	var hand := Vector2(28, -38)
-	var foot := Vector2(-6, 14)
-	var knee: Vector2 = _bend(hip, foot, 25.0, 25.0, -1.0)
-	var elbow: Vector2 = _bend(shoulder, hand, 20.0, 20.0, 1.0)
+func _draw_suspension(body: Transform2D, rear_axle: Vector2, front_axle: Vector2) -> void:
+	var pivot: Vector2 = body * Vector2(-8, 14)
+	var shock_foot: Vector2 = pivot.lerp(rear_axle, 0.45)
+	RiderFigure.limb(self, body * Vector2(-18, -10), shock_foot, 3.5, 3.0, DARK_LIGHT)
+	RiderFigure.limb(self, pivot, rear_axle, 5.5, 3.5, METAL)
+	draw_circle(rear_axle, 3.0, DARK, true, -1.0, true)
 
-	_line(hip, knee, DARK, 11.0)
-	_line(knee, foot, DARK, 9.0)
-	_line(foot, foot + Vector2(9, 1), DARK, 7.0)
-	_line(hip, shoulder, ORANGE, 15.0)
-	_line(shoulder, elbow, DARK, 8.0)
-	_line(elbow, hand, DARK, 7.0)
-	var head: Vector2 = shoulder + Vector2(6, -15)
-	draw_circle(head, 11.0, ORANGE, true, -1.0, true)
-	_line(head + Vector2(3, -1), head + Vector2(10, 1), DARK, 6.0)
+	var fork_top: Vector2 = body * Vector2(35, -28)
+	RiderFigure.limb(self, fork_top, front_axle, 2.5, 3.5, METAL)
+	RiderFigure.limb(self, fork_top, fork_top.lerp(front_axle, 0.5), 4.0, 4.0, DARK)
+	draw_circle(front_axle, 3.0, DARK, true, -1.0, true)
 
 
-## Two-bone joint position between two points. `side` picks the bend direction.
-func _bend(from: Vector2, to: Vector2, upper: float, lower: float, side: float) -> Vector2:
-	var span: float = clampf(from.distance_to(to), 0.001, upper + lower - 0.001)
-	var along: float = (upper * upper - lower * lower + span * span) / (2.0 * span)
-	var height: float = sqrt(maxf(upper * upper - along * along, 0.0))
-	var direction: Vector2 = from.direction_to(to)
-	return from + direction * along - direction.orthogonal() * height * side
-
-
-## A line with round ends.
-func _line(from: Vector2, to: Vector2, color: Color, width: float) -> void:
-	draw_line(from, to, color, width, true)
-	draw_circle(from, width * 0.5, color, true, -1.0, true)
-	draw_circle(to, width * 0.5, color, true, -1.0, true)
+func _draw_body(body: Transform2D) -> void:
+	draw_set_transform_matrix(body)
+	RiderFigure.limb(self, Vector2(33, -20), Vector2(16, 16), 3.0, 3.0, DARK_LIGHT)
+	draw_colored_polygon(_ENGINE, DARK)
+	draw_circle(Vector2(-3, 11), 7.5, DARK_LIGHT, true, -1.0, true)
+	draw_circle(Vector2(-3, 11), 3.0, METAL, true, -1.0, true)
+	draw_colored_polygon(_TAIL, ORANGE_DARK)
+	RiderFigure.limb(self, Vector2(-14, 0), Vector2(-28, -3), 2.5, 3.0, METAL)
+	RiderFigure.limb(self, Vector2(-28, -3), Vector2(-54, -15), 4.5, 5.0, METAL)
+	draw_colored_polygon(_PLATE, PALE)
+	draw_colored_polygon(_SEAT, DARK)
+	draw_colored_polygon(_FENDER, ORANGE)
+	draw_colored_polygon(_SHROUD, ORANGE)
+	draw_colored_polygon(_SHROUD_SHADE, ORANGE_DARK)
+	draw_colored_polygon(_FRONT_PLATE, PALE)
+	RiderFigure.limb(self, Vector2(35, -27), Vector2(30, -38), 2.5, 2.5, DARK)
+	RiderFigure.limb(self, Vector2(30, -38), Vector2(23, -39), 2.5, 2.5, DARK)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
