@@ -1,0 +1,97 @@
+# Physics design
+
+## Options considered
+
+| Approach | Strength | Weakness | Verdict |
+|---|---|---|---|
+| `CharacterBody2D` | Easy control | No mass, torque, or momentum. Balance would be faked. | Rejected |
+| One body with `RayCast2D` wheels | Very stable, simple | A ray sees the ground only along its line, so ledges and bumps hit wrong. Tire friction must be written by hand. | Rejected |
+| Wheels on `PinJoint2D` | Trivial setup | No suspension | Rejected |
+| `DampedSpringJoint2D` | Built-in spring | Linear spring, one damping value, and it does not guide the wheel along a line | Rejected |
+| Fully custom solver | Total control | Collision, friction, and stacking all to be rebuilt and debugged | Not needed yet |
+| **Rigid wheels, `GrooveJoint2D`, custom forces** | Real wheel contact and friction. We own the spring, damper, engine, and brake. | Depends on joint stability | **Chosen** |
+
+This comparison is reasoning from how each tool works. Only the chosen approach was built and measured.
+
+## Model
+
+Three rigid bodies: chassis with rider, rear wheel, front wheel.
+
+- A `GrooveJoint2D` per wheel keeps the axle on its suspension line and gives hard stops at both ends. The front line is raked 18 degrees and the rear leans 8 degrees the other way.
+- Everything else is a force or torque applied each physics tick. Drive, brake, and suspension always act on two bodies in equal and opposite pairs, so they cannot create momentum from nothing.
+- Nothing sets rotation or position directly.
+
+Positive torque is clockwise on screen, so a wheel rolling right has positive spin and a nose-up chassis has negative rotation.
+
+### Suspension
+
+With `x` the compression, `L` the travel, and `v` the extension speed:
+
+```
+F = k * x * (1 + p * x / L) - c * v
+```
+
+`c` is `rebound_damping` when extending and `compression_damping` when compressing.
+
+### Engine
+
+```
+T = engine_torque * throttle * (1 - (w / max_wheel_speed)^2)
+```
+
+The rear wheel gets `T` and the chassis gets `-T`. This one rule produces wheelies on the ground and nose-up pitch in the air.
+
+### Brakes
+
+A proportional-integral hold on wheel spin relative to the chassis, limited to the brake's maximum torque. The integral part remembers the load it is holding.
+
+### Lean
+
+A torque on the chassis, stronger in the air, fading to zero as rotation nears `max_lean_rotation`. **This is the one deliberate cheat.** A real rider in the air can only borrow rotation, not create it. The game needs direct control, so lean adds angular momentum.
+
+## Parameters
+
+All in `GameProject/resources/bike/trail_bike.tres`, with defaults in `bike_tuning.gd`. Units are pixels and seconds; 86 px is about one metre.
+
+| Parameter | Value | Raise it to |
+|---|---|---|
+| `chassis_mass` | 10 | Feel heavier against its wheels |
+| `chassis_inertia` | 20000 | Rotate more slowly |
+| `wheel_mass` | 1.2 | Get stronger air trim from throttle |
+| `spring_stiffness` | 480 | Ride higher and firmer |
+| `spring_progression` | 1.5 | Resist bottoming out |
+| `compression_damping` | 60 | Soften landings, at the cost of harsher bumps |
+| `rebound_damping` | 90 | Bounce less |
+| `engine_torque` | 270000 | Accelerate harder and wheelie more |
+| `max_wheel_speed` | 38 rad/s | Raise top speed |
+| `rear_brake_torque` | 150000 | Stop sooner, skid sooner |
+| `front_brake_torque` | 130000 | Stop sooner, dive more |
+| `ground_lean_torque` | 210000 | Lift the front more easily |
+| `air_lean_torque` | 300000 | Flip faster |
+| `max_lean_rotation` | 5.5 rad/s | Allow faster flips |
+| `air_rotation_drag` | 0.35 | Settle sooner in the air |
+
+World gravity is 1100 px/s². Tire friction is 1.3 and ground friction 1.2. Godot uses the lower of the two.
+
+## Measured behavior
+
+| Quantity | Result |
+|---|---|
+| Resting sag | 22% rear, 20% front |
+| Speed after 1 s and 3 s of throttle | 593 and 968 px/s (about 25 and 41 km/h) |
+| Largest wheelie under throttle alone | 7 degrees |
+| Braking distance after 2 s of throttle | 629 px |
+| Creep on a 19 degree slope, brake held 2 s | 0.02 px |
+| Angular momentum drift in the air | Below 0.1% of the wheel's share |
+| Largest joint error in a 1,420 px fall at 900 px/s | 3.1 px |
+
+## What tuning taught us
+
+- **Brake creep.** The first brake cancelled only the spin seen in the current tick. Friction re-spun the wheel each tick, and the bike slid 31 px in 2 s. Remembering the held torque fixed it.
+- **Rocking after a stop.** This looked like a brake fault, but it was the same at every brake gain. With both wheels locked the bike pitches about its contact patches, which raises its effective inertia and leaves the suspension underdamped. Raising damping from 38/56 to 60/90 cut the residual motion from 11.0 to 3.4 px/s. A 300 px drop still uses 38 of the 40 px of travel.
+
+## Known limits
+
+- Rider hit shapes do not move with the lean animation. The drawn head can be up to about 13 px from its hit shape.
+- Lean torque changes at once when a wheel leaves the ground.
+- Handling was tuned against numbers and an autopilot. It still needs a human verdict.

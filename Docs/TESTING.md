@@ -1,0 +1,52 @@
+# Testing
+
+Run everything from Git Bash:
+
+```bash
+bash Tools/test.sh
+```
+
+It imports the project, checks that every script compiles, and runs each physics test in its own headless Godot process, four at a time. It takes about 20 seconds here and exits with 1 on any failure. Logs go to `Tests-output/`.
+
+## What is covered
+
+| Test | Proves |
+|---|---|
+| `settles_at_rest` | Suspension is stable and carries the bike |
+| `accelerates_without_flipping` | Engine range is usable |
+| `brakes_to_a_stop`, `brake_holds_on_slope` | Brakes stop and hold |
+| `leans_in_air` | Lean works both ways |
+| `conserves_angular_momentum` | Drive forces are honest pairs |
+| `reports_landing` | Impact speed and air time match theory |
+| `survives_hard_landing` | No tunneling and no joint failure |
+| `crashes_on_head_contact`, `frame_contact_is_not_a_crash` | Crash rule |
+| `restart_is_clean` | 20 restarts leave no trace |
+| `keyboard_controls_the_bike` | Real key events reach the bike |
+| `autopilot_rides_test_track` | The track can be finished |
+
+## Frame rate independence
+
+```bash
+FPS=30 bash Tools/test.sh
+FPS=144 bash Tools/test.sh
+```
+
+On 2026-12-23 the autopilot run ended at the same position and time (7601.535 px, 13.271 s) at 30, 60, 120, and 144 fps.
+
+## Looking at it
+
+`tests/capture.gd` rides the track in a real window and saves screenshots. On a GeForce GT 730 the median and 95th percentile frame times were both 16.7 ms, limited by VSync.
+
+## Not covered
+
+- How the bike feels. Only a person can judge that.
+- Any iPhone: performance, touch, heat, and safe areas.
+- Exact repeatability across different processors.
+
+## Playtest questions
+
+1. After a crash, can you say what you did wrong?
+2. Is lifting the front wheel too easy, too hard, or right?
+3. Can you correct a bad takeoff in the air?
+4. Does the bike feel heavy, light, or right?
+5. Did you want another try?

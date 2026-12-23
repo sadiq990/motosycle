@@ -1,0 +1,65 @@
+config_version=5
+
+[application]
+
+config/name="Gravity Rush"
+config/version="0.1.0"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "Mobile")
+boot_splash/bg_color=Color(0.941, 0.914, 0.859, 1)
+boot_splash/show_image=false
+
+[debug]
+
+gdscript/warnings/untyped_declaration=1
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[input]
+
+ride_accelerate={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":4194320,"script":null), Object(InputEventKey,"device":-1,"physical_keycode":87,"script":null)]
+}
+ride_brake={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":4194322,"script":null), Object(InputEventKey,"device":-1,"physical_keycode":83,"script":null)]
+}
+ride_lean_back={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":4194319,"script":null), Object(InputEventKey,"device":-1,"physical_keycode":65,"script":null)]
+}
+ride_lean_forward={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":4194321,"script":null), Object(InputEventKey,"device":-1,"physical_keycode":68,"script":null)]
+}
+ride_restart={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":82,"script":null)]
+}
+
+[layer_names]
+
+2d_physics/layer_1="terrain"
+2d_physics/layer_2="bike"
+
+[physics]
+
+common/physics_ticks_per_second=240
+common/max_physics_steps_per_frame=16
+2d/default_gravity=1100.0
+2d/default_linear_damp=0.0
+2d/default_angular_damp=0.0
+
+[rendering]
+
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_2d=2
+environment/defaults/default_clear_color=Color(0.788, 0.839, 0.827, 1)

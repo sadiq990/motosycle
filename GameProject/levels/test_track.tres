@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Test Track"
+points = PackedVector2Array(-500, 0, 700, 0, 900, -45, 1100, 0, 1300, -55, 1500, 0, 1900, 0, 2350, -210, 2700, -230, 3100, -40, 3500, -40, 3900, -190, 3901, -60, 4150, -60, 4550, 60, 4900, 60, 5050, 30, 5150, 60, 5250, 28, 5350, 60, 5450, 28, 5550, 60, 5900, 60, 6300, -230, 6450, -300, 6750, -300, 7300, 0, 8300, 0)
+corners = PackedInt32Array(11, 12, 13)
+start_x = 0.0
+friction = 1.2
