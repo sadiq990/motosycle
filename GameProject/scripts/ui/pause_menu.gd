@@ -10,7 +10,7 @@ signal levels_requested
 
 const TOGGLES: Dictionary[StringName, String] = {
 	&"vibration": "Vibration", &"camera_shake": "Camera shake",
-	&"large_controls": "Large controls", &"swap_sides": "Swap sides"}
+	&"large_controls": "Large controls", &"swap_sides": "Swap sides", &"ghost": "Best ride ghost"}
 const TOUCH_ONLY: Array[StringName] = [&"vibration", &"large_controls", &"swap_sides"]
 
 var _settings: GameSettings

@@ -52,5 +52,12 @@
 - [ ] Performance, memory, and thermal tests on device
 - [ ] TestFlight, then App Store review
 
+## Phase 7: Feel and life (built, awaiting playtest)
+- [x] Precise air control, held flips, and stable wheelies
+- [x] Birds in the sky and beside the track
+- [x] Style points and a ghost of the best ride
+- [ ] A person plays it and signs off on the new handling
+- [ ] More jumps long enough for a flip
+
 ## Maintenance
 - [ ] Move to Godot 4.8 once 4.8.1 is out, and rerun every test

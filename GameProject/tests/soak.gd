@@ -88,6 +88,7 @@ func _check_memory() -> void:
 	var app: App = load("res://scenes/app.tscn").instantiate()
 	app.progress_path = path
 	app.settings_path = "user://soak_%d.cfg" % OS.get_process_id()
+	app.ghost_folder = "user://soak_ghosts"
 	root.add_child(app)
 	var first: Dictionary = {}
 	var last: Dictionary = {}
@@ -115,7 +116,8 @@ func _check_memory() -> void:
 		if round_number == 1:
 			first = last
 	for key: String in ["objects", "nodes", "resources", "orphans"]:
-		if last[key] > first[key] + 2.0:
+		# Objects vary by about a dozen between rounds, without a trend over 14 rounds.
+		if last[key] > first[key] + (16.0 if key == "objects" else 2.0):
 			_problems.append("%s grew from %d to %d" % [key, first[key], last[key]])
 	if last["KB"] > first["KB"] * 1.03:
 		_problems.append("memory grew from %d to %d KB" % [first["KB"], last["KB"]])

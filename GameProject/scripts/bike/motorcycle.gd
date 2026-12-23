@@ -14,6 +14,10 @@ const OVERTURNED_TIME: float = 0.8
 ## So is hanging on the frame at an edge while the engine moves nothing.
 const STRANDED_TIME: float = 2.0
 const RESTING_SPEED: float = 60.0
+## Range in radians over which the wheelie limit takes hold.
+const WHEELIE_FADE: float = 0.35
+## Seconds from the start of a tuck to its full effect.
+const TUCK_RISE: float = 0.1
 
 @export var tuning: BikeTuning
 
@@ -31,6 +35,10 @@ var rider_lean: float = 0.0
 var ragdoll: RiderRagdoll
 
 var _engine_throttle: float = 0.0
+## Seconds left in which the rider steadies the bike.
+var _balance: float = 0.0
+## Seconds of full lean in one direction since takeoff.
+var _tuck_time: float = 0.0
 var _overturned_time: float = 0.0
 var _stranded_time: float = 0.0
 var _previous_velocity: Vector2 = Vector2.ZERO
@@ -54,7 +62,7 @@ func _physics_process(delta: float) -> void:
 	rear_wheel.apply_suspension()
 	front_wheel.apply_suspension()
 	if _engine_throttle > 0.0:
-		rear_wheel.apply_drive(_engine_throttle)
+		rear_wheel.apply_drive(_engine_throttle * _wheelie_headroom())
 	if brake > 0.0:
 		rear_wheel.apply_brake(tuning.rear_brake_torque * brake, delta)
 		front_wheel.apply_brake(tuning.front_brake_torque * brake, delta)
@@ -105,6 +113,9 @@ func _update_rider(delta: float) -> void:
 	_engine_throttle = move_toward(_engine_throttle, throttle, delta / tuning.throttle_rise_time)
 	rider_lean = move_toward(rider_lean, lean, delta / tuning.lean_time)
 	chassis.pose_rider(rider_lean)
+	var is_tucking: bool = air_time > 0.0 and absf(rider_lean) > 0.95 and lean * rider_lean > 0.0
+	_tuck_time = _tuck_time + delta if is_tucking else 0.0
+	_balance = tuning.balance_time if absf(lean) > 0.1 else maxf(_balance - delta, 0.0)
 
 
 func _update_air_state(delta: float) -> void:
@@ -131,15 +142,44 @@ func _check_stuck(delta: float) -> void:
 
 func _apply_lean() -> void:
 	var grounded: bool = rear_wheel.is_grounded or front_wheel.is_grounded
-	var available: float = tuning.ground_lean_torque if grounded else tuning.air_lean_torque
+	# Blended after takeoff, so the bike does not jerk when a wheel leaves the ground.
+	var on_ground: float = (tuning.ground_lean_back_torque if rider_lean < 0.0
+			else tuning.ground_lean_forward_torque)
+	var available: float = lerpf(on_ground, tuning.air_lean_torque,
+			clampf(air_time / MIN_AIR_TIME, 0.0, 1.0))
 	var spin_in_lean_direction: float = chassis.angular_velocity * signf(rider_lean)
-	var headroom: float = clampf(1.0 - spin_in_lean_direction / tuning.max_lean_rotation, 0.0, 1.0)
+	var tuck: float = lerpf(1.0, tuning.tuck_boost,
+			clampf((_tuck_time - tuning.tuck_delay) / TUCK_RISE, 0.0, 1.0))
+	available *= tuck
+	var headroom: float = clampf(1.0 - spin_in_lean_direction / (tuning.max_lean_rotation * tuck),
+			0.0, tuning.counter_lean_boost)
+	if grounded and rider_lean < 0.0:
+		headroom *= _wheelie_headroom()
 	chassis.apply_torque(rider_lean * available * headroom)
+
+
+## Pitch away from the ground under the rear wheel, in radians. Positive is nose up.
+func nose_up() -> float:
+	var ground: float = rear_wheel.contact_normal.angle() + PI * 0.5
+	return wrapf(ground - chassis.global_rotation, -PI, PI)
+
+
+## Falls from 1 to 0 as a wheelie nears its limit, while the rider balances it.
+## Both wheels down, or none, is not a wheelie.
+func _wheelie_headroom() -> float:
+	if _balance <= 0.0 or front_wheel.is_grounded or not rear_wheel.is_grounded:
+		return 1.0
+	return clampf((tuning.wheelie_limit - nose_up()) / WHEELIE_FADE, 0.0, 1.0)
 
 
 func _apply_drag() -> void:
 	var velocity: Vector2 = chassis.linear_velocity
 	chassis.apply_central_force(-velocity * velocity.length() * tuning.aero_drag)
 	if is_airborne:
+		var drag: float = tuning.air_rotation_drag
+		if _balance > 0.0:
+			drag += tuning.air_settle_drag * (1.0 - absf(rider_lean))
+		chassis.apply_torque(-chassis.angular_velocity * tuning.chassis_inertia * drag)
+	elif _balance > 0.0 and rear_wheel.is_grounded and not front_wheel.is_grounded:
 		chassis.apply_torque(
-				-chassis.angular_velocity * tuning.chassis_inertia * tuning.air_rotation_drag)
+				-chassis.angular_velocity * tuning.chassis_inertia * tuning.wheelie_damping)

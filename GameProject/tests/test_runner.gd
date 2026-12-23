@@ -31,7 +31,10 @@ const TESTS: PackedStringArray = [
 	"hanging_at_an_edge_is_a_crash",
 	"progress_is_saved", "levels_unlock_in_order", "app_records_and_moves_on",
 	"skip_is_offered_after_ten_crashes", "level_list_fits_screens", "clock_ignores_time_away",
-	"credits_show_every_license", "release_settings_agree"]
+	"credits_show_every_license", "release_settings_agree",
+	"lean_stops_after_release", "wheelie_does_not_loop_out", "gas_alone_gets_no_balance",
+	"backflip_scores_in_a_real_jump", "tricks_need_a_survived_landing", "ghost_file_is_safe",
+	"ghost_follows_the_best_ride", "birds_fly_from_the_bike"]
 
 ## Speeds that ride each level well, as pairs of distance and target speed.
 const PLANS: Dictionary[String, PackedVector2Array] = {
@@ -145,7 +148,7 @@ func _test_leans_in_air() -> bool:
 		bike.set_controls(0.0, 0.0, direction)
 		await _seconds(0.5)
 		_check_range("rotation for lean %d" % int(direction),
-				bike.chassis.angular_velocity * direction, 1.5, 6.0)
+				bike.chassis.angular_velocity * direction, 4.0, 9.0)
 	return true
 
 
@@ -154,6 +157,7 @@ func _test_leans_in_air() -> bool:
 func _test_conserves_angular_momentum() -> bool:
 	var bike: Motorcycle = _spawn(Vector2.ZERO, func(tuning: BikeTuning) -> void:
 		tuning.air_rotation_drag = 0.0
+		tuning.air_settle_drag = 0.0
 		tuning.aero_drag = 0.0)
 	await _seconds(0.5)
 	var before: float = _angular_momentum(bike)
@@ -1210,6 +1214,12 @@ func _test_clock_ignores_time_away() -> bool:
 	session.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	await _seconds(0.3)
 	_check("the clock goes on after coming back", session.elapsed > left_at + 0.2)
+	session.restart()
+	session.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	Input.action_press(&"ride_accelerate")
+	await _seconds(0.3)
+	Input.action_release(&"ride_accelerate")
+	_check("riding starts the clock even without a focus event", session.elapsed > 0.2)
 	return true
 
 
@@ -1254,6 +1264,207 @@ func _test_release_settings_agree() -> bool:
 	return true
 
 
+func _test_lean_stops_after_release() -> bool:
+	var bike: Motorcycle = _spawn(Vector2(0, -20000))
+	await _seconds(0.3)
+	bike.set_controls(0.0, 0.0, -1.0)
+	await _seconds(0.25)
+	var start: float = bike.chassis.rotation
+	_check("the hold turned the bike", bike.chassis.angular_velocity < -1.5)
+	bike.set_controls(0.0, 0.0, 0.0)
+	await _seconds(0.8)
+	_check_range("drift after letting go, deg",
+			absf(rad_to_deg(wrapf(bike.chassis.rotation - start, -PI, PI))), 0.0, 50.0)
+	_check_range("spin left", absf(bike.chassis.angular_velocity), 0.0, 0.3)
+	return true
+
+
+func _test_wheelie_does_not_loop_out() -> bool:
+	var bike: Motorcycle = _spawn_on_flat()
+	await _seconds(0.5)
+	bike.set_controls(1.0, 0.0, 0.0)
+	await _seconds(0.5)
+	bike.set_controls(1.0, 0.0, -1.0)
+	var highest: float = 0.0
+	for i: int in 3 * TICKS:
+		await physics_frame
+		highest = maxf(highest, rad_to_deg(bike.nose_up()))
+	_check_range("highest nose, deg", highest, 20.0, 60.0)
+	_check("no crash", not bike.is_crashed)
+	return true
+
+
+## The levels rely on this: holding only the gas must not balance the bike.
+func _test_gas_alone_gets_no_balance() -> bool:
+	var bike: Motorcycle = _spawn(Vector2(0, -20000))
+	await _seconds(0.3)
+	bike.chassis.angular_velocity = -3.0
+	bike.set_controls(1.0, 0.0, 0.0)
+	await _seconds(0.5)
+	_check("the rotation goes on", bike.chassis.angular_velocity < -2.0)
+	return true
+
+
+func _test_backflip_scores_in_a_real_jump() -> bool:
+	var session: GameSession = _start_session("open_air")
+	await _seconds(0.5)
+	session.rider = Flipper.new(session)
+	var titles: PackedStringArray = []
+	session.tricks.trick_landed.connect(
+			func(title: String, _points: int) -> void: titles.append(title))
+	var ticks: int = 0
+	while (ticks < 25 * TICKS and not session.bike.is_crashed
+			and session.bike.chassis.global_position.x < 11600.0):
+		await physics_frame
+		ticks += 1
+	_check("landed the flip %s" % titles, not session.bike.is_crashed
+			and titles.size() > 0 and "Backflip" in " ".join(titles))
+	_check("the score counts it", session.tricks.score >= TrickTracker.FLIP_POINTS)
+	session.restart()
+	_check("a restart clears the score", session.tricks.score == 0)
+	return true
+
+
+func _test_tricks_need_a_survived_landing() -> bool:
+	var session: GameSession = _start_session("proving_ground")
+	await _seconds(0.5)
+	var tricks: TrickTracker = session.tricks
+	tricks._add("Backflip", 500)
+	session.bike.crash()
+	await _seconds(0.6)
+	_check("a crash earns nothing", tricks.score == 0)
+	session.course.update_progress(session.level.checkpoints[0])
+	session.retry()
+	await _seconds(0.5)
+	tricks._add("Backflip", 500)
+	await _seconds(0.5)
+	_check("a safe landing does", tricks.score == 500)
+	tricks._add("Backflip", 500)
+	await _seconds(0.5)
+	_check("the next one in the chain counts double", tricks.score == 1500)
+	session.retry()
+	_check("points since the checkpoint are lost", tricks.score == 0)
+	return true
+
+
+func _test_ghost_file_is_safe() -> bool:
+	var path: String = _ghost_folder().path_join("a.ghost")
+	var track := GhostTrack.new()
+	var bike: Motorcycle = _spawn(Vector2(100, -5000))
+	for i: int in 240:
+		await physics_frame
+		track.record((i + 1) / 240.0, bike)
+	_check("unfinished rides are not complete", not track.is_complete())
+	track.finish_time = 1.0
+	_check_range("samples per second", track.sample_count(), 30.0, 32.0)
+	track.save(path)
+	var copy: GhostTrack = GhostTrack.load_from(path)
+	_check("comes back the same", copy != null and copy.at(0.51) == track.at(0.51)
+			and is_equal_approx(copy.finish_time, 1.0))
+	_check("no temporary file is left", not FileAccess.file_exists(path + ".new"))
+	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
+	for damaged: PackedByteArray in [bytes.slice(0, 40), PackedByteArray([1, 2, 3]),
+			PackedByteArray()]:
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		file.store_buffer(damaged)
+		file.close()
+		_check("a damaged file of %d bytes is ignored" % damaged.size(),
+				GhostTrack.load_from(path) == null)
+	_check("a missing file is ignored", GhostTrack.load_from(path + "x") == null)
+	_clear_ghosts()
+	return true
+
+
+func _test_ghost_follows_the_best_ride() -> bool:
+	var app: App = _start_app()
+	app.ride(0)
+	_check("no ghost at first", app.session.rival == null)
+	await _ride_to(app.session, 3000.0)
+	var first: float = app.session.elapsed
+	app.session.course.update_progress(app.session.level.finish_x)
+	_check("the ride is kept", app.session.rival != null
+			and is_equal_approx(app.session.rival.finish_time, first))
+	app.session.restart()
+	app.session.rider = PlayerInput.new()
+	await _seconds(0.3)
+	var ghost: GhostRider = app.session.get_node("GhostRider")
+	_check("the ghost waits for the start", not ghost.visible)
+	await _ride_to(app.session, 1500.0)
+	await process_frame
+	_check("then it rides along", ghost.visible)
+	_check_range("the same ride keeps the ghost beside the bike", absf(
+			app.session.rival.at(app.session.elapsed)[0]
+			- app.session.bike.chassis.global_position.x), 0.0, 60.0)
+	app.session.settings.change(&"ghost", false)
+	await process_frame
+	_check("the setting hides it", not ghost.visible)
+	app.session.settings.change(&"ghost", true)
+	await _seconds(2.0)
+	app.session.elapsed = first + 5.0
+	app.session.course.update_progress(app.session.level.finish_x)
+	_check("a slower ride does not replace it",
+			is_equal_approx(app.session.rival.finish_time, first))
+	app.ride(0)
+	_check("it is loaded next time", app.session.rival != null
+			and is_equal_approx(app.session.rival.finish_time, first))
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	_clear_ghosts()
+	return true
+
+
+func _ride_to(session: GameSession, x: float) -> void:
+	var pilot := Autopilot.new(session)
+	pilot.plan = PLANS[String(session.level.id)]
+	session.rider = pilot
+	var ticks: int = 0
+	while ticks < 20 * TICKS and session.bike.chassis.global_position.x < x:
+		await physics_frame
+		ticks += 1
+
+
+func _test_birds_fly_from_the_bike() -> bool:
+	var catalog: LevelCatalog = load("res://levels/catalog.tres")
+	for level: LevelData in catalog.levels:
+		var probe: GameSession = _start_session(level.id)
+		var flock: GroundBirds = probe.get_node("GroundBirds")
+		_check("%s has birds: %d" % [level.id, flock.count()], flock.count() >= 3)
+		probe.free()
+	var session: GameSession = _start_session("first_light")
+	var birds: GroundBirds = session.get_node("GroundBirds")
+	await _seconds(0.5)
+	_check("they feed until the bike comes", birds.flying_count() == 0)
+	await _ride_to(session, 4000.0)
+	_check("then they fly", birds.flying_count() >= 3)
+	_check("birds farther on still feed", birds.flying_count() < birds.count())
+	session.restart()
+	_check("they are back after a restart", birds.flying_count() == 0)
+	return true
+
+
+## Rides Open Air and turns one backflip in its longest jump.
+class Flipper:
+	extends Autopilot
+	var _turned: float = 0.0
+	var _takeoff: float = 0.0
+
+	func _init(session: GameSession) -> void:
+		super(session)
+		target_speed = 950.0
+		max_speed = 1100.0
+
+	func lean() -> float:
+		var bike: Motorcycle = _session.bike
+		if bike.rear_wheel.is_grounded or bike.front_wheel.is_grounded:
+			_turned = 0.0
+			_takeoff = bike.chassis.global_position.x
+			return super()
+		_turned += bike.chassis.angular_velocity / TICKS
+		if absf(_takeoff - 9738.0) < 60.0 and _turned > -3.8:
+			return -1.0
+		return super()
+
+
 class FullGas:
 	extends PlayerInput
 
@@ -1289,8 +1500,21 @@ func _start_app(parent: Node = _world) -> App:
 	var app: App = load("res://scenes/app.tscn").instantiate()
 	app.progress_path = _progress_path()
 	app.settings_path = _settings_path()
+	app.ghost_folder = _ghost_folder()
+	_clear_ghosts()
 	parent.add_child(app)
 	return app
+
+
+func _ghost_folder() -> String:
+	return "user://test_ghosts_%d" % OS.get_process_id()
+
+
+func _clear_ghosts() -> void:
+	for file: String in DirAccess.get_files_at(_ghost_folder()) if DirAccess.dir_exists_absolute(
+			_ghost_folder()) else PackedStringArray():
+		DirAccess.remove_absolute(_ghost_folder().path_join(file))
+	DirAccess.remove_absolute(_ghost_folder())
 
 
 func _pad(pads: TouchControls, index: int) -> Vector2:

@@ -1,6 +1,6 @@
 class_name Backdrop
 extends CanvasLayer
-## Sky, a low sun, and three ridge layers that scroll at different rates, with
+## Sky, a low sun, flocks of birds, and three ridge layers that scroll at different rates, with
 ## mist between them and conifers on the nearest.
 
 const SCROLL: Array[float] = [0.04, 0.1, 0.2]
@@ -38,6 +38,7 @@ func _draw_backdrop() -> void:
 	var sun: Vector2 = area * palette.sun_place - focus * 0.01
 	_canvas.draw_circle(sun, 74.0, Color(palette.sun, 0.35), true, -1.0, true)
 	_canvas.draw_circle(sun, 46.0, palette.sun, true, -1.0, true)
+	SkyBirds.draw(_canvas, area, focus, _drifted / DRIFT, palette.ridges[1].darkened(0.25))
 	for i: int in palette.ridges.size():
 		var scroll: float = focus.x * SCROLL[i]
 		var base: float = area.y * BASE_HEIGHT[i] - focus.y * SCROLL[i] * 0.4

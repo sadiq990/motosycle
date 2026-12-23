@@ -94,7 +94,7 @@ Gold is 5 to 10 percent slower than the best ride the test autopilot found, and 
 
 ## 8. Completion and scoring
 
-Both wheels past the finish while not crashed completes the level. The score is time. Flips are celebrated but give no time bonus, so there is only one leaderboard to understand. Finishing without a checkpoint restart is called out on the result panel and saved.
+Both wheels past the finish while not crashed completes the level. The score is time. Tricks earn a separate style score and no time bonus, so medals still depend on time alone. Finishing without a checkpoint restart is called out on the result panel and saved.
 
 ## 9. Camera
 

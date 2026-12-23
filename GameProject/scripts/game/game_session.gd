@@ -31,6 +31,11 @@ var rider: PlayerInput = PlayerInput.new()
 ## Replaceable for the same reason. Set both before adding the scene.
 var settings_path: String = "user://settings.cfg"
 var haptics: Haptics = Haptics.new()
+## The ride to race against, or null. Set it before adding the scene.
+var rival: GhostTrack
+## This attempt, for whoever wants to keep it.
+var recording := GhostTrack.new()
+var tricks := TrickTracker.new()
 var settings: GameSettings
 
 var _has_started: bool = false
@@ -39,6 +44,8 @@ var _is_away: bool = false
 
 @onready var terrain: Terrain = $Terrain
 @onready var course: Course = $Course
+@onready var _ghost: GhostRider = $GhostRider
+@onready var _birds: GroundBirds = $GroundBirds
 @onready var _camera: FollowCamera = $FollowCamera
 @onready var _backdrop: Backdrop = $Backdrop
 @onready var hud: Hud = $Hud
@@ -54,6 +61,10 @@ func _ready() -> void:
 	_backdrop.camera = _camera
 	if level.sky:
 		_backdrop.palette = level.sky
+	_birds.build(level, terrain)
+	_ghost.track = rival
+	_ghost.outline = _backdrop.palette.ridges[2]
+	tricks.trick_landed.connect(_on_trick_landed)
 	hud.restart_requested.connect(restart)
 	hud.retry_requested.connect(retry)
 	hud.pause_requested.connect(pause)
@@ -117,6 +128,11 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	var speed: float = bike.chassis.linear_velocity.length()
 	hud.update_ride(elapsed, speed)
+	hud.show_style(tricks.score)
+	if settings.ghost:
+		_ghost.show_at(elapsed)
+	else:
+		_ghost.hide()
 	if speed > HINT_SPEED:
 		hud.hide_hint()
 
@@ -128,6 +144,9 @@ func restart() -> void:
 	is_finished = false
 	is_clean = true
 	_has_started = false
+	recording.clear()
+	tricks.reset()
+	_birds.reset()
 	_spawn()
 
 
@@ -138,7 +157,16 @@ func retry() -> void:
 		restart()
 		return
 	is_clean = false
+	tricks.return_to_checkpoint()
 	_spawn()
+
+
+## Races against this ride from the next start. It must not change any more, so
+## the next attempt records into a new track.
+func adopt_rival(track: GhostTrack) -> void:
+	rival = track
+	_ghost.track = track
+	recording = GhostTrack.new()
 
 
 func pause() -> void:
@@ -177,11 +205,15 @@ func _ride(delta: float) -> void:
 	# The clock starts with the first control, not when the level appears.
 	if bike.throttle > 0.0 or not is_zero_approx(bike.lean):
 		_has_started = true
+		# Whoever rides is here, even if the system never said the focus returned.
+		_is_away = false
 	# After a checkpoint, time spent crashed counts. Before one, the only way
 	# on is a full restart, so the clock can stop. The crash panel does not pause,
 	# so time spent in another app is left out here.
 	if _has_started and not _is_away and (not bike.is_crashed or course.has_checkpoint()):
 		elapsed += delta
+		recording.record(elapsed, bike)
+	tricks.advance(bike, delta)
 	if not bike.is_crashed:
 		course.update_progress(minf(
 				bike.rear_wheel.global_position.x, bike.front_wheel.global_position.x))
@@ -199,6 +231,7 @@ func _spawn() -> void:
 	bike.crashed.connect(_on_bike_crashed)
 	bike.landed.connect(_on_bike_landed)
 	add_child(bike)
+	_birds.bike = bike
 	_camera.target = bike.chassis
 	_camera.snap_to_target()
 	hud.show_riding()
@@ -208,7 +241,21 @@ func _spawn() -> void:
 func _on_checkpoint_reached(number: int, total: int) -> void:
 	_checkpoint_sound.play()
 	haptics.checkpoint()
-	hud.show_checkpoint(number, total)
+	tricks.save_checkpoint()
+	hud.show_checkpoint(number, total, _lead_at(level.checkpoints[number - 1]))
+
+
+## Seconds ahead of the ghost at this distance, or not a number without one.
+func _lead_at(x: float) -> float:
+	if rival == null or not settings.ghost:
+		return NAN
+	var ghost_time: float = rival.time_at(x)
+	return ghost_time - elapsed if ghost_time >= 0.0 else NAN
+
+
+func _on_trick_landed(title: String, points: int) -> void:
+	haptics.checkpoint()
+	hud.show_trick(title, points)
 
 
 func _on_bike_landed(impact_speed: float, _air_time: float) -> void:
@@ -229,5 +276,7 @@ func _on_finish_reached() -> void:
 	is_finished = true
 	_finish_sound.play()
 	_update_controls()
-	hud.show_finished(elapsed, is_clean, level)
+	tricks.finish(bike)
+	recording.finish_time = elapsed
+	hud.show_finished(elapsed, is_clean, level, tricks.score)
 	finished.emit(elapsed, is_clean)

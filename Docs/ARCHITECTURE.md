@@ -39,6 +39,11 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 | `input/player_input.gd` | Reads the input map |
 | `input/touch_controls.gd` | Thumb pads that press the same actions as the keyboard |
 | `input/haptics.gd` | Vibration for events |
+| `ride/trick_tracker.gd` | Recognizes tricks and keeps the style score |
+| `ride/ghost_track.gd` | Records a ride and reads and writes its file |
+| `ride/ghost_rider.gd` | Draws a recorded ride |
+| `level/bird_figure.gd` | Draws one bird |
+| `level/sky_birds.gd`, `ground_birds.gd` | Flocks in the sky, and birds that flee from the bike |
 | `settings/game_settings.gd` | Player preferences and their file |
 | `level/level_data.gd` | One level: shape, surfaces, obstacles, checkpoints, finish, sky, and medal times |
 | `level/surface_type.gd`, `surface_zone.gd` | A kind of ground, and where it starts |
@@ -71,6 +76,8 @@ Pausing uses `SceneTree.paused`. The pads keep running while paused, because a f
 ## Progress
 
 `GameSession` does not know about progress or other levels. It reports with signals, and `App` writes to `PlayerProgress`. Results are stored under each level's `id`, so levels can be reordered but an `id` must never change after release. The file is written beside the old one and then swapped, so an interrupted save cannot damage earlier results.
+
+Ghosts are kept in `user://ghosts`, one file per level, with 30 samples per second. A damaged file is ignored. `App` decides which ride to keep; `GameSession` only records and shows. Tests and capture scripts must set `App.ghost_folder`, or they would replace the player's ghosts.
 
 ## Fixed timestep
 

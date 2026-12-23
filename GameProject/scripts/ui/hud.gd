@@ -18,15 +18,19 @@ const TOAST_TIME: float = 1.2
 const TITLE_TIME: float = 2.4
 const FADE_TIME: float = 0.16
 const PANEL_RISE: float = 24.0
+const TRICK_TIME: float = 1.6
 
 var _toast_tween: Tween
 var _panel_tween: Tween
+var _trick_tween: Tween
 ## What the main button of the panel means right now.
 var _primary_signal: Signal = retry_requested
 
 @onready var _time: Label = %Time
 @onready var _speed: Label = %Speed
 @onready var _hint: Label = %Hint
+@onready var _style: Label = %Style
+@onready var _trick: Label = %Trick
 @onready var _toast: Label = %Toast
 @onready var _panel: Control = %Panel
 @onready var _title: Label = %PanelTitle
@@ -49,6 +53,7 @@ func _ready() -> void:
 	_skip.pressed.connect(skip_requested.emit)
 	_levels.pressed.connect(levels_requested.emit)
 	_toast.hide()
+	_trick.hide()
 	show_riding()
 	# "--touch" lets a mouse try the touch controls on a computer.
 	if "--touch" in OS.get_cmdline_user_args():
@@ -91,7 +96,7 @@ func show_crashed(has_checkpoint: bool) -> void:
 			"Back to checkpoint" if has_checkpoint else "Try again", has_checkpoint)
 
 
-func show_finished(seconds: float, is_clean: bool, level: LevelData) -> void:
+func show_finished(seconds: float, is_clean: bool, level: LevelData, style: int = 0) -> void:
 	var medal: LevelData.Medal = level.medal_for(seconds)
 	var lines: PackedStringArray = ["Finished without a retry" if is_clean else "Finished"]
 	if level.gold_time > 0.0:
@@ -100,6 +105,8 @@ func show_finished(seconds: float, is_clean: bool, level: LevelData) -> void:
 			var next := (medal + 1) as LevelData.Medal
 			lines.append("%s at %s" % [
 					LevelData.MEDAL_TITLES[next], format_time(level.medal_time(next))])
+	if style > 0:
+		lines.append("Style %d" % style)
 	_show_panel(format_time(seconds), "\n".join(lines), "Ride again", false)
 	_medal.medal = medal
 	_medal.visible = medal != LevelData.Medal.NONE
@@ -117,6 +124,12 @@ func offer_levels(has_next: bool, is_best: bool) -> void:
 		_secondary.show()
 
 
+## Compares the style score on the finish panel with the best one.
+func show_style_result(points: int, previous_best: int, is_best: bool) -> void:
+	if points > 0:
+		_detail.text += ", your best" if is_best else ". Best %d" % previous_best
+
+
 ## Adds a way past a level that has stopped being fun.
 func offer_skip() -> void:
 	_skip.show()
@@ -127,8 +140,33 @@ func press_primary() -> void:
 	_primary.pressed.emit()
 
 
-func show_checkpoint(number: int, total: int) -> void:
-	_show_toast("Checkpoint %d of %d" % [number, total], TOAST_TIME)
+## `lead` is the time ahead of the ghost, or not a number without a ghost.
+func show_checkpoint(number: int, total: int, lead: float = NAN) -> void:
+	var text: String = "Checkpoint %d of %d" % [number, total]
+	if not is_nan(lead):
+		text += ", %.2f s %s" % [absf(lead), "ahead" if lead >= 0.0 else "behind"]
+	_show_toast(text, TOAST_TIME)
+
+
+func show_style(points: int) -> void:
+	_style.visible = points > 0
+	_style.text = "Style %d" % points
+
+
+## A landed trick, with a small jump so it is felt without being read.
+func show_trick(title: String, points: int) -> void:
+	if _trick_tween:
+		_trick_tween.kill()
+	_trick.text = "%s  +%d" % [title, points]
+	_trick.modulate.a = 1.0
+	_trick.pivot_offset = _trick.size * 0.5
+	_trick.scale = Vector2.ONE * 0.8
+	_trick.show()
+	_trick_tween = create_tween()
+	_trick_tween.tween_property(_trick, "scale", Vector2.ONE, 0.25) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_trick_tween.tween_property(_trick, "modulate:a", 0.0, FADE_TIME).set_delay(TRICK_TIME)
+	_trick_tween.tween_callback(_trick.hide)
 
 
 func show_title(title: String, idea: String) -> void:
@@ -164,6 +202,7 @@ static func format_time(seconds: float) -> String:
 func _show_panel(title: String, detail: String, primary: String, has_secondary: bool) -> void:
 	_hint.hide()
 	_toast.hide()
+	_trick.hide()
 	_title.text = title
 	_detail.text = detail
 	_detail.visible = not detail.is_empty()

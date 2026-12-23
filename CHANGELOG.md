@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.7.0 (2026-12-23)
+
+### Added
+- Flocks of birds in the sky, and birds beside the track that fly off when the bike comes near.
+- Style points for backflips, front flips, big air, and wheelies, with a multiplier for chains. The best score of each level is saved.
+- A ghost of the fastest recorded ride, with the time ahead or behind at each checkpoint. The pause menu can turn it off.
+- 8 more tests.
+
+### Changed
+- Rotation in the air stops soon after the player lets go. Before, a quarter-second lean kept turning the bike 108 degrees in the next 1.5 seconds; now it turns about 30.
+- Holding a lean spins the bike faster, so a flip takes about one second instead of 1.9.
+- Leaning back under gas now lifts the front wheel to about 35 degrees instead of 7, and holds it there.
+- The third checkpoint of The Gap is earlier, for a longer run-up to the widest gap.
+- `Tools/test.sh` accepts `JOBS` and `TESTS`.
+
+### Fixed
+- The clock could stay at zero if the window never reported that it had the focus.
+
 ## 0.6.0 (2026-12-23)
 
 ### Added

@@ -31,6 +31,12 @@ Orange means "you". It is used for the bike and for the one primary action on a 
 
 The colors above are the "day" sky. Dawn, overcast, and late sun shift the sky, ridges, and sun in `resources/skies/`, so neighbouring levels feel different. All four stay pale and cool to neutral, and the ground never changes, so the rideable edge reads the same everywhere.
 
+## Birds
+
+Birds are flat silhouettes in the ridge or ground color, never orange. Sky flocks move slowly in a loose V, beat a few times, and glide. Birds on the ground are a small surprise, not a hazard, so they stay clear of checkpoints and obstacles.
+
+The ghost is one pale shape with a ridge-colored outline, so it reads on sky and hills and is never mistaken for the player.
+
 ## Shape
 
 - Flat fills and confident silhouettes. No outlines, gradients on objects, or fake 3D.

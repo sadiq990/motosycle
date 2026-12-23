@@ -12,6 +12,8 @@ var vibration: bool = true
 var camera_shake: bool = true
 var large_controls: bool = false
 var swap_sides: bool = false
+## Shows the best ride beside the player's own.
+var ghost: bool = true
 
 var _path: String
 
@@ -27,6 +29,7 @@ func _init(path: String) -> void:
 	camera_shake = _read(file, "camera_shake", camera_shake)
 	large_controls = _read(file, "large_controls", large_controls)
 	swap_sides = _read(file, "swap_sides", swap_sides)
+	ghost = _read(file, "ghost", ghost)
 
 
 ## Changes one value by name and tells everyone who shows or uses it.
@@ -37,7 +40,8 @@ func change(key: StringName, value: Variant) -> void:
 
 func save() -> void:
 	var file := ConfigFile.new()
-	for key: String in ["volume", "vibration", "camera_shake", "large_controls", "swap_sides"]:
+	for key: String in ["volume", "vibration", "camera_shake", "large_controls", "swap_sides",
+			"ghost"]:
 		file.set_value(SECTION, key, get(key))
 	var error: Error = file.save(_path)
 	if error != OK:

@@ -6,7 +6,7 @@ Run everything from Git Bash:
 bash Tools/test.sh
 ```
 
-It imports the project, checks that every script compiles, and runs each physics test in its own headless Godot process, six at a time. It takes about a minute here and exits with 1 on any failure. Logs go to `Tests-output/`.
+It imports the project, checks that every script compiles, and runs each physics test in its own headless Godot process, six at a time. It takes about a minute here and exits with 1 on any failure. Logs go to `Tests-output/`. `JOBS=2` runs fewer at once; without enough free memory the engine itself crashes with exit codes such as 132 or 139. `TESTS="name name"` runs only those.
 
 ## What is covered
 
@@ -44,6 +44,11 @@ It imports the project, checks that every script compiles, and runs each physics
 
 | `clock_ignores_time_away` | Time in another app is never counted |
 | `credits_show_every_license` | The credits open, reach the last license, and close |
+| `lean_stops_after_release`, `wheelie_does_not_loop_out` | The bike answers the player and does not run away |
+| `gas_alone_gets_no_balance` | Holding only the gas gets no help, which the level design relies on |
+| `backflip_scores_in_a_real_jump`, `tricks_need_a_survived_landing` | A flip is possible in Open Air, and only safe landings count |
+| `ghost_*` | Rides are recorded, survive damaged files, and only a faster ride replaces them |
+| `birds_fly_from_the_bike` | Every level has birds, and they flee and return |
 | `release_settings_agree` | Version, icon, and font license are right in the export preset |
 
 ## Exported data
@@ -78,7 +83,7 @@ FPS=30 bash Tools/test.sh
 FPS=144 bash Tools/test.sh
 ```
 
-On 2026-12-23 the proving ground run ended at the same position and time (8559.138 px, 14.842 s) at 30, 60, 120, and 144 fps.
+On 2026-12-23 the proving ground run of version 0.7.0 ended at the same position and time (8559.188 px, 14.725 s) at 30, 60, and 144 fps.
 
 ## Places to get stuck
 

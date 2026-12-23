@@ -49,6 +49,15 @@ A proportional-integral hold on wheel spin relative to the chassis, limited to t
 
 A torque on the chassis, stronger in the air, fading to zero as rotation nears `max_lean_rotation`. **This is the one deliberate cheat.** A real rider in the air can only borrow rotation, not create it. The game needs direct control, so lean adds angular momentum.
 
+Four rules make that control precise:
+
+- **Tuck.** A full lean held for `tuck_delay` in the air ramps up to `tuck_boost` times the torque and top rotation. Taps stay small and holds make flips.
+- **Letting go.** For `balance_time` after the last lean, `air_settle_drag` stops the rotation.
+- **Counter lean.** Leaning against the rotation gets up to `counter_lean_boost` times the torque.
+- **Wheelie limit.** On the rear wheel alone, lean and engine torque fade out near `wheelie_limit`, within `balance_time` of the last lean.
+
+The help depends on the player leaning. An earlier version always steadied the bike, and then four levels could be finished by holding only the gas.
+
 ## Parameters
 
 All in `GameProject/resources/bike/trail_bike.tres`, with defaults in `bike_tuning.gd`. Units are pixels and seconds; 86 px is about one metre.
@@ -66,9 +75,15 @@ All in `GameProject/resources/bike/trail_bike.tres`, with defaults in `bike_tuni
 | `max_wheel_speed` | 38 rad/s | Raise top speed |
 | `rear_brake_torque` | 150000 | Stop sooner, skid sooner |
 | `front_brake_torque` | 130000 | Stop sooner, dive more |
-| `ground_lean_torque` | 210000 | Lift the front more easily |
-| `air_lean_torque` | 300000 | Flip faster |
-| `max_lean_rotation` | 5.5 rad/s | Allow faster flips |
+| `ground_lean_back_torque` | 420000 | Lift the front more easily |
+| `ground_lean_forward_torque` | 210000 | Press the front down harder. Too much lifts the driven wheel and costs speed. |
+| `air_lean_torque` | 600000 | Turn faster in the air |
+| `max_lean_rotation` | 7 rad/s | Allow faster rotation |
+| `tuck_delay`, `tuck_boost` | 0.2 s, 2.4 | Flip later, flip faster |
+| `counter_lean_boost` | 1.6 | Stop a rotation sooner by leaning against it |
+| `air_settle_drag` | 9 | Stop sooner after letting go |
+| `balance_time` | 0.8 s | Get help for longer after a lean |
+| `wheelie_limit`, `wheelie_damping` | 0.7 rad, 5 | Hold higher wheelies, move more slowly in them |
 | `air_rotation_drag` | 0.35 | Settle sooner in the air |
 
 World gravity is 1100 px/s². Tire friction is 1.3. Godot uses the lower of tire and ground friction.
@@ -102,5 +117,5 @@ World gravity is 1100 px/s². Tire friction is 1.3. Godot uses the lower of tire
 
 ## Known limits
 
-- Lean torque changes at once when a wheel leaves the ground.
+- A full flip needs about 1.2 s in the air. Few jumps are that long; the two at the end of Open Air are.
 - Handling was tuned against numbers and an autopilot. It still needs a human verdict.

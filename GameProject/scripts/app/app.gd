@@ -10,6 +10,7 @@ const LEVELS_SCENE: PackedScene = preload("res://scenes/ui/level_select.tscn")
 ## Replaceable before adding to the tree, so tests never touch real results.
 var progress_path: String = "user://progress.cfg"
 var settings_path: String = "user://settings.cfg"
+var ghost_folder: String = "user://ghosts"
 var progress: PlayerProgress
 var session: GameSession
 var level_select: LevelSelect
@@ -37,6 +38,7 @@ func ride(index: int) -> void:
 	session = RIDE_SCENE.instantiate()
 	session.level = catalog.levels[index]
 	session.settings_path = settings_path
+	session.rival = GhostTrack.load_from(_ghost_path())
 	session.finished.connect(_on_finished)
 	session.crashed.connect(_on_crashed)
 	session.next_requested.connect(_ride_next)
@@ -60,8 +62,26 @@ func _ride_next() -> void:
 
 
 func _on_finished(seconds: float, is_clean: bool) -> void:
-	var is_best: bool = progress.record_finish(catalog.levels[_index].id, seconds, is_clean)
+	var id: StringName = catalog.levels[_index].id
+	var is_best: bool = progress.record_finish(id, seconds, is_clean)
 	session.hud.offer_levels(_has_next(), is_best)
+	session.hud.show_style_result(session.tricks.score, progress.best_style(id),
+			progress.record_style(id, session.tricks.score))
+	_keep_ghost()
+
+
+## The fastest recorded ride becomes the ghost, also right away for "Ride again".
+func _keep_ghost() -> void:
+	var ride_track: GhostTrack = session.recording
+	if not ride_track.is_complete():
+		return
+	if session.rival == null or ride_track.finish_time < session.rival.finish_time:
+		ride_track.save(_ghost_path())
+		session.adopt_rival(ride_track)
+
+
+func _ghost_path() -> String:
+	return ghost_folder.path_join("%s.ghost" % catalog.levels[_index].id)
 
 
 func _on_crashed() -> void:

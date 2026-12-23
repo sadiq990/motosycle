@@ -24,6 +24,7 @@ func _initialize() -> void:
 	var app: App = load("res://scenes/app.tscn").instantiate()
 	app.progress_path = PROGRESS
 	app.settings_path = SETTINGS
+	app.ghost_folder = "user://capture_ghosts"
 	root.add_child(app)
 	if "phone" in OS.get_cmdline_user_args():
 		root.size = Vector2i(1560, 720)

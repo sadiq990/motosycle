@@ -32,17 +32,37 @@ extends Resource
 @export var front_brake_torque: float = 130000.0
 
 @export_group("Lean")
-## Pitch torque available while at least one wheel touches the ground.
-@export var ground_lean_torque: float = 210000.0
+## Pitch torque for leaning back while a wheel touches the ground.
+@export var ground_lean_back_torque: float = 420000.0
+## The same for leaning forward. Much more would lift the driven rear wheel.
+@export var ground_lean_forward_torque: float = 210000.0
 ## Pitch torque available while airborne.
-@export var air_lean_torque: float = 300000.0
+@export var air_lean_torque: float = 600000.0
+## A lean held in the air for this many seconds starts to spin faster, so taps
+## stay precise and holds make flips.
+@export var tuck_delay: float = 0.2
+## Air torque and top rotation speed at a full tuck, as multiples.
+@export var tuck_boost: float = 2.4
+## Extra torque for stopping a rotation, as a multiple, when leaning against it.
+@export var counter_lean_boost: float = 1.6
+## Leaning back and the engine stop lifting the front once the bike is this far
+## nose-up from the ground, in radians. It keeps a wheelie from looping out.
+@export var wheelie_limit: float = 0.7
+## Rotational drag, in 1/s, while only the rear wheel touches the ground.
+@export var wheelie_damping: float = 5.0
 ## Lean torque fades to zero as rotation approaches this speed (rad/s).
-@export var max_lean_rotation: float = 5.5
+@export var max_lean_rotation: float = 7.0
 ## Seconds for the rider to move from neutral to full lean.
 @export var lean_time: float = 0.12
 
 @export_group("Air")
 ## Rotational drag while airborne, in 1/s. Zero conserves angular momentum.
 @export var air_rotation_drag: float = 0.35
+## Extra rotational drag, in 1/s, just after the rider stops leaning in the air.
+## It ends the rotation soon after the player lets go.
+@export var air_settle_drag: float = 9.0
+## Seconds after the last lean that the rider still steadies the bike, in the
+## air and in a wheelie. A player who only holds the gas gets no such help.
+@export var balance_time: float = 0.8
 ## Quadratic aerodynamic drag.
 @export var aero_drag: float = 0.0012

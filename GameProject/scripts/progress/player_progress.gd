@@ -52,6 +52,21 @@ func record_finish(id: StringName, seconds: float, was_clean: bool) -> bool:
 	return is_best
 
 
+## Best style score, or zero.
+func best_style(id: StringName) -> int:
+	var value: Variant = _file.get_value(id, "best_style", 0)
+	return maxi(value, 0) if value is int else 0
+
+
+## Returns true if this is the best style score so far.
+func record_style(id: StringName, points: int) -> bool:
+	if points <= best_style(id):
+		return false
+	_file.set_value(id, "best_style", points)
+	_save()
+	return true
+
+
 func record_crash(id: StringName) -> void:
 	_file.set_value(id, "crashes", _crashes(id) + 1)
 	_save()
