@@ -9,4 +9,6 @@ Every asset needs a recorded origin before it ships:
 | `GameProject/assets/audio/*.wav` | Synthesized by `Tools/make_sounds.py` | Original work | Bike, checkpoint, finish |
 | `GameProject/assets/fonts/Barlow-*.ttf` | Barlow 1.408, Copyright 2017 The Barlow Project Authors, from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlow) | SIL OFL 1.1 (`OFL.txt`) | All interface text |
 
-Everything else on screen is drawn in code. The OFL requires its license file to ship with the font, so keep `OFL.txt` and list Barlow in the credits.
+| `GameProject/assets/ui/app_icon.png` | Rendered by `tests/render_icon.gd` from the game's art | Original work | App icon |
+
+Everything else on screen is drawn in code. The OFL requires its license file to ship with the font, so keep `OFL.txt` in the export preset and Barlow in the credits.

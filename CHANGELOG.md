@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.0 (2026-12-23)
+
+### Added
+- Credits, opened from the level list, with the license of the typeface, the engine, and everything inside the engine.
+- App icon, drawn from the game's own art by `tests/render_icon.gd`.
+- iOS export preset, and a workflow that builds the app for iPhone without signing it. The workflow has not been run yet.
+- `Tools/check_export.sh` packs the game, runs the pack, and compares every stored value with the project.
+- `tests/soak.gd` rides every level with random input and watches memory. `tests/performance.gd` measures the cost of each level.
+- 3 more tests.
+
+### Fixed
+- Exported builds lost the track shape, sharp corners, and checkpoints of every level, and the ridge colors of every sky. Godot 4.7.2 emptied packed arrays while converting text resources to binary, so that conversion is now off.
+- The clock kept running on the crash panel while the player was in another app.
+
+Handling is unchanged: the autopilot still finishes the proving ground at the same position and time.
+
 ## 0.5.0 (2026-12-23)
 
 ### Added

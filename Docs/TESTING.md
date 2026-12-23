@@ -42,6 +42,35 @@ It imports the project, checks that every script compiles, and runs each physics
 | `app_*`, `skip_*`, `level_list_*` | List, ride, result, next level, and skip work, and fit every screen |
 | `finishes_from_checkpoint_*`, `slow_rider_finishes` | No checkpoint or low speed leaves the rider stuck |
 
+| `clock_ignores_time_away` | Time in another app is never counted |
+| `credits_show_every_license` | The credits open, reach the last license, and close |
+| `release_settings_agree` | Version, icon, and font license are right in the export preset |
+
+## Exported data
+
+```bash
+bash Tools/check_export.sh
+```
+
+It packs the game with the iOS preset, runs the pack, and compares every stored value of every level, resource, and scene with the project. It needs no export templates and takes about 15 seconds.
+
+This check exists because the normal tests run from the project folder and cannot see export faults. On 2026-12-23 the first pack had no track in any level: Godot 4.7.2 emptied the packed arrays in `.tres` files while converting them to binary. `editor/export/convert_text_resources_to_binary` is therefore off in `project.godot`. Before turning it on again, for example after an engine update, run this check.
+
+## Long rides, memory, and cost
+
+```bash
+godot=Tools/godot/Godot_v4.7.2-stable_win64_console.exe
+$godot --headless --fixed-fps 60 --path GameProject --script res://tests/soak.gd -- wild the_gap 90
+$godot --headless --fixed-fps 60 --path GameProject --script res://tests/soak.gd -- memory
+$godot --path GameProject --script res://tests/performance.gd
+```
+
+Results on 2026-12-23:
+
+- 90 simulated seconds of partly random riding on each of the ten levels: no axle below the ground, and at most 3.4 px between an axle and its suspension.
+- Every level opened six times with five crashes each time: the number of objects, nodes, and resources returned to its starting value, and memory stayed at 34 MB.
+- On a GeForce GT 730 without VSync, a frame took 5.1 to 5.8 ms at the median and at most 10.8 ms at the 99th percentile, so 60 fps has room to spare. The bike art is the largest part of the drawing cost. This says little about an iPhone.
+
 ## Frame rate independence
 
 ```bash

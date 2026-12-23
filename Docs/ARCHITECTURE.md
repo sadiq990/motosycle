@@ -25,6 +25,7 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 | `level/sky_palette.gd` | Colors of one sky |
 | `ui/level_select.gd`, `level_card.gd` | Level list, and one level in it |
 | `ui/medal_badge.gd` | Draws a medal |
+| `ui/credits.gd` | Credits and license texts, laid out over several frames so the screen never freezes |
 | `bike/bike_tuning.gd` | Handling numbers, as a resource |
 | `bike/bike_wheel.gd` | Contact, suspension, drive, and brake for one wheel |
 | `bike/bike_chassis.gd` | Mass setup and rider contact |

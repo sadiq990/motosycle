@@ -40,10 +40,15 @@
 - [x] Skip offered after ten crashes on a level
 - [ ] Adjust difficulty and medal times after people have ridden the levels
 
-## Phase 6: Release
-- [ ] Credits screen with the Barlow license text
-- [ ] Final name and store assets
-- [ ] iOS export through a Mac or a cloud macOS build
+## Phase 6: Release (prepared on Windows, blocked on a Mac build and an iPhone)
+- [x] Credits screen with every license text
+- [x] Long random rides and memory checks on every level
+- [x] App icon
+- [x] iOS export preset, checked by packing and running the game data
+- [x] Workflow for an unsigned iOS build on a macOS runner (written, never run)
+- [ ] First run of that workflow
+- [ ] Final name, bundle identifier, and store assets
+- [ ] Signed build, which needs an Apple Developer account
 - [ ] Performance, memory, and thermal tests on device
 - [ ] TestFlight, then App Store review
 

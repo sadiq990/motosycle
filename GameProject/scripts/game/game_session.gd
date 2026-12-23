@@ -34,6 +34,8 @@ var haptics: Haptics = Haptics.new()
 var settings: GameSettings
 
 var _has_started: bool = false
+## True while the player is in another app or window.
+var _is_away: bool = false
 
 @onready var terrain: Terrain = $Terrain
 @onready var course: Course = $Course
@@ -78,8 +80,11 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	# A call, a notification, or switching apps must not cost the player a ride.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		_is_away = true
 		if is_inside_tree() and _has_started and not is_finished and not bike.is_crashed:
 			pause()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_RESUMED:
+		_is_away = false
 	elif what == NOTIFICATION_EXIT_TREE:
 		get_tree().paused = false
 
@@ -173,8 +178,9 @@ func _ride(delta: float) -> void:
 	if bike.throttle > 0.0 or not is_zero_approx(bike.lean):
 		_has_started = true
 	# After a checkpoint, time spent crashed counts. Before one, the only way
-	# on is a full restart, so the clock can stop.
-	if _has_started and (not bike.is_crashed or course.has_checkpoint()):
+	# on is a full restart, so the clock can stop. The crash panel does not pause,
+	# so time spent in another app is left out here.
+	if _has_started and not _is_away and (not bike.is_crashed or course.has_checkpoint()):
 		elapsed += delta
 	if not bike.is_crashed:
 		course.update_progress(minf(
