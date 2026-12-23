@@ -6,7 +6,7 @@ Run everything from Git Bash:
 bash Tools/test.sh
 ```
 
-It imports the project, checks that every script compiles, and runs each physics test in its own headless Godot process, four at a time. It takes about 25 seconds here and exits with 1 on any failure. Logs go to `Tests-output/`.
+It imports the project, checks that every script compiles, and runs each physics test in its own headless Godot process, four at a time. It takes about 30 seconds here and exits with 1 on any failure. Logs go to `Tests-output/`.
 
 ## What is covered
 
@@ -28,6 +28,9 @@ It imports the project, checks that every script compiles, and runs each physics
 | `loose_props_*`, `restart_resets_obstacles` | Props are fair, clear away, and come back |
 | `panel_fits_screens` | Interface fits 16:9, 19.5:9, and 4:3 |
 | `autopilot_rides_*` | Both tracks can be finished without a crash |
+| `crash_throws_the_rider`, `retry_removes_the_thrown_rider` | The thrown rider holds together and leaves nothing behind |
+| `dust_*`, `camera_shake_settles` | Effects match the surface and end |
+| `sounds_loop_and_have_no_clipping` | Sound files are technically clean. It cannot judge how they sound. |
 | `finishes_from_checkpoint_*`, `slow_rider_finishes` | No checkpoint or low speed leaves the rider stuck |
 
 ## Frame rate independence

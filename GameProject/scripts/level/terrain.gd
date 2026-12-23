@@ -8,7 +8,8 @@ const GROUND := Color("14232a")
 const DEPTH: float = 1600.0
 const WALL_HEIGHT: float = 1400.0
 const WALL_WIDTH: float = 3000.0
-const PEBBLE_SPACING: float = 26.0
+## Detail is split up, so parts far off screen are skipped.
+const DETAIL_POINTS: int = 60
 
 var surface: PackedVector2Array = []
 
@@ -54,12 +55,8 @@ func _build_stretch(points: PackedVector2Array, type: SurfaceType) -> void:
 	var segments: PackedVector2Array = []
 	for i: int in points.size() - 1:
 		segments.append_array([points[i], points[i + 1]])
-	_add_body(segments, type.friction)
+	_add_body(segments, type.friction).set_meta(&"surface", type)
 
-	if type.has_pebbles:
-		var pebbles := Node2D.new()
-		pebbles.draw.connect(_draw_pebbles.bind(pebbles, points, type.edge_color))
-		add_child(pebbles)
 	var edge := Line2D.new()
 	# Offset by half the width so the top of the line is the contact surface.
 	for point: Vector2 in points:
@@ -68,9 +65,14 @@ func _build_stretch(points: PackedVector2Array, type: SurfaceType) -> void:
 	edge.default_color = type.edge_color
 	edge.joint_mode = Line2D.LINE_JOINT_ROUND
 	add_child(edge)
+	# After the edge, so cracks show on top of ice.
+	for start: int in range(0, points.size() - 1, DETAIL_POINTS):
+		var detail := TerrainDetail.new()
+		detail.setup(self, points.slice(start, start + DETAIL_POINTS + 1), type)
+		add_child(detail)
 
 
-func _add_body(segments: PackedVector2Array, friction: float) -> void:
+func _add_body(segments: PackedVector2Array, friction: float) -> StaticBody2D:
 	var shape := ConcavePolygonShape2D.new()
 	shape.segments = segments
 	var collision := CollisionShape2D.new()
@@ -82,6 +84,7 @@ func _add_body(segments: PackedVector2Array, friction: float) -> void:
 	body.physics_material_override.friction = friction
 	body.add_child(collision)
 	add_child(body)
+	return body
 
 
 func _build_side_walls() -> void:
@@ -113,12 +116,3 @@ func _add_fill(outline: PackedVector2Array) -> void:
 	fill.polygon = outline
 	fill.color = GROUND
 	add_child(fill)
-
-
-func _draw_pebbles(canvas: Node2D, points: PackedVector2Array, color: Color) -> void:
-	var x: float = points[0].x + PEBBLE_SPACING
-	while x < points[points.size() - 1].x:
-		var variation: float = sin(x * 12.9898)
-		canvas.draw_circle(Vector2(x, height_at(x) + 17.0 + variation * 6.0),
-				3.5 + variation * 1.2, color.darkened(0.25), true, -1.0, true)
-		x += PEBBLE_SPACING

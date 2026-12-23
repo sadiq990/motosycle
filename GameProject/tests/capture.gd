@@ -4,7 +4,7 @@ extends SceneTree
 ##
 ##   godot --path GameProject --script res://tests/capture.gd -- <output folder>
 
-const SHOTS: Array[float] = [1960.0, 2800.0, 3300.0, 4480.0, 5580.0, 6500.0, 7560.0]
+const SHOTS: Array[float] = [700.0, 1960.0, 2230.0, 3300.0, 4480.0, 5580.0, 6500.0, 7560.0]
 const CRASH_AFTER: float = 4480.0
 const TIME_LIMIT_TICKS: int = 40 * 240
 
@@ -31,8 +31,9 @@ func _initialize() -> void:
 			await _save("ride_%d" % int(SHOTS[next]))
 			if SHOTS[next] == CRASH_AFTER:
 				session.bike.crash()
-				await _frames(20)
-				await _save("crash")
+				for i: int in 3:
+					await _frames(14)
+					await _save("crash_%d" % i)
 				session.retry()
 			next += 1
 	await _frames(40)

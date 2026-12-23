@@ -1,6 +1,7 @@
 class_name Backdrop
 extends CanvasLayer
-## Sky gradient and three ridge layers that scroll at different rates.
+## Sky, a low sun, and three ridge layers that scroll at different rates, with
+## mist between them and conifers on the nearest.
 
 const SKY_TOP := Color("c9d6d3")
 const SKY_HORIZON := Color("f0e9db")
@@ -9,6 +10,10 @@ const SCROLL: Array[float] = [0.04, 0.1, 0.2]
 const BASE_HEIGHT: Array[float] = [0.52, 0.64, 0.78]
 const AMPLITUDE: Array[float] = [90.0, 75.0, 55.0]
 const STEP: float = 24.0
+const SUN := Color("fbf6ea")
+const SUN_PLACE := Vector2(0.72, 0.3)
+const MIST := Color("e6e6dd")
+const TREE_SPACING: float = 34.0
 
 var camera: Camera2D
 
@@ -29,6 +34,9 @@ func _draw_backdrop() -> void:
 			[Vector2.ZERO, Vector2(area.x, 0), area, Vector2(0, area.y)],
 			[SKY_TOP, SKY_TOP, SKY_HORIZON, SKY_HORIZON])
 	var focus: Vector2 = camera.global_position if camera else Vector2.ZERO
+	var sun: Vector2 = area * SUN_PLACE - focus * 0.01
+	_canvas.draw_circle(sun, 74.0, Color(SUN, 0.35), true, -1.0, true)
+	_canvas.draw_circle(sun, 46.0, SUN, true, -1.0, true)
 	for i: int in RIDGES.size():
 		var scroll: float = focus.x * SCROLL[i]
 		var base: float = area.y * BASE_HEIGHT[i] - focus.y * SCROLL[i] * 0.4
@@ -40,6 +48,39 @@ func _draw_backdrop() -> void:
 			x += STEP
 		ridge.append(Vector2(x - STEP, area.y + 1.0))
 		_canvas.draw_colored_polygon(ridge, RIDGES[i])
+		if i == RIDGES.size() - 1:
+			_draw_trees(area, scroll, base, i)
+		else:
+			_draw_mist(area, base)
+
+
+## Mist settles in the valley in front of a ridge.
+func _draw_mist(area: Vector2, base: float) -> void:
+	var top: float = minf(base - 20.0, area.y)
+	var bottom: float = minf(base + 130.0, area.y)
+	var clear := Color(MIST, 0.0)
+	var dense := Color(MIST, 0.5)
+	_canvas.draw_polygon([Vector2(0, top), Vector2(area.x, top), Vector2(area.x, bottom),
+			Vector2(0, bottom)], [clear, clear, dense, dense])
+	if bottom < area.y:
+		_canvas.draw_rect(Rect2(0, bottom, area.x, area.y - bottom), dense)
+
+
+func _draw_trees(area: Vector2, scroll: float, base: float, layer: int) -> void:
+	var index: int = floori(scroll / TREE_SPACING) - 1
+	while index * TREE_SPACING - scroll < area.x + TREE_SPACING:
+		var random: float = fposmod(sin(index * 78.233) * 43758.5453, 1.0)
+		# Trees gather in stands, with open ground between them.
+		if sin(index * 0.37) + random > 0.5:
+			var x: float = index * TREE_SPACING + random * 20.0
+			var foot := Vector2(x - scroll, base - _ridge_height(x, layer) + 4.0)
+			var height: float = 30.0 + random * 34.0
+			for tier: int in 3:
+				var width: float = height * (0.2 - tier * 0.045)
+				var low: Vector2 = foot + Vector2.UP * height * tier * 0.26
+				_canvas.draw_colored_polygon([low + Vector2(-width, 0),
+						low + Vector2(0, -height * 0.48), low + Vector2(width, 0)], RIDGES[layer])
+		index += 1
 
 
 func _ridge_height(x: float, layer: int) -> float:

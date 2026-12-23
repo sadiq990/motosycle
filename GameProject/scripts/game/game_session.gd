@@ -9,6 +9,8 @@ const SPAWN_CLEARANCE: float = 82.0
 const FALL_MARGIN: float = 900.0
 const HINT_SPEED: float = 250.0
 const FINISH_BRAKE: float = 0.5
+## Landing speed, along the ground normal, that shakes the camera fully.
+const FULL_IMPACT: float = 900.0
 
 @export var level: LevelData
 
@@ -27,12 +29,14 @@ var _has_started: bool = false
 @onready var _camera: FollowCamera = $FollowCamera
 @onready var _backdrop: Backdrop = $Backdrop
 @onready var _hud: Hud = $Hud
+@onready var _checkpoint_sound: AudioStreamPlayer = $CheckpointSound
+@onready var _finish_sound: AudioStreamPlayer = $FinishSound
 
 
 func _ready() -> void:
 	terrain.build(level)
 	course.build(level, terrain)
-	course.checkpoint_reached.connect(_hud.show_checkpoint)
+	course.checkpoint_reached.connect(_on_checkpoint_reached)
 	course.finish_reached.connect(_on_finish_reached)
 	_backdrop.camera = _camera
 	_hud.restart_requested.connect(restart)
@@ -107,17 +111,29 @@ func _spawn() -> void:
 	bike = BIKE_SCENE.instantiate()
 	bike.position = Vector2(x, terrain.height_at(x) - SPAWN_CLEARANCE)
 	bike.crashed.connect(_on_bike_crashed)
+	bike.landed.connect(_on_bike_landed)
 	add_child(bike)
 	_camera.target = bike.chassis
 	_camera.snap_to_target()
 	_hud.show_riding()
 
 
+func _on_checkpoint_reached(number: int, total: int) -> void:
+	_checkpoint_sound.play()
+	_hud.show_checkpoint(number, total)
+
+
+func _on_bike_landed(impact_speed: float, _air_time: float) -> void:
+	_camera.shake(impact_speed / FULL_IMPACT)
+
+
 func _on_bike_crashed() -> void:
+	_camera.shake(0.9)
 	if not is_finished:
 		_hud.show_crashed(course.has_checkpoint())
 
 
 func _on_finish_reached() -> void:
 	is_finished = true
+	_finish_sound.play()
 	_hud.show_finished(elapsed, is_clean)

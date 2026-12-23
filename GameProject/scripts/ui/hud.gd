@@ -11,8 +11,10 @@ signal retry_requested
 const PIXELS_PER_METRE: float = 86.0
 const TOAST_TIME: float = 1.2
 const FADE_TIME: float = 0.16
+const PANEL_RISE: float = 24.0
 
 var _toast_tween: Tween
+var _panel_tween: Tween
 
 @onready var _time: Label = %Time
 @onready var _speed: Label = %Speed
@@ -82,3 +84,20 @@ func _show_panel(title: String, detail: String, primary: String, has_secondary: 
 	_primary.text = primary
 	_secondary.visible = has_secondary
 	_panel.show()
+	_animate_panel()
+
+
+## Movement only. The buttons work from the first frame.
+func _animate_panel() -> void:
+	if _panel_tween:
+		_panel_tween.kill()
+	_panel.modulate.a = 0.0
+	_panel_tween = create_tween().set_parallel()
+	_panel_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_panel_tween.tween_property(_panel, "modulate:a", 1.0, FADE_TIME)
+	_panel_tween.tween_method(_place_panel, PANEL_RISE, 0.0, FADE_TIME)
+
+
+func _place_panel(offset: float) -> void:
+	_panel.offset_top = offset
+	_panel.offset_bottom = offset

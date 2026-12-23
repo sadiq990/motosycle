@@ -9,3 +9,8 @@ extends Resource
 @export var edge_width: float = 6.0
 ## Loose stones below the edge, so grip is not signalled by color alone.
 @export var has_pebbles: bool = false
+## Draws cracks instead of grass.
+@export var is_slick: bool = false
+@export var dust_color: Color = Color("d8ccb7")
+## How much loose material there is, from 0 to 1. Sets dust and tire noise.
+@export_range(0.0, 1.0) var dust: float = 0.5

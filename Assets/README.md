@@ -6,5 +6,6 @@ Every asset needs a recorded origin before it ships:
 
 | File | Origin | License | Used in |
 |---|---|---|---|
+| `GameProject/assets/audio/*.wav` | Synthesized by `Tools/make_sounds.py` | Original work | Bike, checkpoint, finish |
 
-The prototype uses no external assets. Everything on screen is drawn in code.
+The game uses no external assets. Everything on screen is drawn in code.

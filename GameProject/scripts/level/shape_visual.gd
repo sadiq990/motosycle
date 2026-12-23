@@ -2,7 +2,8 @@ class_name ShapeVisual
 extends Node2D
 ## Draws an obstacle straight from its collision shape, so looks and hits match.
 
-const FILL := Color("14232a")
+## Matches the soil, so a block looks like part of the ground.
+const FILL := Color("1c313a")
 const EDGE := Color("2f4a50")
 const WOOD := Color("6b5847")
 const WOOD_DARK := Color("463a31")

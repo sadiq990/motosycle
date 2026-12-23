@@ -3,7 +3,7 @@ config_version=5
 [application]
 
 config/name="Gravity Rush"
-config/version="0.2.0"
+config/version="0.3.0"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 boot_splash/bg_color=Color(0.941, 0.914, 0.859, 1)
@@ -53,6 +53,7 @@ ride_restart={
 2d_physics/layer_1="terrain"
 2d_physics/layer_2="bike"
 2d_physics/layer_3="loose"
+2d_physics/layer_4="rider"
 
 [physics]
 

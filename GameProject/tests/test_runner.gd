@@ -15,7 +15,9 @@ const TESTS: PackedStringArray = [
 	"restart_resets_obstacles", "panel_fits_screens", "autopilot_rides_test_track",
 	"autopilot_rides_proving_ground", "loose_props_clear_away",
 	"finishes_from_checkpoint_one", "finishes_from_checkpoint_two",
-	"finishes_from_checkpoint_three", "slow_rider_finishes"]
+	"finishes_from_checkpoint_three", "slow_rider_finishes",
+	"crash_throws_the_rider", "retry_removes_the_thrown_rider", "dust_follows_the_surface",
+	"dust_stays_within_its_pool", "camera_shake_settles", "sounds_loop_and_have_no_clipping"]
 
 var _failures: int = 0
 var _checks: int = 0
@@ -37,6 +39,9 @@ func _initialize() -> void:
 			_failures += 1
 			printerr("FAIL %s: did not finish" % test)
 		_world.queue_free()
+		await process_frame
+		# The audio thread runs in real time and needs a moment to let go.
+		OS.delay_msec(60)
 		await process_frame
 	print("Results: %d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 or _checks == 0 else 0)
@@ -395,6 +400,123 @@ func _test_finishes_from_checkpoint_three() -> bool:
 
 func _test_slow_rider_finishes() -> bool:
 	return await _finish_from(0, 350.0)
+
+
+func _test_crash_throws_the_rider() -> bool:
+	_add_flat_ground()
+	var bike: Motorcycle = _spawn(Vector2(0, -82))
+	await _seconds(0.5)
+	bike.set_controls(1.0, 0.0, 0.0)
+	await _seconds(1.0)
+	var speed: float = bike.chassis.linear_velocity.x
+	var seated: PackedVector2Array = (
+			bike.chassis.global_transform * RiderPose.joints(bike.rider_lean))
+	bike.crash()
+	await physics_frame
+	var worst: float = 0.0
+	for i: int in seated.size():
+		worst = maxf(worst, seated[i].distance_to(bike.ragdoll.joints()[i]))
+	_check_range("jump from the seated pose px", worst, 0.0, 12.0)
+	await _seconds(0.1)
+	var thrown: RigidBody2D = bike.ragdoll.find_children("*", "RigidBody2D", true, false)[0]
+	_check_range("keeps the bike's speed", thrown.linear_velocity.x / speed, 0.7, 1.3)
+	var stretch: float = 0.0
+	var lowest: float = -INF
+	for i: int in 3 * TICKS:
+		await physics_frame
+		var joints: PackedVector2Array = bike.ragdoll.joints()
+		stretch = maxf(stretch, absf(joints[0].distance_to(joints[3]) - 25.0))
+		for joint: Vector2 in joints:
+			lowest = maxf(lowest, joint.y)
+	_check_range("limb stretch px", stretch, 0.0, 8.0)
+	_check_range("comes to rest px/s", thrown.linear_velocity.length(), 0.0, 20.0)
+	_check_range("stays above ground", lowest, -40.0, 3.0)
+	return true
+
+
+func _test_retry_removes_the_thrown_rider() -> bool:
+	var session: GameSession = _start_session("proving_ground")
+	await _seconds(0.5)
+	# Retrying in the same frame as the crash must not leave a rider behind.
+	session.bike.crash()
+	session.retry()
+	await _seconds(0.1)
+	_check("no rider after an instant retry", session.bike.ragdoll == null)
+	session.bike.crash()
+	await _seconds(0.3)
+	_check("rider is thrown", session.bike.ragdoll != null)
+	session.retry()
+	await _seconds(0.1)
+	_check("no bodies are left", session.find_children("*", "RiderRagdoll", true, false).is_empty()
+			and session.bike.ragdoll == null)
+	return true
+
+
+func _test_dust_follows_the_surface() -> bool:
+	var session: GameSession = _start_session("proving_ground")
+	await _seconds(1.0)
+	var effects: RideEffects = session.bike.get_node("Effects")
+	_check("no dust at rest", effects.active_count() == 0)
+	_check("rock is reported", session.bike.rear_wheel.surface().title == "Rock")
+	Input.action_press(&"ride_accelerate")
+	await _seconds(1.0)
+	Input.action_release(&"ride_accelerate")
+	_check("dust under power", effects.active_count() > 0)
+	session.course.update_progress(session.level.checkpoints[0])
+	session.retry()
+	session.bike.position.x += 400.0
+	await _seconds(0.5)
+	_check("gravel is reported", session.bike.rear_wheel.surface().title == "Gravel")
+	return true
+
+
+func _test_dust_stays_within_its_pool() -> bool:
+	var bike: Motorcycle = _spawn_on_flat()
+	var effects: RideEffects = bike.get_node("Effects")
+	await _seconds(0.5)
+	for i: int in 40:
+		bike.landed.emit(900.0, 1.0)
+	_check("pool is full, not larger", effects.active_count() == RideEffects.POOL)
+	await _seconds(1.0)
+	_check("dust fades completely", effects.active_count() == 0)
+	return true
+
+
+func _test_camera_shake_settles() -> bool:
+	var session: GameSession = _start_session("proving_ground")
+	await _seconds(0.3)
+	var camera: FollowCamera = session.get_node("FollowCamera")
+	camera.shake(5.0)
+	var largest: float = 0.0
+	for i: int in TICKS:
+		await physics_frame
+		largest = maxf(largest, camera.offset.length())
+	_check_range("largest shake px", largest, 3.0, camera.max_shake * sqrt(2.0))
+	_check("shake ends exactly", camera.offset == Vector2.ZERO)
+	return true
+
+
+func _test_sounds_loop_and_have_no_clipping() -> bool:
+	for title: String in ["engine_loop", "skid_loop", "roll_loop", "land", "crash",
+			"checkpoint", "finish"]:
+		var sound: AudioStreamWAV = load("res://assets/audio/%s.wav" % title)
+		var data: PackedByteArray = sound.data
+		var loudest: int = 0
+		var steepest: int = 0
+		var previous: int = data.decode_s16(0)
+		for i: int in range(0, data.size() - 1, 2):
+			var sample: int = data.decode_s16(i)
+			loudest = maxi(loudest, absi(sample))
+			steepest = maxi(steepest, absi(sample - previous))
+			previous = sample
+		_check("%s does not clip" % title, loudest < 32000)
+		if title.ends_with("_loop"):
+			_check("%s loops" % title, sound.loop_mode == AudioStreamWAV.LOOP_FORWARD)
+			_check("%s has no seam" % title,
+					absi(data.decode_s16(0) - previous) <= steepest)
+		else:
+			_check("%s ends quietly" % title, absi(previous) < 700)
+	return true
 
 
 func _test_loose_props_clear_away() -> bool:

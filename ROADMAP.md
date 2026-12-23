@@ -18,15 +18,18 @@
 - [x] Rider hit shapes that follow the lean animation
 - [ ] Tune handling from playtest notes
 
-## Phase 3: Visual design
-- [ ] Licensed typeface and final interface style
-- [ ] Bike and rider art, animated crash
-- [ ] Dust, landing, and skid effects
-- [ ] Engine and surface audio
+## Phase 3: Visual design (built, awaiting review)
+- [x] Bike and rider art, animated crash
+- [x] Dust, landing, and skid effects, camera shake
+- [x] Sun, mist, trees, and ground detail
+- [x] Engine, surface, and event sounds
+- [x] Interface weight, pressed states, and panel motion
+- [ ] Licensed typeface
+- [ ] A person listens to the sounds and signs off on them
 
 ## Phase 4: Mobile
 - [ ] Touch controls, safe areas, haptics
-- [ ] Pause, settings, sound controls
+- [ ] Pause, settings, sound controls, and an option to turn off camera shake
 - [ ] First run on a real iPhone. Do this early: it is the largest unknown.
 
 ## Phase 5: Content

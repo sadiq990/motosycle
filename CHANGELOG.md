@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0 (2026-12-23)
+
+### Added
+- New bike and rider art, drawn in code.
+- The rider is thrown from the bike in a crash.
+- Dust that matches the surface, landing bursts, and camera shake.
+- A low sun, mist, conifers, soil, grass, and cracks in ice.
+- Engine, tire, landing, crash, checkpoint, and finish sounds, all synthesized by `Tools/make_sounds.py`.
+- 6 more tests.
+
+### Changed
+- Bolder time and titles, pressed states on buttons, and a short panel animation.
+- The test script stops if the asset import does not finish.
+
+Handling is unchanged: the autopilot still finishes at the same position and time.
+
 ## 0.2.0 (2026-12-23)
 
 ### Added

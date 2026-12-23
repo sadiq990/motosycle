@@ -17,12 +17,14 @@ var contact_normal: Vector2 = Vector2.UP
 ## Spring compression in pixels: 0 at full droop, `travel` at the top stop.
 var compression: float = 0.0
 var travel: float = 0.0
+var radius: float = 0.0
 
 var _chassis: RigidBody2D
 var _tuning: BikeTuning
 var _mount: Vector2
 var _axis: Vector2
 var _brake_hold: float = 0.0
+var _ground: Object
 
 
 func setup(chassis: RigidBody2D, joint: GrooveJoint2D, tuning: BikeTuning) -> void:
@@ -32,7 +34,7 @@ func setup(chassis: RigidBody2D, joint: GrooveJoint2D, tuning: BikeTuning) -> vo
 	_axis = joint.transform.y.normalized()
 	travel = joint.length
 	mass = tuning.wheel_mass
-	var radius: float = (($Shape as CollisionShape2D).shape as CircleShape2D).radius
+	radius = (($Shape as CollisionShape2D).shape as CircleShape2D).radius
 	inertia = 0.5 * mass * radius * radius
 	can_sleep = false
 	contact_monitor = true
@@ -44,6 +46,20 @@ func _integrate_forces(state: PhysicsDirectBodyState2D) -> void:
 	if is_grounded:
 		contact_point = state.get_contact_collider_position(0)
 		contact_normal = state.get_contact_local_normal(0)
+		_ground = state.get_contact_collider_object(0)
+
+
+## The surface last touched, or null on an obstacle.
+func surface() -> SurfaceType:
+	if is_instance_valid(_ground) and _ground.has_meta(&"surface"):
+		return _ground.get_meta(&"surface") as SurfaceType
+	return null
+
+
+## Tire speed over the ground. Positive when spinning, negative when locked.
+func slip_speed() -> float:
+	var forward: Vector2 = contact_normal.rotated(PI * 0.5)
+	return angular_velocity * radius - linear_velocity.dot(forward)
 
 
 ## Pushes the wheel and the chassis apart with equal and opposite forces.

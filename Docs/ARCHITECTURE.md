@@ -19,6 +19,10 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 | `bike/bike_wheel.gd` | Contact, suspension, drive, and brake for one wheel |
 | `bike/bike_chassis.gd` | Mass setup and rider contact |
 | `bike/motorcycle.gd` | Combines controls, wheels, lean, and air state |
+| `bike/rider_figure.gd` | Draws the rider from joints, seated or thrown |
+| `bike/rider_ragdoll.gd` | Jointed rider after a crash |
+| `effects/ride_effects.gd` | Dust from a fixed pool |
+| `audio/bike_audio.gd` | Engine, tire, and impact sounds |
 | `bike/rider_pose.gd` | Rider joints for a given lean, shared by drawing and hit shapes |
 | `bike/bike_visual.gd` | Draws the bike. Reads physics, never writes it. |
 | `input/player_input.gd` | Reads the input map |
@@ -30,10 +34,17 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 | `level/loose_prop.gd` | Movable obstacle that clears away after a hit |
 | `level/shape_visual.gd` | Draws an obstacle from its collision shape |
 | `level/terrain.gd` | Collision and ground drawing from the same points |
-| `level/backdrop.gd` | Sky and ridges |
-| `camera/follow_camera.gd` | Follow, look-ahead, and zoom |
+| `level/terrain_detail.gd` | Soil, grass, stones, and cracks |
+| `level/backdrop.gd` | Sky, sun, mist, ridges, and trees |
+| `camera/follow_camera.gd` | Follow, look-ahead, zoom, and shake |
 | `ui/hud.gd` | Ride display, crash panel, and finish panel |
 | `game/game_session.gd` | One ride: spawn, clock, crash, retry, finish |
+
+## Art, effects, and sound
+
+`BikeVisual`, `RideEffects`, and `BikeAudio` read the bike and never write to it, so removing any of them leaves the ride identical. Each terrain body carries its `SurfaceType`, which wheels report through `surface()`.
+
+Sounds come from `Tools/make_sounds.py` and play on the `Effects` bus. A limiter on the master bus prevents clipping.
 
 ## Fixed timestep
 
@@ -48,6 +59,7 @@ Up to 16 ticks can run per frame, so the game keeps real speed down to 15 fps.
 | 1 | terrain | nothing (static) |
 | 2 | bike | terrain, loose |
 | 3 | loose | terrain, bike, loose |
+| 4 | rider | terrain (the thrown rider only) |
 
 ## Adding a level
 

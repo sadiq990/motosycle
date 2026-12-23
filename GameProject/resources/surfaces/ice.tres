@@ -9,3 +9,6 @@ friction = 0.2
 edge_color = Color(0.875, 0.945, 0.949, 1)
 edge_width = 14.0
 has_pebbles = false
+is_slick = true
+dust_color = Color(0.945, 0.980, 0.980, 1)
+dust = 0.6

@@ -41,6 +41,12 @@ func pose_rider(lean: float) -> void:
 	head.position = RiderPose.head(lean)
 
 
+## Call when the rider leaves the bike.
+func remove_rider_shapes() -> void:
+	torso.set_deferred(&"disabled", true)
+	head.set_deferred(&"disabled", true)
+
+
 func _integrate_forces(state: PhysicsDirectBodyState2D) -> void:
 	for i: int in state.get_contact_count():
 		var other: CollisionObject2D = state.get_contact_collider_object(i) as CollisionObject2D
