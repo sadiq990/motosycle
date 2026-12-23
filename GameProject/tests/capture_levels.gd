@@ -28,6 +28,8 @@ func _initialize() -> void:
 	if "phone" in OS.get_cmdline_user_args():
 		root.size = Vector2i(1560, 720)
 	await _show(app, "menu_new")
+	(app.find_child("OpenCredits", true, false) as Button).pressed.emit()
+	await _show(app, "credits")
 	for i: int in app.catalog.levels.size():
 		app.ride(i)
 		for place: float in [PLACES[i].x, PLACES[i].y]:

@@ -1,0 +1,60 @@
+# Checks that the game exports to Xcode and compiles for a real iPhone.
+# It signs nothing, uploads nothing, and uses no secrets.
+# Runs only by hand, or when a tag that starts with "ios-check" is pushed.
+name: iOS build check
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["ios-check*"]
+
+permissions:
+  contents: read
+
+env:
+  GODOT: 4.7.2-stable
+  TEMPLATES: 4.7.2.stable
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Godot and check it
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          base="https://github.com/godotengine/godot-builds/releases/download/$GODOT"
+          for file in "Godot_v${GODOT}_macos.universal.zip" "Godot_v${GODOT}_export_templates.tpz" SHA512-SUMS.txt; do
+            curl -fsSLO --retry 3 "$base/$file"
+          done
+          grep -E "_macos.universal.zip$|v${GODOT}_export_templates.tpz$" SHA512-SUMS.txt | grep -v mono > wanted.txt
+          test "$(wc -l < wanted.txt)" -eq 2
+          shasum -a 512 -c wanted.txt
+          unzip -q "Godot_v${GODOT}_macos.universal.zip"
+          target="$HOME/Library/Application Support/Godot/export_templates/$TEMPLATES"
+          mkdir -p "$target"
+          unzip -q -j "Godot_v${GODOT}_export_templates.tpz" "templates/ios.zip" "templates/version.txt" -d "$target"
+          echo "GODOT_BIN=$PWD/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+
+      - name: Export the Xcode project
+        run: |
+          # The exporter insists on a team, even though nothing is signed here.
+          sed -i '' 's|^application/app_store_team_id=""|application/app_store_team_id="AAAAAAAAAA"|' GameProject/export_presets.cfg
+          mkdir -p build/ios
+          "$GODOT_BIN" --headless --path GameProject --import
+          "$GODOT_BIN" --headless --path GameProject --export-release "iOS" "$PWD/build/ios/TrialsGame.ipa"
+          ls build/ios
+          find build/ios -name "PrivacyInfo.xcprivacy" -exec plutil -p {} \;
+
+      - name: Compile for iPhone, unsigned
+        run: |
+          project="$(find build/ios -maxdepth 1 -name '*.xcodeproj' | head -1)"
+          test -n "$project"
+          xcodebuild -project "$project" -scheme "$(basename "$project" .xcodeproj)" \
+            -configuration Release -sdk iphoneos -destination "generic/platform=iOS" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            -derivedDataPath build/derived build | tail -40
+          find build/derived -name "*.app" -maxdepth 6 -exec du -sh {} \;
+        shell: bash -eo pipefail {0}

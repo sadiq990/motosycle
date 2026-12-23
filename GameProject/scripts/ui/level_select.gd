@@ -6,6 +6,13 @@ signal level_chosen(index: int)
 
 @onready var _grid: GridContainer = %Grid
 @onready var _count: Label = %Count
+@onready var _credits: Credits = %Credits
+
+
+func _ready() -> void:
+	# The name is set once, in the project settings.
+	(%Title as Label).text = ProjectSettings.get_setting("application/config/name")
+	(%OpenCredits as Button).pressed.connect(_credits.open)
 
 
 func setup(catalog: LevelCatalog, progress: PlayerProgress, unlock_all: bool = false) -> void:

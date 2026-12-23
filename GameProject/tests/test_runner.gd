@@ -30,7 +30,8 @@ const TESTS: PackedStringArray = [
 	"medals_follow_time", "water_ends_the_ride", "lying_overturned_is_a_crash",
 	"hanging_at_an_edge_is_a_crash",
 	"progress_is_saved", "levels_unlock_in_order", "app_records_and_moves_on",
-	"skip_is_offered_after_ten_crashes", "level_list_fits_screens"]
+	"skip_is_offered_after_ten_crashes", "level_list_fits_screens", "clock_ignores_time_away",
+	"credits_show_every_license", "release_settings_agree"]
 
 ## Speeds that ride each level well, as pairs of distance and target speed.
 const PLANS: Dictionary[String, PackedVector2Array] = {
@@ -1188,6 +1189,68 @@ func _test_level_list_fits_screens() -> bool:
 		viewport.queue_free()
 		await process_frame
 	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+## The crash panel does not pause, so the clock has to stop by itself.
+func _test_clock_ignores_time_away() -> bool:
+	var session: GameSession = _start_session("proving_ground")
+	Input.action_press(&"ride_accelerate")
+	await _seconds(0.3)
+	Input.action_release(&"ride_accelerate")
+	session.course.update_progress(session.level.checkpoints[0])
+	session.bike.crash()
+	var crashed_at: float = session.elapsed
+	await _seconds(0.3)
+	_check("time on the crash panel counts", session.elapsed > crashed_at + 0.2)
+	session.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	var left_at: float = session.elapsed
+	await _seconds(0.5)
+	_check("time in another app does not", session.elapsed == left_at and not paused)
+	session.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	await _seconds(0.3)
+	_check("the clock goes on after coming back", session.elapsed > left_at + 0.2)
+	return true
+
+
+func _test_credits_show_every_license() -> bool:
+	var app: App = _start_app()
+	await process_frame
+	var credits: Credits = app.find_child("Credits", true, false)
+	_check("closed at first", not credits.visible)
+	(app.find_child("OpenCredits", true, false) as Button).pressed.emit()
+	_check("opens", credits.visible)
+	var list: Node = credits.find_child("List", true, false)
+	var last: String = Engine.get_license_info().values().back().split("\n\n", false)[-1].strip_edges()
+	var text: String = ""
+	for i: int in 2000:
+		await process_frame
+		if (list.get_child(-1) as Label).text == last:
+			break
+	for label: Node in list.get_children():
+		text += (label as Label).text + "\n"
+	_check("reaches the end", text.ends_with(last + "\n"))
+	_check("names the typeface license", "SIL OPEN FONT LICENSE Version 1.1" in text)
+	_check("names the engine license", "Godot Engine contributors" in text)
+	_send_key(KEY_ESCAPE, true)
+	_send_key(KEY_ESCAPE, false)
+	await process_frame
+	await process_frame
+	_check("Esc closes", not credits.visible)
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+func _test_release_settings_agree() -> bool:
+	var preset := ConfigFile.new()
+	_check("preset is readable", preset.load("res://export_presets.cfg") == OK)
+	_check("versions match", preset.get_value("preset.0.options", "application/short_version")
+			== ProjectSettings.get_setting("application/config/version"))
+	_check("the font license ships", "OFL.txt" in String(preset.get_value("preset.0", "include_filter")))
+	var icon := Image.load_from_file("res://assets/ui/app_icon.png")
+	_check("icon is 1024 px without transparency", icon.get_size() == Vector2i(1024, 1024)
+			and icon.detect_alpha() == Image.ALPHA_NONE and icon.get_format() == Image.FORMAT_RGB8)
 	return true
 
 

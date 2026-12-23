@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=19 format=3]
+[gd_resource type="Theme" load_steps=21 format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/Barlow-Medium.ttf" id="1"]
 [ext_resource type="FontFile" path="res://assets/fonts/Barlow-SemiBold.ttf" id="2"]
@@ -141,6 +141,24 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
+[sub_resource type="StyleBoxFlat" id="scroll"]
+content_margin_left = 4.0
+content_margin_right = 4.0
+bg_color = Color(0.078, 0.137, 0.165, 0.1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="scroll_grabber"]
+content_margin_left = 4.0
+content_margin_right = 4.0
+bg_color = Color(0.078, 0.137, 0.165, 0.5)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [sub_resource type="FontVariation" id="strong"]
 base_font = ExtResource("2")
 opentype_features = {
@@ -192,3 +210,7 @@ Primary/styles/pressed = SubResource("primary_pressed")
 Title/base_type = &"Label"
 Title/font_sizes/font_size = 48
 Title/fonts/font = SubResource("strong")
+VScrollBar/styles/grabber = SubResource("scroll_grabber")
+VScrollBar/styles/grabber_highlight = SubResource("scroll_grabber")
+VScrollBar/styles/grabber_pressed = SubResource("scroll_grabber")
+VScrollBar/styles/scroll = SubResource("scroll")

@@ -2,7 +2,7 @@
 
 A 2D motorcycle physics game for iPhone, built with Godot 4 and GDScript.
 
-**Status:** Phase 5. One bike and ten levels, with medals, saved progress, final art, sound, touch controls, and settings. Playable on Windows. Not yet run on an iPhone.
+**Status:** Phase 6. One bike and ten levels, with medals, saved progress, final art, sound, touch controls, settings, and credits. Playable on Windows. The iOS export is prepared but has never been built or run on an iPhone.
 
 ## Run it
 
@@ -23,7 +23,7 @@ A 2D motorcycle physics game for iPhone, built with Godot 4 and GDScript.
 
 ## Test it
 
-In Git Bash: `bash Tools/test.sh`. Details are in [Docs/TESTING.md](Docs/TESTING.md).
+In Git Bash: `bash Tools/test.sh`, and `bash Tools/check_export.sh` before a release. Details are in [Docs/TESTING.md](Docs/TESTING.md).
 
 ## Find your way around
 
@@ -35,6 +35,7 @@ In Git Bash: `bash Tools/test.sh`. Details are in [Docs/TESTING.md](Docs/TESTING
 | `Docs/` | Architecture, tools, testing |
 | `GameProject/` | The Godot project |
 | `Skills/` | Record of installed Claude Code skills |
-| `Tools/` | Launcher and test script |
+| `Tools/` | Launcher, test, and export check scripts |
+| `.github/workflows/` | Unsigned iOS build check, started by hand |
 
 No license has been chosen for this repository, so all rights are reserved by default. The skills in `.claude/skills/` keep their own licenses, stored in `Skills/licenses/`.

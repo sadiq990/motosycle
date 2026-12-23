@@ -25,9 +25,11 @@ The copy on this machine came from the user's Downloads folder and its checksum 
 
 ## iOS builds
 
-Windows cannot produce a signed iOS build. Options for Phase 6:
+Windows cannot produce a signed iOS build. There are two ways:
 
-1. A Mac with Xcode. Simplest for testing on a device.
-2. A cloud macOS runner, such as GitHub Actions or Codemagic. Costs and limits must be checked first.
+1. A Mac with Xcode. Simplest for testing on a device. Install Godot 4.7.2 with its export templates, then export with the `iOS` preset. It writes an Xcode project.
+2. A cloud macOS runner. `.github/workflows/ios-check.yml` exports the game and compiles it for iPhone without signing. It starts when a tag that begins with `ios-check` is pushed, or by hand once the file is on the default branch. It has never been run, so expect to fix something the first time.
 
-Both need an Apple Developer Program membership, which is paid. No signing file may ever be committed; `.gitignore` blocks the common types.
+`GameProject/export_presets.cfg` holds a placeholder bundle identifier and no team. Its version must match `project.godot`, which a test checks.
+
+A signed build needs an Apple Developer Program membership, which is paid. No signing file may ever be committed; `.gitignore` blocks the common types.
