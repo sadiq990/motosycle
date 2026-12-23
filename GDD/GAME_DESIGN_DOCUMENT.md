@@ -31,6 +31,7 @@ Read the terrain, ride, crash or finish, understand why, retry.
 | Brake | Right thumb, inner pad | Down / S |
 | Lean back | Left thumb, outer pad | Left / A |
 | Lean forward | Left thumb, inner pad | Right / D |
+| Back to checkpoint | Crash panel | Space / Enter |
 | Restart | Top corner button | R |
 
 Lean changes balance on the ground and rotation in the air. The brake never becomes reverse. If a tester gets stuck without having crashed, the level is wrong, or restart is too hard to reach.
@@ -65,10 +66,10 @@ Each level has one idea and four beats: introduce it safely, develop it, combine
 
 ## 7. Crash, checkpoint, restart
 
-- A crash happens when the rider's head or torso touches the ground, or the bike falls out of the level. Touching the frame is not a crash.
+- A crash happens when the rider's head or torso touches solid ground, or the bike falls out of the level. Touching the frame is not a crash, and neither is being hit by a loose prop.
 - On a crash the controls cut, the bike keeps its momentum, and a restart prompt appears.
 - Checkpoints store position only. The bike returns upright and at rest.
-- Restarting from a checkpoint keeps the clock running. A full restart resets it.
+- Restarting from a checkpoint keeps the clock running, including time spent crashed. A full restart resets it.
 
 ## 8. Completion and scoring
 

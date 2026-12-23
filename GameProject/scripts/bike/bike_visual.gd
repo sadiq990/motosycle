@@ -59,8 +59,8 @@ func _draw_wheel(wheel: Transform2D) -> void:
 
 
 func _draw_rider(lean: float) -> void:
-	var hip := Vector2(-20.0 + lean * 8.0, -26.0 - absf(lean) * 3.0)
-	var shoulder := Vector2(-2.0 + lean * 12.0, -56.0 + maxf(lean, 0.0) * 5.0)
+	var hip: Vector2 = RiderPose.hip(lean)
+	var shoulder: Vector2 = RiderPose.shoulder(lean)
 	var hand := Vector2(28, -38)
 	var foot := Vector2(-6, 14)
 	var knee: Vector2 = _bend(hip, foot, 25.0, 25.0, -1.0)
@@ -72,7 +72,7 @@ func _draw_rider(lean: float) -> void:
 	_line(hip, shoulder, ORANGE, 15.0)
 	_line(shoulder, elbow, DARK, 8.0)
 	_line(elbow, hand, DARK, 7.0)
-	var head: Vector2 = shoulder + Vector2(6, -15)
+	var head: Vector2 = RiderPose.head(lean)
 	draw_circle(head, 11.0, ORANGE, true, -1.0, true)
 	_line(head + Vector2(3, -1), head + Vector2(10, 1), DARK, 6.0)
 

@@ -29,12 +29,13 @@ radius = 11.0
 script = ExtResource("1")
 tuning = ExtResource("5")
 
-[node name="Chassis" type="RigidBody2D" parent="." node_paths=PackedStringArray("rider_shapes")]
+[node name="Chassis" type="RigidBody2D" parent="." node_paths=PackedStringArray("torso", "head")]
 collision_layer = 2
-collision_mask = 1
+collision_mask = 5
 physics_material_override = SubResource("frame")
 script = ExtResource("2")
-rider_shapes = [NodePath("Torso"), NodePath("Head")]
+torso = NodePath("Torso")
+head = NodePath("Head")
 
 [node name="Hull" type="CollisionShape2D" parent="Chassis"]
 shape = SubResource("hull")
@@ -67,7 +68,7 @@ initial_offset = 40.0
 [node name="RearWheel" type="RigidBody2D" parent="."]
 position = Vector2(-58, 52)
 collision_layer = 2
-collision_mask = 1
+collision_mask = 5
 physics_material_override = SubResource("tire")
 continuous_cd = 1
 script = ExtResource("3")
@@ -78,7 +79,7 @@ shape = SubResource("wheel")
 [node name="FrontWheel" type="RigidBody2D" parent="."]
 position = Vector2(62, 52)
 collision_layer = 2
-collision_mask = 1
+collision_mask = 5
 physics_material_override = SubResource("tire")
 continuous_cd = 1
 script = ExtResource("3")

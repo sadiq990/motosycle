@@ -79,6 +79,7 @@ func forward_speed() -> float:
 func _update_rider(delta: float) -> void:
 	_engine_throttle = move_toward(_engine_throttle, throttle, delta / tuning.throttle_rise_time)
 	rider_lean = move_toward(rider_lean, lean, delta / tuning.lean_time)
+	chassis.pose_rider(rider_lean)
 
 
 func _update_air_state(delta: float) -> void:

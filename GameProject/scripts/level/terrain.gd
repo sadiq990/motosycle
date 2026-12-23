@@ -1,21 +1,41 @@
 class_name Terrain
-extends StaticBody2D
-## Builds collision and visuals for one level. Both use the same surface
-## points, so what the player sees is exactly what the wheels touch.
+extends Node2D
+## Builds the ground for one level: one static body per stretch of surface.
+## Collision and visuals use the same points, so what the player sees is
+## exactly what the wheels touch.
 
 const GROUND := Color("14232a")
-const EDGE := Color("2f4a50")
 const DEPTH: float = 1600.0
 const WALL_HEIGHT: float = 1400.0
 const WALL_WIDTH: float = 3000.0
+const PEBBLE_SPACING: float = 26.0
 
 var surface: PackedVector2Array = []
 
 
 func build(level: LevelData) -> void:
 	surface = level.build_surface()
-	_build_collision(level.friction)
-	_build_visuals()
+	_build_fill()
+	var first: int = 0
+	var type: SurfaceType = _type_of_segment(level, 0)
+	for i: int in range(1, surface.size()):
+		var is_last: bool = i == surface.size() - 1
+		var next: SurfaceType = null if is_last else _type_of_segment(level, i)
+		if next != type:
+			_build_stretch(surface.slice(first, i + 1), type)
+			first = i
+			type = next
+	_build_side_walls()
+
+
+func height_at(x: float) -> float:
+	var i: int = clampi(surface.bsearch(Vector2(x, -INF)), 1, surface.size() - 1)
+	var weight: float = clampf(inverse_lerp(surface[i - 1].x, surface[i].x, x), 0.0, 1.0)
+	return lerpf(surface[i - 1].y, surface[i].y, weight)
+
+
+func angle_at(x: float) -> float:
+	return Vector2(20.0, height_at(x + 10.0) - height_at(x - 10.0)).angle()
 
 
 ## Lowest rideable point, used to detect falling out of the level.
@@ -26,45 +46,63 @@ func lowest_y() -> float:
 	return lowest
 
 
-func _build_collision(friction: float) -> void:
-	var segments: PackedVector2Array = []
-	var first: Vector2 = surface[0]
-	var last: Vector2 = surface[surface.size() - 1]
-	segments.append_array([first + Vector2.UP * WALL_HEIGHT, first])
-	for i: int in surface.size() - 1:
-		segments.append_array([surface[i], surface[i + 1]])
-	segments.append_array([last, last + Vector2.UP * WALL_HEIGHT])
+func _type_of_segment(level: LevelData, index: int) -> SurfaceType:
+	return level.surface_at((surface[index].x + surface[index + 1].x) * 0.5)
 
+
+func _build_stretch(points: PackedVector2Array, type: SurfaceType) -> void:
+	var segments: PackedVector2Array = []
+	for i: int in points.size() - 1:
+		segments.append_array([points[i], points[i + 1]])
+	_add_body(segments, type.friction)
+
+	if type.has_pebbles:
+		var pebbles := Node2D.new()
+		pebbles.draw.connect(_draw_pebbles.bind(pebbles, points, type.edge_color))
+		add_child(pebbles)
+	var edge := Line2D.new()
+	# Offset by half the width so the top of the line is the contact surface.
+	for point: Vector2 in points:
+		edge.add_point(point + Vector2.DOWN * type.edge_width * 0.5)
+	edge.width = type.edge_width
+	edge.default_color = type.edge_color
+	edge.joint_mode = Line2D.LINE_JOINT_ROUND
+	add_child(edge)
+
+
+func _add_body(segments: PackedVector2Array, friction: float) -> void:
 	var shape := ConcavePolygonShape2D.new()
 	shape.segments = segments
 	var collision := CollisionShape2D.new()
 	collision.shape = shape
-	add_child(collision)
-	physics_material_override = PhysicsMaterial.new()
-	physics_material_override.friction = friction
+	var body := StaticBody2D.new()
+	body.collision_layer = 1
+	body.collision_mask = 0
+	body.physics_material_override = PhysicsMaterial.new()
+	body.physics_material_override.friction = friction
+	body.add_child(collision)
+	add_child(body)
 
 
-func _build_visuals() -> void:
+func _build_side_walls() -> void:
+	var first: Vector2 = surface[0]
+	var last: Vector2 = surface[surface.size() - 1]
+	_add_body([first + Vector2.UP * WALL_HEIGHT, first,
+			last, last + Vector2.UP * WALL_HEIGHT], 0.2)
+
+
+func _build_fill() -> void:
 	var bottom: float = lowest_y() + DEPTH
 	var first: Vector2 = surface[0]
 	var last: Vector2 = surface[surface.size() - 1]
 	var ground: PackedVector2Array = surface.duplicate()
 	ground.append_array([Vector2(last.x, bottom), Vector2(first.x, bottom)])
 	_add_fill(ground)
-	_add_wall(first, -WALL_WIDTH, bottom)
-	_add_wall(last, WALL_WIDTH, bottom)
-
-	var edge := Line2D.new()
-	# Offset by half the width so the top of the line is the contact surface.
-	for point: Vector2 in surface:
-		edge.add_point(point + Vector2.DOWN * 3.0)
-	edge.width = 6.0
-	edge.default_color = EDGE
-	edge.joint_mode = Line2D.LINE_JOINT_ROUND
-	add_child(edge)
+	_add_wall_fill(first, -WALL_WIDTH, bottom)
+	_add_wall_fill(last, WALL_WIDTH, bottom)
 
 
-func _add_wall(corner: Vector2, width: float, bottom: float) -> void:
+func _add_wall_fill(corner: Vector2, width: float, bottom: float) -> void:
 	var top: float = corner.y - WALL_HEIGHT
 	_add_fill([Vector2(corner.x, top), Vector2(corner.x + width, top),
 			Vector2(corner.x + width, bottom), Vector2(corner.x, bottom)])
@@ -75,3 +113,12 @@ func _add_fill(outline: PackedVector2Array) -> void:
 	fill.polygon = outline
 	fill.color = GROUND
 	add_child(fill)
+
+
+func _draw_pebbles(canvas: Node2D, points: PackedVector2Array, color: Color) -> void:
+	var x: float = points[0].x + PEBBLE_SPACING
+	while x < points[points.size() - 1].x:
+		var variation: float = sin(x * 12.9898)
+		canvas.draw_circle(Vector2(x, height_at(x) + 17.0 + variation * 6.0),
+				3.5 + variation * 1.2, color.darkened(0.25), true, -1.0, true)
+		x += PEBBLE_SPACING

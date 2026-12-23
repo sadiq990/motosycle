@@ -11,12 +11,12 @@
 - [x] Automated physics tests
 - [ ] A person plays it and signs off on the feel
 
-## Phase 2: Gameplay foundation (next)
+## Phase 2: Gameplay foundation (built, awaiting playtest)
+- [x] Checkpoints, finish line, completion screen
+- [x] Surface types with different grip
+- [x] Ramps, ledges, and loose obstacles as reusable level pieces
+- [x] Rider hit shapes that follow the lean animation
 - [ ] Tune handling from playtest notes
-- [ ] Checkpoints, finish line, completion screen
-- [ ] Surface types with different grip
-- [ ] Ramps, ledges, and loose obstacles as reusable level pieces
-- [ ] Rider hit shapes that follow the lean animation
 
 ## Phase 3: Visual design
 - [ ] Licensed typeface and final interface style
@@ -30,6 +30,7 @@
 - [ ] First run on a real iPhone. Do this early: it is the largest unknown.
 
 ## Phase 5: Content
+- [ ] Keep `Restart` readable when tall ground is behind it
 - [ ] Ten levels, each with one new idea (listed in the GDD)
 - [ ] Level select, medals, saved progress
 

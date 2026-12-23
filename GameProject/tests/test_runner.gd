@@ -10,7 +10,12 @@ const TESTS: PackedStringArray = [
 	"brake_holds_on_slope", "leans_in_air", "conserves_angular_momentum",
 	"reports_landing", "survives_hard_landing", "crashes_on_head_contact",
 	"frame_contact_is_not_a_crash", "restart_is_clean", "keyboard_controls_the_bike",
-	"autopilot_rides_test_track"]
+	"grip_differs_by_surface", "checkpoint_retry", "finish_completes_the_level",
+	"rider_shapes_follow_lean", "loose_props_do_not_crash_the_rider",
+	"restart_resets_obstacles", "panel_fits_screens", "autopilot_rides_test_track",
+	"autopilot_rides_proving_ground", "loose_props_clear_away",
+	"finishes_from_checkpoint_one", "finishes_from_checkpoint_two",
+	"finishes_from_checkpoint_three", "slow_rider_finishes"]
 
 var _failures: int = 0
 var _checks: int = 0
@@ -224,30 +229,252 @@ func _test_keyboard_controls_the_bike() -> bool:
 	return true
 
 
-## A simple rider that matches the slope ahead must be able to finish.
-func _test_autopilot_rides_test_track() -> bool:
-	var session: GameSession = load("res://scenes/main.tscn").instantiate()
-	_world.add_child(session)
+func _test_grip_differs_by_surface() -> bool:
+	var speeds: Dictionary[String, float] = {}
+	var lane: float = 0.0
+	for title: String in ["rock", "gravel", "ice"]:
+		var type: SurfaceType = load("res://resources/surfaces/%s.tres" % title)
+		_add_ground([Vector2(-2000, lane), Vector2(20000, lane)], type.friction)
+		var bike: Motorcycle = _spawn(Vector2(0, lane - 82.0))
+		await _seconds(0.5)
+		bike.set_controls(1.0, 0.0, 0.0)
+		await _seconds(1.0)
+		speeds[title] = bike.forward_speed()
+		lane += 2000.0
+	print("INFO speed after 1 s: %s" % speeds)
+	_check("gravel is slower than rock", speeds["gravel"] < speeds["rock"] * 0.9)
+	_check("ice is slower than gravel", speeds["ice"] < speeds["gravel"] * 0.7)
+	_check("ice still moves", speeds["ice"] > 60.0)
+	return true
+
+
+func _test_checkpoint_retry() -> bool:
+	var session: GameSession = _start_session("proving_ground")
+	Input.action_press(&"ride_accelerate")
 	await _seconds(0.5)
-	session.set_physics_process(false)
+	Input.action_release(&"ride_accelerate")
+	session.bike.crash()
+	_check("offers a full retry first", _button(session, "Primary").text == "Try again")
+	session.retry()
+	_check("without a checkpoint, retry restarts", is_zero_approx(session.elapsed))
+	session.elapsed = 9.0
+	# Jumping past two checkpoints at once must count both.
+	session.course.update_progress(session.level.checkpoints[1] + 1.0)
+	session.bike.crash()
+	_check("offers the checkpoint", _button(session, "Primary").text == "Back to checkpoint")
+	_check("offers a full restart", _button(session, "Secondary").visible)
+	_button(session, "Primary").pressed.emit()
+	await _seconds(1.0)
+	_check_range("distance from checkpoint", absf(
+			session.bike.chassis.global_position.x - session.level.checkpoints[1]), 0.0, 5.0)
+	_check_range("bike is upright, deg", absf(session.bike.chassis.rotation_degrees), 0.0, 5.0)
+	_check("clock was kept", session.elapsed >= 9.0)
+	_check("ride is no longer clean", not session.is_clean)
+	session.restart()
+	await _seconds(0.5)
+	_check_range("restart returns to start", absf(session.bike.chassis.global_position.x), 0.0, 5.0)
+	_check("restart clears the ride", session.is_clean and is_zero_approx(session.elapsed)
+			and not session.course.has_checkpoint())
+	return true
+
+
+func _test_finish_completes_the_level() -> bool:
+	var session: GameSession = _start_session("proving_ground")
+	session.elapsed = 12.345
+	session.course.update_progress(session.level.finish_x - 1.0)
+	_check("not finished before the line", not session.is_finished)
+	session.course.update_progress(session.level.finish_x)
+	_check("finished at the line", session.is_finished)
+	var title: Label = session.find_child("PanelTitle", true, false)
+	_check("shows the time", title.text == Hud.format_time(12.345))
+	Input.action_press(&"ride_accelerate")
+	await _seconds(0.3)
+	Input.action_release(&"ride_accelerate")
+	_check("clock stopped", is_equal_approx(session.elapsed, 12.345))
+	_check("controls are off", is_zero_approx(session.bike.throttle))
+	session.bike.crash()
+	_check("a late crash keeps the result", title.text == Hud.format_time(12.345))
+	_check("time rounds up cleanly", Hud.format_time(59.999) == "1:00.00")
+	session.retry()
+	_check("ride again starts over", not session.is_finished and is_zero_approx(session.elapsed))
+	return true
+
+
+func _test_rider_shapes_follow_lean() -> bool:
+	for direction: float in [-1.0, 1.0]:
+		var bike: Motorcycle = _spawn(Vector2(direction * 1000.0, 0))
+		var rest: Vector2 = bike.chassis.head.position
+		bike.set_controls(0.0, 0.0, direction)
+		await _seconds(0.3)
+		_check_range("head travel for lean %d" % int(direction),
+				(bike.chassis.head.position.x - rest.x) * direction, 11.0, 13.0)
+		_check("head matches the drawing",
+				bike.chassis.head.position.is_equal_approx(RiderPose.head(bike.rider_lean)))
+	return true
+
+
+## Loose props may hit the rider without a crash. Solid ground may not.
+func _test_loose_props_do_not_crash_the_rider() -> bool:
+	_add_flat_ground()
+	var bike: Motorcycle = _spawn(Vector2(0, -82))
+	await _seconds(0.5)
+	var crate: RigidBody2D = load("res://scenes/obstacles/crate.tscn").instantiate()
+	crate.position = Vector2(4, -320)
+	_world.add_child(crate)
+	var touched: bool = false
+	for i: int in TICKS:
+		await physics_frame
+		touched = touched or crate in bike.chassis.get_colliding_bodies()
+	_check("crate hit the rider", touched)
+	_check("no crash", not bike.is_crashed)
+	return true
+
+
+func _test_restart_resets_obstacles() -> bool:
+	var session: GameSession = _start_session("proving_ground")
+	await _seconds(1.0)
+	var before: PackedVector2Array = _loose_positions(session)
+	_check("has loose obstacles", before.size() == 4)
+	for body: RigidBody2D in _loose_bodies(session):
+		body.apply_central_impulse(Vector2(300, -200))
+	await _seconds(0.5)
+	_check("obstacles moved", _loose_positions(session)[0].distance_to(before[0]) > 20.0)
+	session.restart()
+	await _seconds(1.0)
+	var after: PackedVector2Array = _loose_positions(session)
+	var worst: float = 0.0
+	for i: int in before.size():
+		worst = maxf(worst, before[i].distance_to(after[i]))
+	_check_range("largest offset after restart", worst, 0.0, 1.0)
+	return true
+
+
+## The base height is 720, so these are the sizes phones and tablets really give.
+func _test_panel_fits_screens() -> bool:
+	for size: Vector2i in [Vector2i(1280, 720), Vector2i(1560, 720), Vector2i(1280, 960)]:
+		var viewport := SubViewport.new()
+		viewport.size = size
+		_world.add_child(viewport)
+		var session: GameSession = load("res://scenes/main.tscn").instantiate()
+		viewport.add_child(session)
+		session.course.update_progress(session.level.checkpoints[0])
+		session.bike.crash()
+		await process_frame
+		await process_frame
+		var screen := Rect2(Vector2.ZERO, size)
+		var all_inside: bool = true
+		for node: Node in session.find_children("*", "Control", true, false):
+			var control := node as Control
+			if control.is_visible_in_tree() and not screen.encloses(control.get_global_rect()):
+				all_inside = false
+				print("INFO outside: %s %s" % [control.name, control.get_global_rect()])
+		_check("everything fits %s" % size, all_inside)
+		viewport.queue_free()
+	return true
+
+
+func _test_autopilot_rides_test_track() -> bool:
+	return await _ride_with_autopilot("test_track")
+
+
+func _test_autopilot_rides_proving_ground() -> bool:
+	return await _ride_with_autopilot("proving_ground")
+
+
+func _test_finishes_from_checkpoint_one() -> bool:
+	return await _finish_from(1, 620.0)
+
+
+func _test_finishes_from_checkpoint_two() -> bool:
+	return await _finish_from(2, 620.0)
+
+
+func _test_finishes_from_checkpoint_three() -> bool:
+	return await _finish_from(3, 620.0)
+
+
+func _test_slow_rider_finishes() -> bool:
+	return await _finish_from(0, 350.0)
+
+
+func _test_loose_props_clear_away() -> bool:
+	_add_flat_ground()
+	var bike: Motorcycle = _spawn(Vector2(0, -82))
+	var crate: LooseProp = load("res://scenes/obstacles/crate.tscn").instantiate()
+	crate.position = Vector2(400, 0)
+	_world.add_child(crate)
+	await _seconds(1.0)
+	_check("an untouched prop stays", crate.visible and crate.collision_layer != 0)
+	bike.set_controls(1.0, 0.0, 0.0)
+	await _seconds(3.0)
+	_check("a hit prop is gone", not crate.visible and crate.collision_layer == 0)
+	return true
+
+
+## A level is unfair if any checkpoint, or low speed, can leave the rider stuck.
+func _finish_from(checkpoint: int, speed: float) -> bool:
+	var session: GameSession = _start_session("proving_ground")
+	if checkpoint > 0:
+		session.course.update_progress(session.level.checkpoints[checkpoint - 1])
+		session.retry()
+	await _seconds(0.5)
+	var autopilot := Autopilot.new(session)
+	autopilot.target_speed = speed
+	autopilot.max_speed = speed + 180.0
+	session.rider = autopilot
+	var ticks: int = 0
+	while ticks < 40 * TICKS and not session.bike.is_crashed and not session.is_finished:
+		await physics_frame
+		ticks += 1
+	print("INFO stopped at x=%.0f after %.1fs" % [
+			session.bike.chassis.global_position.x, float(ticks) / TICKS])
+	_check("finished", session.is_finished)
+	return true
+
+
+## The autopilot must finish without a crash.
+func _ride_with_autopilot(track: String) -> bool:
+	var session: GameSession = _start_session(track)
+	await _seconds(0.5)
+	session.rider = Autopilot.new(session)
 	var bike: Motorcycle = session.bike
-	var autopilot := Autopilot.new(session.terrain.surface)
 	var error: float = 0.0
 	var air: float = 0.0
 	var ticks: int = 0
-	while ticks < 45 * TICKS and not bike.is_crashed and bike.chassis.global_position.x < 7600.0:
-		autopilot.steer(bike)
+	while ticks < 40 * TICKS and not bike.is_crashed and not session.is_finished:
 		await physics_frame
 		ticks += 1
 		error = maxf(error, _joint_error(bike))
 		air = maxf(air, bike.air_time)
-	print("INFO autopilot x=%.3f time=%.3fs longest air=%.2fs" % [
-			bike.chassis.global_position.x, float(ticks) / TICKS, air])
-	_check("reached the end", bike.chassis.global_position.x >= 7600.0)
+	print("INFO %s x=%.3f time=%.3fs longest air=%.2fs" % [
+			track, bike.chassis.global_position.x, session.elapsed, air])
+	_check("finished", session.is_finished)
 	_check("did not crash", not bike.is_crashed)
 	_check_range("longest jump s", air, 0.3, 2.0)
 	_check_range("joint error px", error, 0.0, 14.0)
 	return true
+
+
+func _start_session(track: String) -> GameSession:
+	var session: GameSession = load("res://scenes/main.tscn").instantiate()
+	session.level = load("res://levels/%s.tres" % track)
+	_world.add_child(session)
+	return session
+
+
+func _button(session: GameSession, button_name: String) -> Button:
+	return session.find_child(button_name, true, false) as Button
+
+
+func _loose_bodies(session: GameSession) -> Array[Node]:
+	return session.course.find_children("*", "RigidBody2D", false, false)
+
+
+func _loose_positions(session: GameSession) -> PackedVector2Array:
+	var positions: PackedVector2Array = []
+	for body: Node in _loose_bodies(session):
+		positions.append((body as Node2D).global_position)
+	return positions
 
 
 func _spawn_on_flat() -> Motorcycle:
@@ -270,7 +497,7 @@ func _add_flat_ground() -> void:
 	_add_ground([Vector2(-20000, 0), Vector2(20000, 0)])
 
 
-func _add_ground(points: PackedVector2Array) -> void:
+func _add_ground(points: PackedVector2Array, friction: float = 1.2) -> void:
 	var body := StaticBody2D.new()
 	var shape := ConcavePolygonShape2D.new()
 	var segments: PackedVector2Array = []
@@ -281,7 +508,7 @@ func _add_ground(points: PackedVector2Array) -> void:
 	collision.shape = shape
 	body.add_child(collision)
 	body.physics_material_override = PhysicsMaterial.new()
-	body.physics_material_override.friction = 1.2
+	body.physics_material_override.friction = friction
 	_world.add_child(body)
 
 

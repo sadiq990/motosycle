@@ -6,7 +6,7 @@ Run everything from Git Bash:
 bash Tools/test.sh
 ```
 
-It imports the project, checks that every script compiles, and runs each physics test in its own headless Godot process, four at a time. It takes about 20 seconds here and exits with 1 on any failure. Logs go to `Tests-output/`.
+It imports the project, checks that every script compiles, and runs each physics test in its own headless Godot process, four at a time. It takes about 25 seconds here and exits with 1 on any failure. Logs go to `Tests-output/`.
 
 ## What is covered
 
@@ -22,7 +22,13 @@ It imports the project, checks that every script compiles, and runs each physics
 | `crashes_on_head_contact`, `frame_contact_is_not_a_crash` | Crash rule |
 | `restart_is_clean` | 20 restarts leave no trace |
 | `keyboard_controls_the_bike` | Real key events reach the bike |
-| `autopilot_rides_test_track` | The track can be finished |
+| `grip_differs_by_surface` | Rock, gravel, and ice behave differently |
+| `checkpoint_retry`, `finish_completes_the_level` | Progress, clock, and panels |
+| `rider_shapes_follow_lean` | Hits match the drawing |
+| `loose_props_*`, `restart_resets_obstacles` | Props are fair, clear away, and come back |
+| `panel_fits_screens` | Interface fits 16:9, 19.5:9, and 4:3 |
+| `autopilot_rides_*` | Both tracks can be finished without a crash |
+| `finishes_from_checkpoint_*`, `slow_rider_finishes` | No checkpoint or low speed leaves the rider stuck |
 
 ## Frame rate independence
 
@@ -31,11 +37,11 @@ FPS=30 bash Tools/test.sh
 FPS=144 bash Tools/test.sh
 ```
 
-On 2026-12-23 the autopilot run ended at the same position and time (7601.535 px, 13.271 s) at 30, 60, 120, and 144 fps.
+On 2026-12-23 the proving ground run ended at the same position and time (8559.138 px, 14.842 s) at 30, 60, 120, and 144 fps.
 
 ## Looking at it
 
-`tests/capture.gd` rides the track in a real window and saves screenshots. On a GeForce GT 730 the median and 95th percentile frame times were both 16.7 ms, limited by VSync.
+`tests/capture.gd` rides the track in a real window and saves screenshots. The window ignores input, so typing elsewhere cannot disturb it. On a GeForce GT 730 the median and 95th percentile frame times were both 16.7 ms, limited by VSync.
 
 ## Not covered
 
