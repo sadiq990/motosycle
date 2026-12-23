@@ -5,6 +5,8 @@ extends Node2D
 
 const SOIL := Color("1c313a")
 const GRASS := Color("2f4a50")
+const WATER := Color("3d6470")
+const WATER_DEPTH: float = 76.0
 const SPACING: float = 26.0
 const SOIL_DEPTH: float = 58.0
 
@@ -20,6 +22,9 @@ func setup(terrain: Terrain, points: PackedVector2Array, type: SurfaceType) -> v
 
 
 func _draw() -> void:
+	if _type.is_deadly:
+		_draw_water()
+		return
 	_draw_soil()
 	var x: float = _points[0].x + SPACING
 	while x < _points[_points.size() - 1].x - SPACING:
@@ -32,6 +37,21 @@ func _draw() -> void:
 		elif random > 0.52:
 			_draw_grass(x, random)
 		x += SPACING
+
+
+## Deep color and ripples, so water is never taken for ice.
+func _draw_water() -> void:
+	var first: Vector2 = _points[0]
+	var width: float = _points[_points.size() - 1].x - first.x
+	draw_rect(Rect2(first + Vector2.DOWN * (_type.edge_width - 1.0),
+			Vector2(width, WATER_DEPTH)), WATER)
+	for row: int in 3:
+		var x: float = 16.0 + row * 22.0
+		while x < width - 40.0:
+			var left: Vector2 = first + Vector2(x, 24.0 + row * 18.0)
+			draw_polyline([left, left + Vector2(8, -4), left + Vector2(16, 0),
+					left + Vector2(24, -4)], Color(_type.edge_color, 0.6 - row * 0.15), 2.0, true)
+			x += 64.0
 
 
 ## A lighter band under the surface, with an uneven lower edge.

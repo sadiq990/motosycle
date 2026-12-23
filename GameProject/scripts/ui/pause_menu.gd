@@ -6,6 +6,7 @@ extends Control
 signal resume_requested
 signal retry_requested
 signal restart_requested
+signal levels_requested
 
 const TOGGLES: Dictionary[StringName, String] = {
 	&"vibration": "Vibration", &"camera_shake": "Camera shake",
@@ -25,6 +26,7 @@ func _ready() -> void:
 	(%Resume as Button).pressed.connect(resume_requested.emit)
 	_back.pressed.connect(retry_requested.emit)
 	(%RestartLevel as Button).pressed.connect(restart_requested.emit)
+	(%LevelList as Button).pressed.connect(levels_requested.emit)
 	_volume.value_changed.connect(_on_volume_changed)
 	for key: StringName in TOGGLES:
 		_add_toggle(key)

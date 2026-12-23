@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_data.gd" id="level"]
+[ext_resource type="Script" path="res://scripts/level/surface_zone.gd" id="zone"]
+[ext_resource type="Resource" path="res://resources/skies/late.tres" id="sky"]
+[ext_resource type="Resource" path="res://resources/surfaces/rock.tres" id="rock"]
+
+[sub_resource type="Resource" id="zone_0"]
+script = ExtResource("zone")
+start_x = -500.0
+surface = ExtResource("rock")
+
+[resource]
+script = ExtResource("level")
+id = &"long_shadow"
+title = "Long Shadow"
+idea = "Lean into the climb"
+gold_time = 15.0
+silver_time = 19.0
+bronze_time = 25.5
+sky = ExtResource("sky")
+points = PackedVector2Array(-500, 0, 600, 0, 1300, -190, 1650, -190, 2270, -420, 2620, -420, 3120, -330, 3270, -330, 3870, -620, 4250, -620, 4510, -560, 5070, -860, 5520, -860, 5940, -740, 6560, -1120, 6820, -1120, 7280, -1390, 7580, -1390, 8480, -1130, 9180, -1130, 11580, -1130)
+corners = PackedInt32Array()
+zones = Array[ExtResource("zone")]([SubResource("zone_0")])
+checkpoints = PackedFloat32Array(3210, 5320)
+finish_x = 9180.0

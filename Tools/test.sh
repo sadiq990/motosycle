@@ -6,7 +6,7 @@ godot="${GODOT:-$(ls "$root"/Tools/godot/*_console.exe 2>/dev/null | head -1)}"
 project="$root/GameProject"
 export FPS="${FPS:-60}"
 out="$root/Tests-output/fps$FPS"
-jobs=4
+jobs=6
 mkdir -p "$out"
 
 if [ -z "$SKIP_IMPORT" ]; then

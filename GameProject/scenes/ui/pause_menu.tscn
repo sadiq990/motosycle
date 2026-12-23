@@ -71,6 +71,13 @@ layout_mode = 2
 focus_mode = 0
 text = "Restart level"
 
+[node name="LevelList" type="Button" parent="Center/Card/Column/Split/Choices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 82)
+layout_mode = 2
+focus_mode = 0
+text = "Levels"
+
 [node name="Preferences" type="VBoxContainer" parent="Center/Card/Column/Split"]
 layout_mode = 2
 theme_override_constants/separation = 16

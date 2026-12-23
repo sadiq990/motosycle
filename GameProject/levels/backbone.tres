@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_data.gd" id="level"]
+[ext_resource type="Script" path="res://scripts/level/surface_zone.gd" id="zone"]
+[ext_resource type="Resource" path="res://resources/skies/late.tres" id="sky"]
+[ext_resource type="Resource" path="res://resources/surfaces/rock.tres" id="rock"]
+
+[sub_resource type="Resource" id="zone_0"]
+script = ExtResource("zone")
+start_x = -500.0
+surface = ExtResource("rock")
+
+[resource]
+script = ExtResource("level")
+id = &"backbone"
+title = "Backbone"
+idea = "Ride the crests"
+gold_time = 26.5
+silver_time = 33.0
+bronze_time = 45.0
+sky = ExtResource("sky")
+points = PackedVector2Array(-500, 0, 600, 0, 780, -60, 960, 0, 1360, 0, 1530, -85, 1700, 0, 2050, 0, 2200, -90, 2350, 0, 2750, 0, 2910, -60, 3070, 0, 3130, 0, 3290, -70, 3450, 0, 3800, 0, 4300, -160, 4500, -160, 4640, -240, 4780, -160, 5130, -160, 5290, -235, 5450, -160, 5530, -160, 5690, -230, 5850, -160, 5930, -160, 6090, -225, 6250, -160, 6600, -160, 6800, -260, 6950, -230, 7150, -330, 7300, -300, 7500, -400, 7760, -360, 8060, -360, 8760, -160, 9160, -160, 9310, -245, 9460, -160, 9580, -160, 9710, -235, 9840, -160, 9960, -160, 10110, -260, 10260, -160, 10560, -160, 11060, -40, 11760, -40, 14160, -40)
+corners = PackedInt32Array(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 39, 40, 41, 42, 43, 44, 45, 46, 47)
+zones = Array[ExtResource("zone")]([SubResource("zone_0")])
+checkpoints = PackedFloat32Array(2550, 4960, 6430, 8960)
+finish_x = 11760.0

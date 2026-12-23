@@ -11,6 +11,8 @@ extends Resource
 @export var has_pebbles: bool = false
 ## Draws cracks instead of grass.
 @export var is_slick: bool = false
+## Touching it with a wheel ends the ride.
+@export var is_deadly: bool = false
 @export var dust_color: Color = Color("d8ccb7")
 ## How much loose material there is, from 0 to 1. Sets dust and tire noise.
 @export_range(0.0, 1.0) var dust: float = 0.5

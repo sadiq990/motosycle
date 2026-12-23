@@ -1,6 +1,6 @@
 # Gameplay mechanics
 
-Status: everything marked **P1** or **P2** is built.
+Status: everything in this table is built.
 
 | Mechanic | Behavior | Status |
 |---|---|---|
@@ -12,6 +12,8 @@ Status: everything marked **P1** or **P2** is built.
 | Brake in the air | Stopping the wheels tips the nose down | P1 |
 | Landing | Reported with impact speed and air time | P1 |
 | Crash | The rider's head or torso touches solid ground | P1 |
+| Water | A wheel touching water is a crash | P5 |
+| Stuck bike | Lying still upside down for 0.8 s, or hanging on the frame under gas for 2 s, is a crash | P5 |
 | Falling out | 900 px below the lowest ground counts as a crash | P1 |
 | Restart | New bike at the start, clock at zero | P1 |
 | Checkpoint | Counts when both wheels pass it. Returns the bike upright and at rest. | P2 |

@@ -60,23 +60,41 @@ Each level has one idea and four beats: introduce it safely, develop it, combine
 | 9 | Drop Line | Steep descents and brake control |
 | 10 | Ridge Run | All of the above |
 
+How the idea is enforced, and the medal times in seconds:
+
+| # | What goes wrong without the skill | Gold | Silver | Bronze |
+|---|---|---|---|---|
+| 1 | Nothing. Holding the gas finishes it. | 14.5 | 18 | 24.5 |
+| 2 | Full gas without leaning tips the bike over backwards | 15 | 19 | 25.5 |
+| 3 | Bad landings cost time, but rarely the ride | 20 | 25 | 34 |
+| 4 | Ice leaves no room to brake before sharp crests | 23 | 29 | 39 |
+| 5 | Bumps add up until the bike is thrown | 26.5 | 33 | 45 |
+| 6 | Steps up to 40 px throw a bike that hits them flat out | 26 | 32.5 | 44 |
+| 7 | Too slow falls short, too fast flies over the island | 22 | 27.5 | 37.5 |
+| 8 | Speed launches the bike off each crest into the next. Slow and steady wins. | 26.5 | 33 | 45 |
+| 9 | Every descent ends in something that punishes speed | 20.5 | 25.5 | 35 |
+| 10 | All of these | 24 | 30 | 41 |
+
+Gold is 5 to 10 percent slower than the best ride the test autopilot found, and 16 percent slower on The Gap, where few speeds work. Silver allows 25 percent more than gold and bronze 70 percent more. These are starting values: people should ride the levels before the times are final.
+
 ## 6. Difficulty and progression
 
 - Levels 1 to 3 should be finished by nearly every new player within five attempts.
 - Difficulty rises in a sawtooth: each new idea starts easier than the previous level ended.
-- Finishing a level unlocks the next. After ten failed attempts, the game offers to skip.
+- Finishing a level unlocks the next. After ten crashes on an unfinished level, the game offers to skip it. A skipped level opens the next one and comes back at the end of the list.
 - Medals (bronze, silver, gold) come from time. Targets come from measured runs, not guesses.
 
 ## 7. Crash, checkpoint, restart
 
-- A crash happens when the rider's head or torso touches solid ground, or the bike falls out of the level. Touching the frame is not a crash, and neither is being hit by a loose prop.
+- A crash happens when the rider's head or torso touches solid ground, a wheel touches water, or the bike falls out of the level. Touching the frame is not a crash, and neither is being hit by a loose prop.
+- A bike that can no longer ride on also counts: lying still on its back for 0.8 s, or hanging on its frame under full gas for 2 s.
 - On a crash the controls cut, the bike keeps its momentum, and a restart prompt appears.
 - Checkpoints store position only. The bike returns upright and at rest.
 - Restarting from a checkpoint keeps the clock running, including time spent crashed. A full restart resets it.
 
 ## 8. Completion and scoring
 
-Both wheels past the finish while not crashed completes the level. The score is time. Flips are celebrated but give no time bonus, so there is only one leaderboard to understand. A "clean" mark is added for finishing without a checkpoint restart.
+Both wheels past the finish while not crashed completes the level. The score is time. Flips are celebrated but give no time bonus, so there is only one leaderboard to understand. Finishing without a checkpoint restart is called out on the result panel and saved.
 
 ## 9. Camera
 

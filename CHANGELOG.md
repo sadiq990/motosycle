@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.5.0 (2026-12-23)
+
+### Added
+- Ten levels, each built around one skill: First Light, Long Shadow, Open Air, Loose Stone, Washboard, Steps, The Gap, Backbone, Drop Line, and Ridge Run.
+- A level list as the first screen. Each card shows the real shape of its track.
+- Gold, silver, and bronze medals for time, marked with three, two, or one peak.
+- Best times, unlocked levels, and clean rides are saved on the device.
+- After ten crashes on a level, the crash panel offers to skip it.
+- Water, which ends the ride, and four skies: dawn, day, overcast, and late sun.
+- `Tools\play.cmd unlock` opens every level for a playtest.
+- `tests/find_dead_ends.gd` finds places where the bike can get stuck, and `tests/capture_levels.gd` saves screenshots of every level and menu.
+- 22 more tests.
+
+### Changed
+- A bike that lies still on its back, or hangs on its frame while the engine moves nothing, now counts as a crash. Before, the player could be stuck.
+- The crash and finish panels place their buttons side by side.
+- Space and Enter go to the next level after a finish.
+
+Handling is unchanged: the autopilot still finishes the proving ground at the same position and time.
+
 ## 0.4.0 (2026-12-23)
 
 ### Added

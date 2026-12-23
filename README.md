@@ -2,7 +2,7 @@
 
 A 2D motorcycle physics game for iPhone, built with Godot 4 and GDScript.
 
-**Status:** Phase 4. One bike and a proving track, with final art, sound, touch controls, a pause menu, and settings. Playable on Windows. Not yet run on an iPhone.
+**Status:** Phase 5. One bike and ten levels, with medals, saved progress, final art, sound, touch controls, and settings. Playable on Windows. Not yet run on an iPhone.
 
 ## Run it
 
@@ -15,11 +15,11 @@ A 2D motorcycle physics game for iPhone, built with Godot 4 and GDScript.
 | Down / S | Brake |
 | Left / A | Lean back |
 | Right / D | Lean forward |
-| Space / Enter | Back to the last checkpoint |
+| Space / Enter | Back to the last checkpoint, or the next level after a finish |
 | R | Restart the level |
 | Esc / P | Pause and settings |
 
-`Tools\play.cmd touch` shows the touch controls and lets the mouse press them, one at a time.
+`Tools\play.cmd touch` shows the touch controls and lets the mouse press them, one at a time. `Tools\play.cmd unlock` opens every level without changing your results.
 
 ## Test it
 
