@@ -5,6 +5,8 @@ extends SceneTree
 ##   godot --headless --fixed-fps 60 --path GameProject --script res://tests/test_runner.gd
 
 const TICKS: int = 240
+## 44 pt on the shortest iPhone screen, 375 pt high, in interface units.
+const MIN_TOUCH: float = 82.0
 const TESTS: PackedStringArray = [
 	"settles_at_rest", "accelerates_without_flipping", "brakes_to_a_stop",
 	"brake_holds_on_slope", "leans_in_air", "conserves_angular_momentum",
@@ -18,7 +20,10 @@ const TESTS: PackedStringArray = [
 	"finishes_from_checkpoint_three", "slow_rider_finishes",
 	"crash_throws_the_rider", "retry_removes_the_thrown_rider", "dust_follows_the_surface",
 	"dust_stays_within_its_pool", "camera_shake_settles", "sounds_loop_and_have_no_clipping",
-	"clock_does_not_jitter"]
+	"clock_does_not_jitter",
+	"touch_pads_press_actions", "touch_survives_crash_and_pause", "swapped_touch_sides",
+	"pause_stops_everything", "app_switch_pauses_the_ride", "settings_are_saved",
+	"settings_take_effect", "safe_area_margins"]
 
 var _failures: int = 0
 var _checks: int = 0
@@ -32,6 +37,8 @@ func _initialize() -> void:
 	var requested: PackedStringArray = OS.get_cmdline_user_args()
 	if requested.is_empty():
 		requested = TESTS
+	# A process id can repeat, so an old file could belong to another run.
+	DirAccess.remove_absolute(_settings_path())
 	for test: String in requested:
 		_world = Node2D.new()
 		root.add_child(_world)
@@ -45,6 +52,7 @@ func _initialize() -> void:
 		for i: int in 10:
 			OS.delay_msec(20)
 			await process_frame
+	DirAccess.remove_absolute(_settings_path())
 	print("Results: %d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 or _checks == 0 else 0)
 
@@ -210,8 +218,7 @@ func _test_restart_is_clean() -> bool:
 
 ## Sends real key events through the input map to the bike.
 func _test_keyboard_controls_the_bike() -> bool:
-	var session: GameSession = load("res://scenes/main.tscn").instantiate()
-	_world.add_child(session)
+	var session: GameSession = _start_session("proving_ground")
 	await _seconds(0.5)
 	_send_key(KEY_UP, true)
 	_send_key(KEY_LEFT, true)
@@ -357,27 +364,61 @@ func _test_restart_resets_obstacles() -> bool:
 
 
 ## The base height is 720, so these are the sizes phones and tablets really give.
+## The last size has the margins of an iPhone with a notch.
 func _test_panel_fits_screens() -> bool:
-	for size: Vector2i in [Vector2i(1280, 720), Vector2i(1560, 720), Vector2i(1280, 960)]:
+	var screens: Dictionary[Vector2i, Vector4] = {
+		Vector2i(1280, 720): Vector4.ZERO, Vector2i(1280, 960): Vector4.ZERO,
+		Vector2i(1560, 720): Vector4(108, 0, 108, 39)}
+	for size: Vector2i in screens:
 		var viewport := SubViewport.new()
 		viewport.size = size
 		_world.add_child(viewport)
 		var session: GameSession = load("res://scenes/main.tscn").instantiate()
+		session.settings_path = _settings_path()
 		viewport.add_child(session)
+		var margins: Vector4 = screens[size]
+		var hud: Hud = session.get_node("Hud")
+		(session.find_child("SafeArea", true, false) as SafeArea).apply(margins)
+		hud.use_touch()
+		var safe := Rect2(margins.x, margins.y, size.x - margins.x - margins.z,
+				size.y - margins.y - margins.w)
+		await process_frame
+		var pads: TouchControls = session.find_child("TouchControls", true, false)
+		for is_large: bool in [false, true]:
+			pads.is_large = is_large
+			for pad: int in 4:
+				var area: Rect2 = pads.pad_rect(pad)
+				area.position += pads.global_position
+				_check("pad %d fits %s" % [pad, size], safe.encloses(area))
 		session.course.update_progress(session.level.checkpoints[0])
 		session.bike.crash()
+		# The panel slides up while it appears.
+		for i: int in 15:
+			await process_frame
+		_check_layout(session, safe, "crash panel at %s" % size)
+		session.pause()
 		await process_frame
 		await process_frame
-		var screen := Rect2(Vector2.ZERO, size)
-		var all_inside: bool = true
-		for node: Node in session.find_children("*", "Control", true, false):
-			var control := node as Control
-			if control.is_visible_in_tree() and not screen.encloses(control.get_global_rect()):
-				all_inside = false
-				print("INFO outside: %s %s" % [control.name, control.get_global_rect()])
-		_check("everything fits %s" % size, all_inside)
+		_check_layout(session.find_child("PauseMenu", true, false), safe, "pause menu at %s" % size)
+		session.resume()
 		viewport.queue_free()
 	return true
+
+
+## Buttons and text stay inside, and buttons are large enough for a thumb.
+func _check_layout(parent: Node, safe: Rect2, title: String) -> void:
+	var problems: PackedStringArray = []
+	for node: Node in parent.find_children("*", "Control", true, false):
+		var control := node as Control
+		if not control.is_visible_in_tree() or not (control is Button or control is Label
+				or control is Slider or control is PanelContainer):
+			continue
+		var area: Rect2 = control.get_global_rect()
+		if not safe.encloses(area):
+			problems.append("%s is outside: %s" % [control.name, area])
+		if control is Button and minf(area.size.x, area.size.y) < MIN_TOUCH:
+			problems.append("%s is too small: %s" % [control.name, area.size])
+	_check("%s %s" % [title, problems], problems.is_empty())
 
 
 func _test_autopilot_rides_test_track() -> bool:
@@ -593,9 +634,238 @@ func _ride_with_autopilot(track: String) -> bool:
 	return true
 
 
+func _test_touch_pads_press_actions() -> bool:
+	var session: GameSession = _start_session("proving_ground")
+	await _seconds(0.3)
+	var pads: TouchControls = session.find_child("TouchControls", true, false)
+	_check("hidden until a touch", not pads.visible)
+	_touch(0, _pad(pads, 3), true)
+	_touch(0, _pad(pads, 3), false)
+	_check("shown after a touch", pads.visible)
+	_touch(0, _pad(pads, 3), true)
+	_touch(1, _pad(pads, 0), true)
+	await _seconds(0.1)
+	_check("two thumbs work together", is_equal_approx(session.bike.throttle, 1.0)
+			and is_equal_approx(session.bike.lean, -1.0))
+	_drag(1, _pad(pads, 1))
+	await _seconds(0.1)
+	_check("sliding changes the lean", is_equal_approx(session.bike.lean, 1.0))
+	_drag(1, Vector2(1200, 100))
+	await _seconds(0.1)
+	_check("a thumb stays on its side", is_equal_approx(session.bike.lean, 1.0)
+			and is_zero_approx(session.bike.brake))
+	_touch(0, _pad(pads, 3), false)
+	_touch(1, Vector2(1200, 100), false)
+	await _seconds(0.1)
+	_check("lifting releases", is_zero_approx(session.bike.throttle)
+			and is_zero_approx(session.bike.lean))
+	_touch(2, Vector2(1200, 40), true)
+	await _seconds(0.1)
+	_check("the top belongs to buttons", is_zero_approx(session.bike.throttle))
+	_touch(2, Vector2(1200, 40), false)
+	return true
+
+
+func _test_touch_survives_crash_and_pause() -> bool:
+	var session: GameSession = _start_session("proving_ground")
+	var hud: Hud = session.get_node("Hud")
+	hud.use_touch()
+	await _seconds(0.3)
+	var pads: TouchControls = session.find_child("TouchControls", true, false)
+	_touch(0, _pad(pads, 3), true)
+	_check("pressed", Input.is_action_pressed(&"ride_accelerate"))
+	session.bike.crash()
+	_check("a crash releases the pad", not Input.is_action_pressed(&"ride_accelerate"))
+	session.retry()
+	_check("a held thumb works after a retry", Input.is_action_pressed(&"ride_accelerate"))
+	session.pause()
+	_check("a pause releases the pad", not Input.is_action_pressed(&"ride_accelerate"))
+	_touch(0, _pad(pads, 3), false)
+	session.resume()
+	_check("a thumb lifted during a pause stays lifted",
+			not Input.is_action_pressed(&"ride_accelerate"))
+	_touch(0, _pad(pads, 3), true)
+	session.free()
+	_check("leaving releases the pad", not Input.is_action_pressed(&"ride_accelerate"))
+	return true
+
+
+func _test_swapped_touch_sides() -> bool:
+	var pads := TouchControls.new()
+	_world.add_child(pads)
+	pads.size = Vector2(1280, 720)
+	for is_swapped: bool in [false, true]:
+		pads.is_swapped = is_swapped
+		var actions: Array[StringName] = []
+		for pad: int in 4:
+			actions.append(pads.action_of(pad))
+		_check("each action has one pad", pads.LEAN.all(func(a: StringName) -> bool:
+				return a in actions) and pads.PEDALS.all(func(a: StringName) -> bool:
+				return a in actions))
+		_check("gas is on the outer edge of the chosen side",
+				pads.action_of(0 if is_swapped else 3) == &"ride_accelerate")
+		_check("lean back is left of lean forward",
+				pads.action_of(2 if is_swapped else 0) == &"ride_lean_back")
+	for is_large: bool in [false, true]:
+		pads.is_large = is_large
+		_check("pads do not overlap", not pads.pad_rect(1).intersects(pads.pad_rect(2)))
+		_check("pads are at least 44 pt", pads.pad_rect(0).size.x >= MIN_TOUCH)
+	return true
+
+
+func _test_pause_stops_everything() -> bool:
+	var session: GameSession = _start_session("proving_ground")
+	Input.action_press(&"ride_accelerate")
+	await _seconds(0.5)
+	_send_key(KEY_ESCAPE, true)
+	_send_key(KEY_ESCAPE, false)
+	await physics_frame
+	var menu: PauseMenu = session.get_node("Hud").pause_menu
+	_check("Esc opens the menu", menu.visible and paused)
+	_check("no checkpoint, no way back to one", not _button(session, "Back").visible)
+	var clock: float = session.elapsed
+	var place: Vector2 = session.bike.chassis.global_position
+	await _seconds(0.5)
+	_check("clock and bike stand still", session.elapsed == clock
+			and session.bike.chassis.global_position == place)
+	_send_key(KEY_ESCAPE, true)
+	_send_key(KEY_ESCAPE, false)
+	await _seconds(0.2)
+	_check("Esc closes the menu", not menu.visible and not paused)
+	_check("the ride goes on", session.bike.chassis.global_position.x > place.x)
+	Input.action_release(&"ride_accelerate")
+	session.course.update_progress(session.level.checkpoints[0])
+	session.pause()
+	_check("offers the checkpoint", _button(session, "Back").visible)
+	_button(session, "Back").pressed.emit()
+	await _seconds(0.1)
+	_check("menu returns to the checkpoint", not paused
+			and session.bike.chassis.global_position.x > 2000.0)
+	session.pause()
+	_button(session, "RestartLevel").pressed.emit()
+	await _seconds(0.1)
+	_check("menu restarts the level", not paused
+			and session.bike.chassis.global_position.x < 100.0)
+	return true
+
+
+func _test_app_switch_pauses_the_ride() -> bool:
+	var session: GameSession = _start_session("proving_ground")
+	await _seconds(0.3)
+	session.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_check("nothing to pause before the start", not paused)
+	Input.action_press(&"ride_accelerate")
+	await _seconds(0.3)
+	Input.action_release(&"ride_accelerate")
+	session.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_check("leaving the app pauses", paused)
+	session.free()
+	_check("closing the level unpauses", not paused)
+	return true
+
+
+func _test_settings_are_saved() -> bool:
+	var path: String = _settings_path()
+	var first := GameSettings.new(path)
+	_check("defaults", is_equal_approx(first.volume, 0.8) and first.vibration
+			and first.camera_shake and not first.large_controls and not first.swap_sides)
+	first.change(&"volume", 0.35)
+	first.change(&"swap_sides", true)
+	first.save()
+	var second := GameSettings.new(path)
+	_check("values return", is_equal_approx(second.volume, 0.35) and second.swap_sides)
+	var file := ConfigFile.new()
+	file.set_value("settings", "volume", "loud")
+	file.set_value("settings", "vibration", false)
+	file.save(path)
+	var third := GameSettings.new(path)
+	_check("a bad value falls back alone", is_equal_approx(third.volume, 0.8)
+			and not third.vibration)
+	DirAccess.remove_absolute(path)
+	return true
+
+
+func _test_settings_take_effect() -> bool:
+	var session: GameSession = load("res://scenes/main.tscn").instantiate()
+	var pulses := PulseCounter.new()
+	session.settings_path = _settings_path()
+	session.haptics = pulses
+	_world.add_child(session)
+	await _seconds(0.3)
+	var camera: FollowCamera = session.get_node("FollowCamera")
+	session.pause()
+	(session.find_child("Volume", true, false) as HSlider).value = 0.0
+	_check("volume zero mutes", AudioServer.is_bus_mute(0))
+	(session.find_child("Volume", true, false) as HSlider).value = 0.5
+	_check("volume returns", not AudioServer.is_bus_mute(0))
+	for title: String in ["Vibration", "CameraShake"]:
+		_button(session, title).button_pressed = false
+		_check("%s says Off" % title, _button(session, title).text.ends_with("Off"))
+	session.resume()
+	_check("saved on close", FileAccess.file_exists(session.settings_path))
+	var before: int = pulses.count
+	session.bike.landed.emit(900.0, 1.0)
+	await process_frame
+	_check("no vibration or shake when off", pulses.count == before
+			and camera.offset == Vector2.ZERO)
+	session.settings.change(&"vibration", true)
+	session.settings.change(&"camera_shake", true)
+	session.bike.landed.emit(100.0, 0.2)
+	_check("soft landings are silent", pulses.count == before)
+	session.bike.landed.emit(900.0, 1.0)
+	await process_frame
+	_check("both work when on", pulses.count == before + 1 and camera.offset != Vector2.ZERO)
+	DirAccess.remove_absolute(session.settings_path)
+	return true
+
+
+func _test_safe_area_margins() -> bool:
+	# iPhone 15 in landscape: 2556x1179 pixels at 3 pixels per point.
+	var margins: Vector4 = SafeArea.margins_for(
+			Rect2i(177, 0, 2202, 1116), Vector2i(2556, 1179), Vector2(1561, 720))
+	_check("sides", absf(margins.x - 108.1) < 0.5 and absf(margins.z - 108.1) < 0.5)
+	_check("top and bottom", is_zero_approx(margins.y) and absf(margins.w - 38.5) < 0.5)
+	_check("no information, no margins", SafeArea.margins_for(
+			Rect2i(), Vector2i(2556, 1179), Vector2(1561, 720)) == Vector4.ZERO)
+	return true
+
+
+class PulseCounter:
+	extends Haptics
+	var count: int = 0
+
+	func _vibrate(_milliseconds: int, _strength: float) -> void:
+		count += 1
+
+
+## Tests must never read or change the player's own settings.
+func _settings_path() -> String:
+	return "user://test_settings_%d.cfg" % OS.get_process_id()
+
+
+func _pad(pads: TouchControls, index: int) -> Vector2:
+	return pads.global_position + pads.pad_rect(index).get_center()
+
+
+func _touch(finger: int, at: Vector2, is_down: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = finger
+	event.position = at
+	event.pressed = is_down
+	root.push_input(event, true)
+
+
+func _drag(finger: int, at: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = finger
+	event.position = at
+	root.push_input(event, true)
+
+
 func _start_session(track: String) -> GameSession:
 	var session: GameSession = load("res://scenes/main.tscn").instantiate()
 	session.level = load("res://levels/%s.tres" % track)
+	session.settings_path = _settings_path()
 	_world.add_child(session)
 	return session
 

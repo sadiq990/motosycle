@@ -2,7 +2,9 @@ extends SceneTree
 ## Rides the main scene with the autopilot in a real window. Saves screenshots
 ## at chosen distances, plus a crash, a checkpoint retry, and the finish.
 ##
-##   godot --path GameProject --script res://tests/capture.gd -- <output folder>
+##   godot --path GameProject --script res://tests/capture.gd -- <output folder> [phone]
+##
+## "phone" uses the shape, margins, and touch controls of an iPhone with a notch.
 
 const SHOTS: Array[float] = [700.0, 1960.0, 2230.0, 3300.0, 4480.0, 5580.0, 6500.0, 7560.0]
 const CRASH_AFTER: float = 4480.0
@@ -18,7 +20,12 @@ func _initialize() -> void:
 	root.mouse_passthrough = true
 	_folder = OS.get_cmdline_user_args()[0]
 	var session: GameSession = load("res://scenes/main.tscn").instantiate()
+	session.settings_path = "user://capture_settings.cfg"
 	root.add_child(session)
+	if "phone" in OS.get_cmdline_user_args():
+		root.size = Vector2i(1560, 720)
+		(session.find_child("SafeArea", true, false) as SafeArea).apply(Vector4(108, 0, 108, 39))
+		(session.get_node("Hud") as Hud).use_touch()
 	session.rider = Autopilot.new(session)
 	var frames: PackedFloat64Array = []
 	process_frame.connect(func() -> void: frames.append(root.get_process_delta_time() * 1000.0))
@@ -35,9 +42,14 @@ func _initialize() -> void:
 					await _frames(14)
 					await _save("crash_%d" % i)
 				session.retry()
+				session.pause()
+				await _frames(3)
+				await _save("pause")
+				session.resume()
 			next += 1
 	await _frames(40)
 	await _save("finish")
+	DirAccess.remove_absolute(session.settings_path)
 	frames.sort()
 	print("INFO finished=%s time=%.2f renderer=%s frames=%d median=%.1f ms p95=%.1f ms" % [
 			session.is_finished, session.elapsed, RenderingServer.get_current_rendering_method(),

@@ -27,13 +27,14 @@
 - [x] Licensed typeface
 - [ ] A person listens to the sounds and signs off on them
 
-## Phase 4: Mobile
-- [ ] Touch controls, safe areas, haptics
-- [ ] Pause, settings, sound controls, and an option to turn off camera shake
+## Phase 4: Mobile (built on Windows, not yet run on an iPhone)
+- [x] Touch controls, safe areas, haptics
+- [x] Pause, settings, sound control, and an option to turn off camera shake
+- [x] `Restart` stays readable when tall ground is behind it
+- [ ] A person tries the touch controls with two thumbs
 - [ ] First run on a real iPhone. Do this early: it is the largest unknown.
 
 ## Phase 5: Content
-- [ ] Keep `Restart` readable when tall ground is behind it
 - [ ] Ten levels, each with one new idea (listed in the GDD)
 - [ ] Level select, medals, saved progress
 

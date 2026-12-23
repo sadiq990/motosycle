@@ -1,7 +1,7 @@
 class_name GameSession
 extends Node2D
 ## Owns one ride through a level: spawning, timing, crashing, checkpoints,
-## and finishing.
+## finishing, and pausing.
 
 const BIKE_SCENE: PackedScene = preload("res://scenes/bike/motorcycle.tscn")
 ## Height of the bike's centre of mass above the ground at spawn.
@@ -22,6 +22,11 @@ var is_clean: bool = true
 ## Replaceable, so tests can ride with the autopilot.
 var rider: PlayerInput = PlayerInput.new()
 
+## Replaceable for the same reason. Set both before adding the scene.
+var settings_path: String = "user://settings.cfg"
+var haptics: Haptics = Haptics.new()
+var settings: GameSettings
+
 var _has_started: bool = false
 
 @onready var terrain: Terrain = $Terrain
@@ -41,7 +46,28 @@ func _ready() -> void:
 	_backdrop.camera = _camera
 	_hud.restart_requested.connect(restart)
 	_hud.retry_requested.connect(retry)
+	_hud.pause_requested.connect(pause)
+	_hud.pause_menu.resume_requested.connect(resume)
+	_hud.pause_menu.retry_requested.connect(func() -> void:
+		resume()
+		retry())
+	_hud.pause_menu.restart_requested.connect(func() -> void:
+		resume()
+		restart())
+	settings = GameSettings.new(settings_path)
+	settings.changed.connect(_apply_settings)
+	_hud.pause_menu.setup(settings)
+	_apply_settings()
 	restart()
+
+
+func _notification(what: int) -> void:
+	# A call, a notification, or switching apps must not cost the player a ride.
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		if is_inside_tree() and _has_started and not is_finished and not bike.is_crashed:
+			pause()
+	elif what == NOTIFICATION_EXIT_TREE:
+		get_tree().paused = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -49,6 +75,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		restart()
 	elif event.is_action_pressed(&"ride_retry"):
 		retry()
+	elif event.is_action_pressed(&"ride_pause"):
+		pause()
 
 
 func _physics_process(delta: float) -> void:
@@ -87,6 +115,37 @@ func retry() -> void:
 	_spawn()
 
 
+func pause() -> void:
+	if get_tree().paused:
+		return
+	get_tree().paused = true
+	_hud.pause_menu.open(course.has_checkpoint() and not is_finished, _hud.is_touch())
+	_update_controls()
+
+
+func resume() -> void:
+	_hud.pause_menu.close()
+	get_tree().paused = false
+	_update_controls()
+
+
+## The pads show only while they can do something.
+func _update_controls() -> void:
+	_hud.set_controls_active(not (get_tree().paused or is_finished or bike.is_crashed))
+
+
+func _apply_settings() -> void:
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(settings.volume, 0.001)))
+	AudioServer.set_bus_mute(0, is_zero_approx(settings.volume))
+	haptics.is_enabled = settings.vibration
+	_hud.apply_settings(settings)
+
+
+func _shake(strength: float) -> void:
+	if settings.camera_shake:
+		_camera.shake(strength)
+
+
 func _ride(delta: float) -> void:
 	bike.set_controls(rider.throttle(), rider.brake(), rider.lean())
 	# The clock starts with the first control, not when the level appears.
@@ -116,19 +175,24 @@ func _spawn() -> void:
 	_camera.target = bike.chassis
 	_camera.snap_to_target()
 	_hud.show_riding()
+	_update_controls()
 
 
 func _on_checkpoint_reached(number: int, total: int) -> void:
 	_checkpoint_sound.play()
+	haptics.checkpoint()
 	_hud.show_checkpoint(number, total)
 
 
 func _on_bike_landed(impact_speed: float, _air_time: float) -> void:
-	_camera.shake(impact_speed / FULL_IMPACT)
+	_shake(impact_speed / FULL_IMPACT)
+	haptics.landing(impact_speed / FULL_IMPACT)
 
 
 func _on_bike_crashed() -> void:
-	_camera.shake(0.9)
+	_shake(0.9)
+	haptics.crash()
+	_update_controls()
 	if not is_finished:
 		_hud.show_crashed(course.has_checkpoint())
 
@@ -136,4 +200,5 @@ func _on_bike_crashed() -> void:
 func _on_finish_reached() -> void:
 	is_finished = true
 	_finish_sound.play()
+	_update_controls()
 	_hud.show_finished(elapsed, is_clean)

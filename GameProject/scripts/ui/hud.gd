@@ -7,6 +7,7 @@ extends CanvasLayer
 signal restart_requested
 ## Continue from the last checkpoint, if there is one.
 signal retry_requested
+signal pause_requested
 
 const PIXELS_PER_METRE: float = 86.0
 const TOAST_TIME: float = 1.2
@@ -25,14 +26,48 @@ var _panel_tween: Tween
 @onready var _detail: Label = %PanelDetail
 @onready var _primary: Button = %Primary
 @onready var _secondary: Button = %Secondary
+@onready var _touch: TouchControls = %TouchControls
+
+@onready var pause_menu: PauseMenu = %PauseMenu
 
 
 func _ready() -> void:
 	(%Restart as Button).pressed.connect(restart_requested.emit)
+	(%Pause as Button).pressed.connect(pause_requested.emit)
 	_primary.pressed.connect(retry_requested.emit)
 	_secondary.pressed.connect(restart_requested.emit)
 	_toast.hide()
 	show_riding()
+	# "--touch" lets a mouse try the touch controls on a computer.
+	if "--touch" in OS.get_cmdline_user_args():
+		Input.emulate_touch_from_mouse = true
+		use_touch()
+	elif OS.has_feature("mobile"):
+		use_touch()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and not is_touch():
+		use_touch()
+
+
+func is_touch() -> bool:
+	return _touch.visible
+
+
+## Shows the thumb pads. Their labels replace the keyboard hint.
+func use_touch() -> void:
+	_touch.show()
+	hide_hint()
+
+
+func set_controls_active(is_active: bool) -> void:
+	_touch.is_active = is_active
+
+
+func apply_settings(settings: GameSettings) -> void:
+	_touch.is_large = settings.large_controls
+	_touch.is_swapped = settings.swap_sides
 
 
 func show_riding() -> void:

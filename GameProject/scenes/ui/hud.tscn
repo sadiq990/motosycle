@@ -1,0 +1,171 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1"]
+[ext_resource type="Theme" path="res://resources/ui/theme.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/ui/safe_area.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/input/touch_controls.gd" id="4"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause.svg" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="6"]
+
+[node name="Hud" type="CanvasLayer"]
+script = ExtResource("1")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2")
+
+[node name="SafeArea" type="Control" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3")
+
+[node name="Stats" type="VBoxContainer" parent="Root/SafeArea"]
+layout_mode = 1
+offset_left = 40.0
+offset_top = 24.0
+offset_right = 240.0
+offset_bottom = 104.0
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Time" type="Label" parent="Root/SafeArea/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnScene"
+theme_override_font_sizes/font_size = 48
+text = "0:00.00"
+
+[node name="Speed" type="Label" parent="Root/SafeArea/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnScene"
+text = "0 km/h"
+
+[node name="Hint" type="Label" parent="Root/SafeArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -72.0
+offset_bottom = -32.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.941, 0.914, 0.859, 1)
+text = "Up: accelerate    Down: brake    Left / Right: lean    Space: retry    R: restart    Esc: pause"
+horizontal_alignment = 1
+
+[node name="Toast" type="Label" parent="Root/SafeArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 32.0
+offset_bottom = 72.0
+grow_horizontal = 2
+theme_type_variation = &"OnScene"
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+
+[node name="TouchControls" type="Control" parent="Root/SafeArea"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4")
+
+[node name="Actions" type="HBoxContainer" parent="Root/SafeArea"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -280.0
+offset_top = 24.0
+offset_right = -40.0
+offset_bottom = 106.0
+grow_horizontal = 0
+theme_override_constants/separation = 16
+alignment = 2
+
+[node name="Restart" type="Button" parent="Root/SafeArea/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(132, 82)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Chip"
+text = "Restart"
+
+[node name="Pause" type="Button" parent="Root/SafeArea/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(82, 82)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Chip"
+icon = ExtResource("5")
+icon_alignment = 1
+
+[node name="Panel" type="CenterContainer" parent="Root/SafeArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="Root/SafeArea/Panel"]
+layout_mode = 2
+
+[node name="Column" type="VBoxContainer" parent="Root/SafeArea/Panel/Card"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="PanelTitle" type="Label" parent="Root/SafeArea/Panel/Card/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Title"
+text = "You crashed"
+horizontal_alignment = 1
+
+[node name="PanelDetail" type="Label" parent="Root/SafeArea/Panel/Card/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Primary" type="Button" parent="Root/SafeArea/Panel/Card/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 82)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Primary"
+text = "Try again"
+
+[node name="Secondary" type="Button" parent="Root/SafeArea/Panel/Card/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 82)
+layout_mode = 2
+focus_mode = 0
+text = "Start over"
+
+[node name="PauseMenu" parent="Root" instance=ExtResource("6")]
+unique_name_in_owner = true
+layout_mode = 1

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0 (2026-12-23)
+
+### Added
+- Touch controls: four thumb pads that react to a large area and allow sliding between neighbours.
+- Pause menu with resume, back to checkpoint, and restart. It opens by itself when the player leaves the app.
+- Settings for sound, vibration, camera shake, large controls, and swapped sides, saved on the device.
+- Vibration on hard landings, crashes, and checkpoints.
+- Margins for the notch, rounded corners, and home indicator.
+- `Tools\play.cmd touch` tries the touch controls with a mouse.
+- 8 more tests.
+
+### Changed
+- Every button is at least 44 pt on the smallest iPhone screen.
+- Clock and corner buttons stay readable over any background.
+
 ## 0.3.0 (2026-12-23)
 
 ### Added

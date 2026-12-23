@@ -26,6 +26,9 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 | `bike/rider_pose.gd` | Rider joints for a given lean, shared by drawing and hit shapes |
 | `bike/bike_visual.gd` | Draws the bike. Reads physics, never writes it. |
 | `input/player_input.gd` | Reads the input map |
+| `input/touch_controls.gd` | Thumb pads that press the same actions as the keyboard |
+| `input/haptics.gd` | Vibration for events |
+| `settings/game_settings.gd` | Player preferences and their file |
 | `level/level_data.gd` | One level: shape, surfaces, obstacles, checkpoints, finish |
 | `level/surface_type.gd`, `surface_zone.gd` | A kind of ground, and where it starts |
 | `level/obstacle_placement.gd` | Which obstacle goes where |
@@ -38,13 +41,21 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 | `level/backdrop.gd` | Sky, sun, mist, ridges, and trees |
 | `camera/follow_camera.gd` | Follow, look-ahead, zoom, and shake |
 | `ui/hud.gd` | Ride display, crash panel, and finish panel |
-| `game/game_session.gd` | One ride: spawn, clock, crash, retry, finish |
+| `ui/pause_menu.gd` | Pause screen with settings |
+| `ui/safe_area.gd` | Margins for the notch and home indicator |
+| `game/game_session.gd` | One ride: spawn, clock, crash, retry, finish, pause |
 
 ## Art, effects, and sound
 
 `BikeVisual`, `RideEffects`, and `BikeAudio` read the bike and never write to it, so removing any of them leaves the ride identical. Each terrain body carries its `SurfaceType`, which wheels report through `surface()`.
 
 Sounds come from `Tools/make_sounds.py` and play on the `Effects` bus. A limiter on the master bus prevents clipping.
+
+## Interface
+
+`resources/ui/theme.tres` holds every font, color, and button style. Scenes choose a variation (`Primary`, `Chip`, `Title`, `OnScene`) and avoid their own styles. Everything the player reads or presses goes under `SafeArea` in `scenes/ui/hud.tscn`. Buttons are at least 82 units, which is 44 pt on the shortest iPhone.
+
+Pausing uses `SceneTree.paused`. The pads keep running while paused, because a finger may lift during the pause.
 
 ## Fixed timestep
 

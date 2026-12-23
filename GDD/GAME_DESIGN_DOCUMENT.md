@@ -33,6 +33,9 @@ Read the terrain, ride, crash or finish, understand why, retry.
 | Lean forward | Left thumb, inner pad | Right / D |
 | Back to checkpoint | Crash panel | Space / Enter |
 | Restart | Top corner button | R |
+| Pause and settings | Top corner button | Esc / P |
+
+Each pad reacts to a much larger area than it shows, and a thumb can slide to the pad beside it. A thumb held through a crash works again right after the retry.
 
 Lean changes balance on the ground and rotation in the air. The brake never becomes reverse. If a tester gets stuck without having crashed, the level is wrong, or restart is too hard to reach.
 
@@ -95,7 +98,8 @@ Dust from a slipping rear wheel, landing dust scaled by impact, and speed-depend
 - Landscape only, with controls inside the safe area and at least 44 pt.
 - App launch to riding in two taps or fewer.
 - Interruptions pause the game.
-- Settings: music, effects, haptics, camera shake, control size, left-handed layout.
+- Settings: sound, haptics, camera shake, control size, left-handed layout. Music gets its own control if music is added.
+- Vibration marks hard landings, crashes, and checkpoints only.
 - Color is never the only signal.
 
 ## 13. Monetization (not in the MVP)

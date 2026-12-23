@@ -26,7 +26,10 @@ It imports the project, checks that every script compiles, and runs each physics
 | `checkpoint_retry`, `finish_completes_the_level` | Progress, clock, and panels |
 | `rider_shapes_follow_lean` | Hits match the drawing |
 | `loose_props_*`, `restart_resets_obstacles` | Props are fair, clear away, and come back |
-| `panel_fits_screens` | Interface fits 16:9, 19.5:9, and 4:3 |
+| `panel_fits_screens`, `safe_area_margins` | Interface fits 16:9, 4:3, and 19.5:9 with a notch, and buttons are large enough |
+| `touch_*`, `swapped_touch_sides` | Pads work together, slide, and never stick |
+| `pause_*`, `app_switch_*` | Nothing moves while paused, and leaving the app pauses |
+| `settings_*` | Settings are saved and take effect |
 | `autopilot_rides_*` | Both tracks can be finished without a crash |
 | `crash_throws_the_rider`, `retry_removes_the_thrown_rider` | The thrown rider holds together and leaves nothing behind |
 | `dust_*`, `camera_shake_settles` | Effects match the surface and end |
@@ -44,12 +47,12 @@ On 2026-12-23 the proving ground run ended at the same position and time (8559.1
 
 ## Looking at it
 
-`tests/capture.gd` rides the track in a real window and saves screenshots. The window ignores input, so typing elsewhere cannot disturb it. On a GeForce GT 730 the median and 95th percentile frame times were both 16.7 ms, limited by VSync.
+`tests/capture.gd` rides the track in a real window and saves screenshots. Add `phone` after the folder for the shape, margins, and touch controls of an iPhone with a notch. The window ignores input, so typing elsewhere cannot disturb it. On a GeForce GT 730 the median and 95th percentile frame times were both 16.7 ms, limited by VSync.
 
 ## Not covered
 
 - How the bike feels. Only a person can judge that.
-- Any iPhone: performance, touch, heat, and safe areas.
+- Any iPhone: performance, heat, real fingers, vibration, and the margins iOS reports. Touch and margins are tested with simulated values only.
 - Exact repeatability across different processors.
 
 ## Playtest questions
