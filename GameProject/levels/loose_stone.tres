@@ -34,17 +34,17 @@ surface = ExtResource("rock")
 
 [sub_resource type="Resource" id="zone_5"]
 script = ExtResource("zone")
-start_x = 7270.0
+start_x = 7770.0
 surface = ExtResource("gravel")
 
 [sub_resource type="Resource" id="zone_6"]
 script = ExtResource("zone")
-start_x = 9950.0
+start_x = 10450.0
 surface = ExtResource("ice")
 
 [sub_resource type="Resource" id="zone_7"]
 script = ExtResource("zone")
-start_x = 11150.0
+start_x = 11650.0
 surface = ExtResource("rock")
 
 [resource]
@@ -52,12 +52,12 @@ script = ExtResource("level")
 id = &"loose_stone"
 title = "Loose Stone"
 idea = "Plan for low grip"
-gold_time = 21.5
-silver_time = 27.0
-bronze_time = 36.5
+gold_time = 23.0
+silver_time = 29.0
+bronze_time = 39.0
 sky = ExtResource("sky")
-points = PackedVector2Array(-500, 0, 600, 0, 1100, 0, 1450, -60, 1800, 0, 2360, -130, 2660, -130, 3080, 0, 3640, -150, 3900, -150, 4460, 0, 4860, 0, 5260, 0, 5860, 90, 6120, 90, 6180, 90, 6330, -5, 6480, 90, 6640, 90, 6780, 5, 6920, 90, 7270, 90, 7770, 200, 8470, 10, 8720, 10, 9020, -70, 9280, -50, 9700, 80, 9950, 80, 10150, 80, 10850, 270, 11150, 270, 11210, 270, 11360, 170, 11510, 270, 11570, 270, 11720, 170, 11870, 270, 12120, 270, 12820, 270, 15220, 270)
-corners = PackedInt32Array(15, 16, 17, 18, 19, 20, 25, 26, 32, 33, 34, 35, 36, 37)
+points = PackedVector2Array(-500, 0, 600, 0, 1100, 0, 1450, -60, 1800, 0, 2360, -130, 2660, -130, 3080, 0, 3640, -150, 3900, -150, 4460, 0, 4860, 0, 5260, 0, 5860, 90, 6120, 90, 6180, 90, 6330, -5, 6480, 90, 6640, 90, 6780, 5, 6920, 90, 7120, 90, 7270, -10, 7420, 90, 7770, 90, 8270, 200, 8970, 10, 9220, 10, 9520, -70, 9780, -50, 10200, 80, 10450, 80, 10650, 80, 11350, 270, 11650, 270, 11710, 270, 11860, 170, 12010, 270, 12070, 270, 12220, 170, 12370, 270, 12620, 270, 13320, 270, 15720, 270)
+corners = PackedInt32Array(15, 16, 17, 18, 19, 20, 21, 22, 23, 28, 29, 35, 36, 37, 38, 39, 40)
 zones = Array[ExtResource("zone")]([SubResource("zone_0"), SubResource("zone_1"), SubResource("zone_2"), SubResource("zone_3"), SubResource("zone_4"), SubResource("zone_5"), SubResource("zone_6"), SubResource("zone_7")])
-checkpoints = PackedFloat32Array(4660, 7100)
-finish_x = 12820.0
+checkpoints = PackedFloat32Array(4660, 7600)
+finish_x = 13320.0

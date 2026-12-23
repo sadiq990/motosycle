@@ -35,7 +35,7 @@ It imports the project, checks that every script compiles, and runs each physics
 | `dust_*`, `camera_shake_settles` | Effects match the surface and end |
 | `sounds_loop_and_have_no_clipping` | Sound files are technically clean. It cannot judge how they sound. |
 | `level_*` | Each level can be ridden for gold without a crash, and from every checkpoint to the next |
-| `holding_gas_is_not_enough` | Level 2 and levels 4 to 10 stop a rider who only holds the gas |
+| `holding_gas_fails_*` | Level 2 and levels 4 to 10 stop a rider who only holds the gas |
 | `levels_are_well_formed` | Names, medal order, run-out, and markers on level ground |
 | `water_*`, `lying_*`, `hanging_*` | Water and a bike that cannot go on end the attempt |
 | `medals_*`, `progress_*`, `levels_unlock_*` | Medals match the shown time, results survive a restart and bad data, and levels open in order |

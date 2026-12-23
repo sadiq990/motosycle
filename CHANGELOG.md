@@ -11,7 +11,7 @@
 - Water, which ends the ride, and four skies: dawn, day, overcast, and late sun.
 - `Tools\play.cmd unlock` opens every level for a playtest.
 - `tests/find_dead_ends.gd` finds places where the bike can get stuck, and `tests/capture_levels.gd` saves screenshots of every level and menu.
-- 21 more tests.
+- 22 more tests.
 
 ### Changed
 - A bike that lies still on its back, or hangs on its frame while the engine moves nothing, now counts as a crash. Before, the player could be stuck.

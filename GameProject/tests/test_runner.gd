@@ -26,7 +26,7 @@ const TESTS: PackedStringArray = [
 	"settings_take_effect", "safe_area_margins",
 	"level_first_light", "level_long_shadow", "level_open_air", "level_loose_stone",
 	"level_washboard", "level_steps", "level_the_gap", "level_backbone", "level_drop_line",
-	"level_ridge_run", "holding_gas_is_not_enough", "levels_are_well_formed",
+	"level_ridge_run", "holding_gas_fails_early_levels", "holding_gas_fails_late_levels", "levels_are_well_formed",
 	"medals_follow_time", "water_ends_the_ride", "lying_overturned_is_a_crash",
 	"hanging_at_an_edge_is_a_crash",
 	"progress_is_saved", "levels_unlock_in_order", "app_records_and_moves_on",
@@ -38,8 +38,8 @@ const PLANS: Dictionary[String, PackedVector2Array] = {
 	"long_shadow": [Vector2(0, 950)],
 	"open_air": [Vector2(0, 950)],
 	"loose_stone": [
-		Vector2(0, 900), Vector2(4500, 650), Vector2(6900, 900), Vector2(10400, 650)],
-	"washboard": [Vector2(0, 950)],
+		Vector2(0, 900), Vector2(4500, 600), Vector2(7400, 900), Vector2(10900, 650)],
+	"washboard": [Vector2(0, 700)],
 	"steps": [Vector2(0, 950)],
 	"the_gap": [
 		Vector2(0, 640), Vector2(3500, 700), Vector2(6400, 600), Vector2(6900, 900),
@@ -947,20 +947,34 @@ func _ride_level(id: String) -> bool:
 
 
 ## Levels 1 and 3 forgive this. The rest must ask for more.
-func _test_holding_gas_is_not_enough() -> bool:
-	for id: String in ["long_shadow", "loose_stone", "washboard", "steps", "the_gap", "backbone",
-			"drop_line", "ridge_run"]:
-		var session: GameSession = _start_session(id)
-		await _seconds(0.5)
-		session.rider = FullGas.new()
-		var ticks: int = 0
-		while ticks < 40 * TICKS and not session.bike.is_crashed and not session.is_finished:
-			await physics_frame
-			ticks += 1
-		_check("%s stops full gas at x=%.0f" % [id, session.bike.chassis.global_position.x],
-				session.bike.is_crashed and not session.is_finished)
-		session.free()
+## A start moved slightly changes every later bump, so one lucky run cannot
+## decide the result.
+func _test_holding_gas_fails_early_levels() -> bool:
+	for id: String in ["long_shadow", "loose_stone", "washboard", "steps"]:
+		for offset: float in [0.0, 23.0, 46.0]:
+			await _ride_with_full_gas(id, offset)
 	return true
+
+
+func _test_holding_gas_fails_late_levels() -> bool:
+	for id: String in ["the_gap", "backbone", "drop_line", "ridge_run"]:
+		for offset: float in [0.0, 23.0, 46.0]:
+			await _ride_with_full_gas(id, offset)
+	return true
+
+
+func _ride_with_full_gas(id: String, offset: float) -> void:
+	var session: GameSession = _start_session(id)
+	session.bike.position.x += offset
+	await _seconds(0.5)
+	session.rider = FullGas.new()
+	var ticks: int = 0
+	while ticks < 40 * TICKS and not session.bike.is_crashed and not session.is_finished:
+		await physics_frame
+		ticks += 1
+	_check("%s stops full gas at x=%.0f" % [id, session.bike.chassis.global_position.x],
+			session.bike.is_crashed and not session.is_finished)
+	session.free()
 
 
 func _test_levels_are_well_formed() -> bool:

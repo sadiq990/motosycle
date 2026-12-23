@@ -67,8 +67,8 @@ How the idea is enforced, and the medal times in seconds:
 | 1 | Nothing. Holding the gas finishes it. | 14.5 | 18 | 24.5 |
 | 2 | Full gas without leaning tips the bike over backwards | 15 | 19 | 25.5 |
 | 3 | Bad landings cost time, but rarely the ride | 20 | 25 | 34 |
-| 4 | Ice leaves no room to brake before sharp crests | 21.5 | 27 | 36.5 |
-| 5 | Bumps add up until the bike is thrown | 24 | 30 | 41 |
+| 4 | Ice leaves no room to brake before sharp crests | 23 | 29 | 39 |
+| 5 | Bumps add up until the bike is thrown | 26.5 | 33 | 45 |
 | 6 | Steps up to 40 px throw a bike that hits them flat out | 26 | 32.5 | 44 |
 | 7 | Too slow falls short, too fast flies over the island | 22 | 27.5 | 37.5 |
 | 8 | Speed launches the bike off each crest into the next. Slow and steady wins. | 26.5 | 33 | 45 |
