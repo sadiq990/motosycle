@@ -8,7 +8,8 @@
 - Dust that matches the surface, landing bursts, and camera shake.
 - A low sun, mist, conifers, soil, grass, and cracks in ice.
 - Engine, tire, landing, crash, checkpoint, and finish sounds, all synthesized by `Tools/make_sounds.py`.
-- 6 more tests.
+- Barlow typeface for all interface text, with fixed-width digits so the clock holds still.
+- 7 more tests.
 
 ### Changed
 - Bolder time and titles, pressed states on buttons, and a short panel animation.

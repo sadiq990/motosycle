@@ -24,7 +24,7 @@
 - [x] Sun, mist, trees, and ground detail
 - [x] Engine, surface, and event sounds
 - [x] Interface weight, pressed states, and panel motion
-- [ ] Licensed typeface
+- [x] Licensed typeface
 - [ ] A person listens to the sounds and signs off on them
 
 ## Phase 4: Mobile
@@ -38,6 +38,7 @@
 - [ ] Level select, medals, saved progress
 
 ## Phase 6: Release
+- [ ] Credits screen with the Barlow license text
 - [ ] Final name and store assets
 - [ ] iOS export through a Mac or a cloud macOS build
 - [ ] Performance, memory, and thermal tests on device

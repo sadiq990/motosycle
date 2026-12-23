@@ -34,7 +34,7 @@ Orange means "you". It is used for the bike and for the one primary action on a 
 
 ## Interface
 
-- One typeface with two weights. The prototype uses Godot's built-in font; a licensed typeface is still to be chosen.
+- One typeface with two weights: Barlow SemiBold for the clock, titles, and buttons, and Medium for the rest. Digits use fixed width.
 - Spacing in multiples of 8.
 - During a ride, show only time, speed, and restart.
 

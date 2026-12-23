@@ -17,7 +17,8 @@ const TESTS: PackedStringArray = [
 	"finishes_from_checkpoint_one", "finishes_from_checkpoint_two",
 	"finishes_from_checkpoint_three", "slow_rider_finishes",
 	"crash_throws_the_rider", "retry_removes_the_thrown_rider", "dust_follows_the_surface",
-	"dust_stays_within_its_pool", "camera_shake_settles", "sounds_loop_and_have_no_clipping"]
+	"dust_stays_within_its_pool", "camera_shake_settles", "sounds_loop_and_have_no_clipping",
+	"clock_does_not_jitter"]
 
 var _failures: int = 0
 var _checks: int = 0
@@ -41,8 +42,9 @@ func _initialize() -> void:
 		_world.queue_free()
 		await process_frame
 		# The audio thread runs in real time and needs a moment to let go.
-		OS.delay_msec(60)
-		await process_frame
+		for i: int in 10:
+			OS.delay_msec(20)
+			await process_frame
 	print("Results: %d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 or _checks == 0 else 0)
 
@@ -516,6 +518,20 @@ func _test_sounds_loop_and_have_no_clipping() -> bool:
 					absi(data.decode_s16(0) - previous) <= steepest)
 		else:
 			_check("%s ends quietly" % title, absi(previous) < 700)
+	return true
+
+
+func _test_clock_does_not_jitter() -> bool:
+	var session: GameSession = _start_session("proving_ground")
+	await process_frame
+	var clock: Label = session.find_child("Time", true, false)
+	var font: Font = clock.get_theme_font("font")
+	_check("uses the project font", font.get_font_name().begins_with("Barlow"))
+	print("INFO font: %s" % font.get_font_name())
+	var widths: Dictionary[float, bool] = {}
+	for digit: int in 10:
+		widths[font.get_string_size(str(digit).repeat(8), HORIZONTAL_ALIGNMENT_LEFT, -1, 48).x] = true
+	_check("all digits have one width", widths.size() == 1)
 	return true
 
 
