@@ -127,7 +127,15 @@ needed = 42
 main = Color(0.980, 0.600, 0.353, 1)
 shade = Color(0.510, 0.255, 0.557, 1)
 
+[sub_resource type="Resource" id="magma"]
+script = ExtResource("paint")
+id = &"magma"
+title = "Magma"
+needed = 50
+main = Color(0.169, 0.149, 0.169, 1)
+shade = Color(0.871, 0.310, 0.133, 1)
+
 [resource]
 script = ExtResource("garage")
 models = Array[ExtResource("model")]([SubResource("trail"), SubResource("hopper"), SubResource("hauler")])
-paints = Array[ExtResource("paint")]([SubResource("ember"), SubResource("cobalt"), SubResource("signal"), SubResource("crimson"), SubResource("violet"), SubResource("chalk"), SubResource("mint"), SubResource("rose"), SubResource("dawn")])
+paints = Array[ExtResource("paint")]([SubResource("ember"), SubResource("cobalt"), SubResource("signal"), SubResource("crimson"), SubResource("violet"), SubResource("chalk"), SubResource("mint"), SubResource("rose"), SubResource("dawn"), SubResource("magma")])

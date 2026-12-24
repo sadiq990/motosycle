@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_data.gd" id="level"]
+[ext_resource type="Script" path="res://scripts/level/surface_zone.gd" id="zone"]
+[ext_resource type="Resource" path="res://resources/skies/ember.tres" id="sky"]
+[ext_resource type="Resource" path="res://resources/surfaces/basalt.tres" id="basalt"]
+[ext_resource type="Resource" path="res://resources/surfaces/gravel.tres" id="gravel"]
+[ext_resource type="Resource" path="res://resources/surfaces/lava.tres" id="lava"]
+
+[sub_resource type="Resource" id="zone_0"]
+script = ExtResource("zone")
+start_x = -500.0
+surface = ExtResource("basalt")
+
+[sub_resource type="Resource" id="zone_1"]
+script = ExtResource("zone")
+start_x = 9364.0
+surface = ExtResource("lava")
+
+[sub_resource type="Resource" id="zone_2"]
+script = ExtResource("zone")
+start_x = 9884.0
+surface = ExtResource("basalt")
+
+[sub_resource type="Resource" id="zone_3"]
+script = ExtResource("zone")
+start_x = 12526.0
+surface = ExtResource("lava")
+
+[sub_resource type="Resource" id="zone_4"]
+script = ExtResource("zone")
+start_x = 12766.0
+surface = ExtResource("basalt")
+
+[sub_resource type="Resource" id="zone_5"]
+script = ExtResource("zone")
+start_x = 22217.0
+surface = ExtResource("gravel")
+
+[sub_resource type="Resource" id="zone_6"]
+script = ExtResource("zone")
+start_x = 22632.0
+surface = ExtResource("basalt")
+
+[sub_resource type="Resource" id="zone_7"]
+script = ExtResource("zone")
+start_x = 26313.0
+surface = ExtResource("lava")
+
+[sub_resource type="Resource" id="zone_8"]
+script = ExtResource("zone")
+start_x = 27013.0
+surface = ExtResource("basalt")
+
+[resource]
+script = ExtResource("level")
+id = &"ember_field"
+title = "Ember Field"
+idea = "Ride the eruptions"
+gold_time = 45
+silver_time = 55
+bronze_time = 76
+sky = ExtResource("sky")
+tip_places = PackedFloat32Array(1810, 8003, 16447)
+tip_texts = PackedStringArray("The vent throws you up. Land on both wheels.", "Vent and lava. Speed carries you across.", "High vent. Hold a lean to flip.")
+points = PackedVector2Array(-500, 0, 600, 0, 750, 0, 1130, -80, 1350, -80, 1750, 0, 2110, 0, 2350, 0, 2970, 250, 3390, 310, 3650, 310, 3850, 310, 4050, 310, 4250, 310, 4405, 270, 4560, 310, 4715, 270, 4870, 310, 5025, 270, 5180, 310, 5335, 270, 5490, 310, 5645, 270, 5800, 310, 5960, 310, 6600, 60, 6820, 60, 7040, 60, 7041, 115, 7361, 115, 7362, 170, 7682, 170, 7683, 225, 8003, 225, 8203, 225, 8403, 225, 8463, 225, 8523, 225, 8923, 375, 9243, 375, 9363, 375, 9364, 675, 9884, 675, 9885, 435, 10085, 435, 10705, 695, 11125, 755, 11325, 755, 11525, 755, 11725, 755, 12205, 755, 12525, 675, 12526, 925, 12766, 925, 12767, 709, 13027, 709, 13407, 755, 13527, 755, 13727, 755, 13757, 725, 14057, 725, 14087, 695, 14387, 695, 14417, 665, 14717, 665, 14747, 635, 15047, 635, 15207, 635, 15827, 345, 16047, 345, 16247, 345, 16447, 345, 16867, 345, 17067, 345, 17967, 905, 18587, 1125, 19087, 1185, 19287, 1185, 19487, 1185, 19632, 1139, 19777, 1185, 19922, 1139, 20067, 1185, 20212, 1139, 20357, 1185, 20502, 1139, 20647, 1185, 20792, 1139, 20937, 1185, 21137, 1185, 21337, 1185, 21397, 1185, 21457, 1185, 21877, 1375, 22217, 1375, 22273, 1369, 22327, 1352, 22377, 1325, 22420, 1288, 22454, 1243, 22531, 1121, 22546, 1102, 22564, 1086, 22585, 1075, 22608, 1067, 22632, 1065, 23052, 1065, 23412, 1065, 23652, 1065, 24272, 1315, 24692, 1375, 24952, 1375, 25152, 1375, 25352, 1375, 25412, 1375, 25472, 1375, 25872, 1525, 26192, 1525, 26312, 1525, 26313, 1825, 27013, 1825, 27014, 1585, 27214, 1585, 27834, 1845, 28254, 1905, 28454, 1905, 28954, 1905, 30554, 1905, 33154, 1905)
+corners = PackedInt32Array(27, 28, 29, 30, 31, 32, 40, 41, 42, 43, 51, 52, 53, 54, 58, 59, 60, 61, 62, 63, 64, 65, 118, 119, 120, 121)
+zones = Array[ExtResource("zone")]([SubResource("zone_0"), SubResource("zone_1"), SubResource("zone_2"), SubResource("zone_3"), SubResource("zone_4"), SubResource("zone_5"), SubResource("zone_6"), SubResource("zone_7"), SubResource("zone_8")])
+signs = PackedVector2Array(8463, 475, 21397, 548, 25412, 588)
+vents = PackedVector2Array(2110, 700, 9243, 900, 16867, 1000, 23412, 700, 26192, 900)
+volcano = Vector2(-5000, 33954)
+checkpoints = PackedFloat32Array(3850, 8203, 11525, 16247, 21137, 25152)
+finish_x = 28954.0

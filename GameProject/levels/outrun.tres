@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_data.gd" id="level"]
+[ext_resource type="Script" path="res://scripts/level/surface_zone.gd" id="zone"]
+[ext_resource type="Resource" path="res://resources/skies/ash.tres" id="sky"]
+[ext_resource type="Resource" path="res://resources/surfaces/basalt.tres" id="basalt"]
+[ext_resource type="Resource" path="res://resources/surfaces/gravel.tres" id="gravel"]
+[ext_resource type="Resource" path="res://resources/surfaces/lava.tres" id="lava"]
+
+[sub_resource type="Resource" id="zone_0"]
+script = ExtResource("zone")
+start_x = -500.0
+surface = ExtResource("basalt")
+
+[sub_resource type="Resource" id="zone_1"]
+script = ExtResource("zone")
+start_x = 6964.0
+surface = ExtResource("lava")
+
+[sub_resource type="Resource" id="zone_2"]
+script = ExtResource("zone")
+start_x = 7184.0
+surface = ExtResource("basalt")
+
+[sub_resource type="Resource" id="zone_3"]
+script = ExtResource("zone")
+start_x = 18328.0
+surface = ExtResource("lava")
+
+[sub_resource type="Resource" id="zone_4"]
+script = ExtResource("zone")
+start_x = 18618.0
+surface = ExtResource("basalt")
+
+[sub_resource type="Resource" id="zone_5"]
+script = ExtResource("zone")
+start_x = 23724.0
+surface = ExtResource("lava")
+
+[sub_resource type="Resource" id="zone_6"]
+script = ExtResource("zone")
+start_x = 23974.0
+surface = ExtResource("basalt")
+
+[sub_resource type="Resource" id="zone_7"]
+script = ExtResource("zone")
+start_x = 26196.0
+surface = ExtResource("lava")
+
+[sub_resource type="Resource" id="zone_8"]
+script = ExtResource("zone")
+start_x = 27274.0
+surface = ExtResource("basalt")
+
+[sub_resource type="Resource" id="zone_9"]
+script = ExtResource("zone")
+start_x = 29955.0
+surface = ExtResource("gravel")
+
+[sub_resource type="Resource" id="zone_10"]
+script = ExtResource("zone")
+start_x = 30377.0
+surface = ExtResource("basalt")
+
+[resource]
+script = ExtResource("level")
+id = &"outrun"
+title = "Outrun"
+idea = "Stay ahead of the lava"
+gold_time = 48.5
+silver_time = 60
+bronze_time = 82
+sky = ExtResource("sky")
+tip_places = PackedFloat32Array(2050)
+tip_texts = PackedStringArray("Lava behind you. Do not stop.")
+points = PackedVector2Array(-500, 0, 600, 0, 750, 0, 1130, -90, 1350, -90, 1750, 0, 1950, 0, 2150, 0, 2350, 0, 2505, -40, 2660, 0, 2815, -40, 2970, 0, 3125, -40, 3280, 0, 3435, -40, 3590, 0, 3745, -40, 3900, 0, 4060, 0, 4720, 260, 4980, 260, 5200, 260, 5201, 315, 5521, 315, 5522, 370, 5842, 370, 5843, 425, 6163, 425, 6643, 425, 6963, 345, 6964, 595, 7184, 595, 7185, 379, 7445, 379, 7825, 425, 7945, 425, 8095, 425, 8475, 325, 8695, 325, 9095, 425, 9295, 425, 9495, 425, 9695, 425, 9845, 381, 9995, 425, 10145, 381, 10295, 425, 10445, 381, 10595, 425, 10745, 381, 10895, 425, 11055, 425, 11715, 195, 11935, 195, 12235, 85, 12675, 415, 12915, 451, 13175, 451, 13475, 451, 13675, 451, 13875, 451, 14075, 451, 14103, 423, 14403, 423, 14431, 395, 14731, 395, 14759, 367, 15059, 367, 15087, 339, 15387, 339, 15647, 339, 15847, 339, 16047, 339, 16207, 339, 16907, 669, 17167, 669, 17227, 669, 17287, 669, 17707, 839, 18007, 839, 18327, 749, 18328, 1169, 18618, 1169, 18619, 789, 18839, 789, 19199, 839, 19359, 839, 19559, 839, 19709, 797, 19859, 839, 20009, 797, 20159, 839, 20309, 797, 20459, 839, 20609, 797, 20759, 839, 20909, 797, 21059, 839, 21259, 839, 21459, 839, 21679, 839, 21680, 899, 21990, 899, 21991, 959, 22301, 959, 22302, 1019, 22612, 1019, 22613, 1079, 22923, 1079, 23403, 1079, 23723, 999, 23724, 1249, 23974, 1249, 23975, 1033, 24235, 1033, 24615, 1079, 24735, 1079, 25035, 1079, 25235, 1079, 25435, 1079, 25495, 1079, 25555, 1079, 25935, 1209, 26195, 1209, 26196, 1629, 27274, 1629, 27275, 1209, 27695, 1209, 27855, 1209, 28455, 929, 28675, 929, 28875, 929, 29075, 929, 29135, 929, 29195, 929, 29615, 1119, 29955, 1119, 30011, 1113, 30065, 1096, 30115, 1069, 30158, 1032, 30192, 987, 30275, 855, 30290, 836, 30308, 820, 30329, 809, 30353, 801, 30377, 799, 30797, 799, 30957, 799, 31577, 1079, 31837, 1079, 32337, 1079, 33937, 1079, 36537, 1079)
+corners = PackedInt32Array(22, 23, 24, 25, 26, 27, 30, 31, 32, 33, 55, 62, 63, 64, 65, 66, 67, 68, 69, 81, 82, 83, 84, 101, 102, 103, 104, 105, 106, 107, 108, 111, 112, 113, 114, 124, 125, 126, 127)
+zones = Array[ExtResource("zone")]([SubResource("zone_0"), SubResource("zone_1"), SubResource("zone_2"), SubResource("zone_3"), SubResource("zone_4"), SubResource("zone_5"), SubResource("zone_6"), SubResource("zone_7"), SubResource("zone_8"), SubResource("zone_9"), SubResource("zone_10")])
+bridges = PackedVector3Array(26185, 1100, 520)
+signs = PackedVector2Array(17227, 645, 25495, 520, 29135, 570)
+flows = PackedVector3Array(2150, 11025, 480, 16047, 8688, 520, 29075, 2962, 500)
+volcano = Vector2(-5000, 37337)
+checkpoints = PackedFloat32Array(1950, 9295, 13675, 15847, 21259, 25235, 28875)
+finish_x = 32337.0

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.13.0 (2026-12-24)
+
+### Added
+- Fire, a second chapter of five levels: Ember Field, Outrun, Hot Air, Fire Rain, and The Crater. It opens after five levels.
+- Lava that chases the rider, hot air that carries the bike over wide lakes, and rocks that fall on marked places.
+- A tenth paint, Magma.
+- 17 more tests. Three of them ride every level with a slow and clumsy rider.
+
+### Changed
+- Leaning against a bike that points far up or down in the air brings it back to level and holds it there.
+- The tracks of Last Light and the long roads changed.
+
+### Fixed
+- Walls could hardly be passed by a person. Their sharp foot took most of the speed and threw the bike on its back, and only the exact timing of the test rider got over. They now have a round foot and top and a face of loose stone, so speed decides. This changes Long Shadow, Steps, Backbone, Ridge Run, and the long roads. Best times and medals stay.
+
 ## 0.12.0 (2026-12-24)
 
 ### Added

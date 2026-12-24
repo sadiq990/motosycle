@@ -10,21 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/obstacles/ledge_high.tscn" id="ledge_high"]
 [ext_resource type="PackedScene" path="res://scenes/obstacles/ledge_low.tscn" id="ledge_low"]
 [ext_resource type="PackedScene" path="res://scenes/obstacles/log.tscn" id="log"]
-
-[sub_resource type="Resource" id="zone_0"]
-script = ExtResource("zone")
-start_x = -500.0
-surface = ExtResource("rock")
-
-[sub_resource type="Resource" id="zone_1"]
-script = ExtResource("zone")
-start_x = 7109.0
-surface = ExtResource("water")
-
-[sub_resource type="Resource" id="zone_2"]
-script = ExtResource("zone")
-start_x = 8087.0
-surface = ExtResource("rock")
+[ext_resource type="Resource" path="res://resources/surfaces/gravel.tres" id="gravel"]
 
 [sub_resource type="Resource" id="obstacle_0"]
 script = ExtResource("obstacle")
@@ -62,6 +48,31 @@ scene = ExtResource("crate")
 x = 9968.0
 lift = 36.0
 
+[sub_resource type="Resource" id="zone_0"]
+script = ExtResource("zone")
+start_x = -500.0
+surface = ExtResource("rock")
+
+[sub_resource type="Resource" id="zone_1"]
+script = ExtResource("zone")
+start_x = 7109.0
+surface = ExtResource("water")
+
+[sub_resource type="Resource" id="zone_2"]
+script = ExtResource("zone")
+start_x = 8087.0
+surface = ExtResource("rock")
+
+[sub_resource type="Resource" id="zone_3"]
+script = ExtResource("zone")
+start_x = 13768.0
+surface = ExtResource("gravel")
+
+[sub_resource type="Resource" id="zone_4"]
+script = ExtResource("zone")
+start_x = 14196.0
+surface = ExtResource("rock")
+
 [resource]
 script = ExtResource("level")
 id = &"steps"
@@ -75,11 +86,11 @@ former_medal_times = Vector3(26, 32.5, 44)
 sky = ExtResource("sky")
 tip_places = PackedFloat32Array(1750)
 tip_texts = PackedStringArray("Lean back to lift the front wheel onto a step")
-points = PackedVector2Array(-500, 0, 600, 0, 800, 0, 1300, 0, 1700, 0, 2200, 0, 2224, -24, 2554, -24, 2578, -48, 2908, -48, 2932, -72, 3262, -72, 3462, -72, 3496, -106, 3816, -106, 3850, -140, 4170, -140, 4204, -174, 4524, -174, 4724, -174, 5224, -174, 5225, -140, 5485, -140, 5486, -106, 5746, -106, 5747, -72, 6007, -72, 6008, -38, 6268, -38, 6348, -38, 6408, -38, 6468, -38, 6848, 92, 7108, 92, 7109, 512, 8087, 512, 8088, 92, 8508, 92, 8578, 92, 8606, 64, 8806, 64, 8834, 36, 9034, 36, 9062, 8, 9262, 8, 9290, -20, 9490, -20, 9518, -48, 9718, -48, 9968, -48, 10368, -48, 10404, -84, 10824, -84, 10864, -124, 11264, -124, 11292, -152, 11462, -152, 11496, -186, 11666, -186, 11706, -226, 11876, -226, 12076, -226, 12776, 34, 12996, 34, 13056, 34, 13116, 34, 13536, 224, 13796, 224, 13916, 194, 14096, -76, 14196, -106, 14616, -106, 15096, -106, 17496, -106)
+points = PackedVector2Array(-500, 0, 600, 0, 800, 0, 1300, 0, 1700, 0, 2200, 0, 2224, -24, 2554, -24, 2578, -48, 2908, -48, 2932, -72, 3262, -72, 3462, -72, 3496, -106, 3816, -106, 3850, -140, 4170, -140, 4204, -174, 4524, -174, 4724, -174, 5224, -174, 5225, -140, 5485, -140, 5486, -106, 5746, -106, 5747, -72, 6007, -72, 6008, -38, 6268, -38, 6348, -38, 6408, -38, 6468, -38, 6848, 92, 7108, 92, 7109, 512, 8087, 512, 8088, 92, 8508, 92, 8578, 92, 8606, 64, 8806, 64, 8834, 36, 9034, 36, 9062, 8, 9262, 8, 9290, -20, 9490, -20, 9518, -48, 9718, -48, 9968, -48, 10368, -48, 10404, -84, 10824, -84, 10864, -124, 11264, -124, 11292, -152, 11462, -152, 11496, -186, 11666, -186, 11706, -226, 11876, -226, 12076, -226, 12776, 34, 12996, 34, 13056, 34, 13116, 34, 13536, 224, 13768, 224, 13824, 218, 13878, 201, 13928, 174, 13971, 137, 14005, 92, 14094, -50, 14109, -69, 14127, -85, 14149, -96, 14172, -104, 14196, -106, 14616, -106, 15096, -106, 17496, -106)
 corners = PackedInt32Array(5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 20, 21, 22, 23, 24, 25, 26, 27, 33, 34, 35, 36, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59)
-zones = Array[ExtResource("zone")]([SubResource("zone_0"), SubResource("zone_1"), SubResource("zone_2")])
+zones = Array[ExtResource("zone")]([SubResource("zone_0"), SubResource("zone_1"), SubResource("zone_2"), SubResource("zone_3"), SubResource("zone_4")])
 obstacles = Array[ExtResource("obstacle")]([SubResource("obstacle_0"), SubResource("obstacle_1"), SubResource("obstacle_2"), SubResource("obstacle_3"), SubResource("obstacle_4"), SubResource("obstacle_5")])
 bridges = PackedVector3Array(7098, 1000, 470)
-signs = PackedVector2Array(6408, 470, 13056, 688)
+signs = PackedVector2Array(6408, 470, 13056, 594)
 checkpoints = PackedFloat32Array(2000, 4524, 6268, 8308, 11064, 12916)
 finish_x = 15096.0

@@ -10,7 +10,9 @@ const SETTINGS: String = "user://capture_settings.cfg"
 const PLACES: Array[Vector2] = [
 	Vector2(3100, 7700), Vector2(3000, 7000), Vector2(3700, 9300), Vector2(5500, 11300),
 	Vector2(4500, 9500), Vector2(4100, 7600), Vector2(2650, 6450), Vector2(3050, 6500),
-	Vector2(3600, 7600), Vector2(6400, 8800)]
+	Vector2(3600, 7600), Vector2(6400, 8800),
+	Vector2(8600, 16700), Vector2(4000, 16300), Vector2(11300, 20400), Vector2(3700, 22700),
+	Vector2(7700, 18000)]
 
 var _folder: String
 

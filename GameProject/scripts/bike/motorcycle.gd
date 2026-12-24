@@ -27,7 +27,11 @@ const FLIP_ROOM: float = 0.75
 const LOOK_STEP: float = 0.075
 ## The wheels are this far below the centre of the bike.
 const AXLE_DROP: float = 60.0
+## A bike that stands on a vent still gets off it.
+const THROW_FORWARD: float = 180.0
 const STOPPIE_FADE: float = 0.25
+## Farther from level than this in the air, a lean the other way is a rescue.
+const RESCUE_ANGLE: float = 0.7
 ## Leaning back brings a raised rear wheel down this much harder.
 const STOPPIE_RESCUE: float = 2.0
 
@@ -53,6 +57,8 @@ var _balance: float = 0.0
 var _tuck_time: float = 0.0
 ## True from letting go of a tuck until a wheel touches or the rider leans again.
 var _is_catching: bool = false
+## True while the player holds a lean that began as a rescue.
+var _is_rescuing: bool = false
 ## True once this jump was long enough for a flip. It stays so until the landing.
 var _has_flip_room: bool = false
 ## Slope of the landing just ahead, or not a number while none is near.
@@ -135,7 +141,7 @@ func crash() -> void:
 ## forward speed, and little of its rotation, so every throw feels the same.
 func throw_up(speed: float) -> void:
 	for body: RigidBody2D in [chassis, rear_wheel, front_wheel]:
-		body.linear_velocity.y = -speed
+		body.linear_velocity = Vector2(maxf(body.linear_velocity.x, THROW_FORWARD), -speed)
 	chassis.angular_velocity *= 0.2
 
 
@@ -160,23 +166,39 @@ func _update_rider(delta: float) -> void:
 	rider_lean = move_toward(rider_lean, lean, delta / tuning.lean_time)
 	chassis.pose_rider(rider_lean)
 	var is_tucking: bool = (_has_flip_room and air_time > 0.0 and absf(rider_lean) > 0.95
+			and not _is_rescuing
 			and lean * rider_lean > 0.0 and (_tuck_time > 0.0 or _leans_away(rider_lean)))
 	if air_time == 0.0 or _starts_again():
 		_is_catching = false
 	elif _tuck_time > tuning.tuck_delay and not is_tucking:
 		_is_catching = true
 	_tuck_time = _tuck_time + delta if is_tucking and not _is_catching else 0.0
+	_update_rescue()
 	if absf(lean) > 0.1:
 		_balance = tuning.balance_time
 	elif air_time == 0.0:
 		_balance = maxf(_balance - delta, 0.0)
 
 
+## A bike that points far up or down, for example above a wall, comes back to
+## level when the player leans against it, and stays there while the lean is held.
+func _update_rescue() -> void:
+	if air_time == 0.0 or absf(lean) < 0.1 or _tuck_time > 0.0 or _is_catching:
+		_is_rescuing = false
+	elif not _is_rescuing:
+		_is_rescuing = _tilt() * signf(lean) < -RESCUE_ANGLE and absf(_tilt()) < PI * 0.8
+
+
+## Angle from the landing slope, or from level if no landing is near.
+func _tilt() -> float:
+	var level: float = 0.0 if is_nan(_near_landing) else _near_landing
+	return wrapf(chassis.global_rotation - level, -PI, PI)
+
+
 ## Only a lean away from level can grow into a flip. One that brings the bike back
 ## to level is a correction, however long the player holds it.
 func _leans_away(direction: float) -> bool:
-	var level: float = 0.0 if is_nan(_near_landing) else _near_landing
-	return wrapf(chassis.global_rotation - level, -PI, PI) * direction > 0.0
+	return _tilt() * direction > 0.0
 
 
 ## While the rider catches a flip, leaning either way helps the catch. Once the
@@ -233,6 +255,8 @@ func _look_for_landing() -> void:
 ## In a hop, and at the end of a jump, a rider who balances sets the angle of the
 ## bike. Someone who only holds the gas gets no such help.
 func _is_hopping() -> bool:
+	if _is_rescuing:
+		return true
 	if _balance <= 0.0 or is_nan(_near_landing) or _is_catching:
 		return false
 	return not _has_flip_room or (_tuck_time == 0.0 and absf(chassis.angular_velocity) < 4.0
@@ -240,8 +264,7 @@ func _is_hopping() -> bool:
 
 
 func _apply_hop() -> void:
-	var wanted: float = _near_landing + rider_lean * tuning.hop_angle
-	var error: float = wrapf(wanted - chassis.global_rotation, -PI, PI)
+	var error: float = rider_lean * tuning.hop_angle - _tilt()
 	chassis.apply_torque(tuning.chassis_inertia * tuning.hop_rate
 			* (error * tuning.hop_rate - 2.0 * chassis.angular_velocity))
 

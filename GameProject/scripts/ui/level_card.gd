@@ -6,7 +6,7 @@ const INK := Color("14232a")
 const PALE := Color("f0e9db")
 const NEXT := Color("f2541b")
 const FADED: float = 0.62
-const PADDING: float = 18.0
+const PADDING: float = 12.0
 const CORNER: float = 16.0
 ## Height of solid ground under the lowest part of the track.
 const FOOTING: float = 52.0

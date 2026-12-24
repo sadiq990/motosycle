@@ -76,7 +76,7 @@ amount = 1
 [sub_resource type="Resource" id="goal_10"]
 script = ExtResource("goal")
 title = "All ten"
-task = "Finish every level"
+task = "Finish ten levels"
 measure = 7
 amount = 10
 

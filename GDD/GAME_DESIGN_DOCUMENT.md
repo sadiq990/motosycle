@@ -61,7 +61,17 @@ Each level has one idea and four beats: introduce it safely, develop it, combine
 | 9 | Drop Line | Steep descents and brake control |
 | 10 | Ridge Run | All of the above |
 
-How the idea is enforced, and the medal times in seconds:
+The fire chapter opens after five levels, so nobody has to beat Ridge Run to see it:
+
+| # | Name | New idea | What goes wrong without the skill | Gold | Silver | Bronze |
+|---|---|---|---|---|---|---|
+| 11 | Ember Field | Vents throw the bike | Too slow falls into the lava | 45 | 55 | 76 |
+| 12 | Outrun | Lava follows at a steady pace | Stopping ends the ride | 48.5 | 60 | 82 |
+| 13 | Hot Air | Long flights over hot lakes | Too slow, or a tilted landing | 49.5 | 61 | 83 |
+| 14 | Fire Rain | Rocks fall on marked places | A steady middle speed is always hit | 50 | 62 | 84 |
+| 15 | The Crater | All of them | All of these | 60 | 74 | 100 |
+
+How the idea is enforced in the first ten, and the medal times in seconds:
 
 | # | What goes wrong without the skill | Gold | Silver | Bronze |
 |---|---|---|---|---|
@@ -113,7 +123,7 @@ Distance is the clock: day, sunset, moonrise, deep night, and dawn at the finish
 
 The first long roads could be ridden at any speed, so nothing was at stake. Now a piece that only speed can pass comes after every second gate, and from road 4 after every gate except beside a mega ramp. They get harder along the road and from road to road.
 
-- **Wall:** too steep for the tires, so the run-up has to carry the bike.
+- **Wall:** loose stone, too steep for the tires, so the run-up has to carry the bike. Its foot and top are round: it asks for speed, not for a perfect angle.
 - **Ravine:** a wide jump over water. Too slow falls in.
 - **Falling bridge:** the planks drop behind the rider.
 

@@ -30,12 +30,16 @@ const PIECES_PER_GATE: int = 2
 const MEGA_EVERY: int = 3
 ## Speed pieces come after every second gate, and on later roads after every gate.
 const ALWAYS_HARD: int = 4
-## Slope of a wall. The tires cannot climb it from a standstill.
-const WALL_SLOPE: float = 1.5
+## Slope of a wall, and the radius of its foot and top.
+const WALL_SLOPE: float = 1.6
+const WALL_FOOT: float = 280.0
+const WALL_TOP: float = 120.0
+const WALL_STEPS: int = 5
 const RAVINE_DEPTH: float = 420.0
 ## The slowest speed that clears a wall of this height or a ravine of this width,
 ## measured with all three bikes, with a small margin.
-const WALL_SPEEDS: Array[Vector2] = [Vector2(180, 560), Vector2(300, 730), Vector2(350, 800)]
+const WALL_SPEEDS: Array[Vector2] = [Vector2(270, 460), Vector2(320, 570), Vector2(370, 690),
+		Vector2(400, 770)]
 const RAVINE_SPEEDS: Array[Vector2] = [Vector2(220, 580), Vector2(350, 700), Vector2(420, 800)]
 ## The track stays between these heights, so it never leaves the backdrop behind.
 const HIGHEST: float = -900.0
@@ -201,16 +205,28 @@ func _speed_test() -> void:
 	[_wall, _ravine, _bridge][_last_test].call()
 
 
-## A run down for speed, then a wall too steep for the tires.
+## A run down for speed, then a wall of loose stone. The foot and the top are
+## round, so it asks for speed and not for a perfect angle.
 func _wall() -> void:
-	var height: float = lerpf(180.0, 340.0, _hardness())
+	var height: float = lerpf(290.0, 390.0, _hardness())
 	_sign(_needed(WALL_SPEEDS, height))
 	_line(420.0, 190.0)
-	_line(260.0)
-	_line(120.0, -30.0)
-	_line(height / WALL_SLOPE, -height)
-	_line(100.0, -30.0)
+	_line(340.0)
+	_add_zone(_at.x, GRAVEL)
+	var steepest: float = atan(WALL_SLOPE)
+	for i: int in WALL_STEPS:
+		_arc(WALL_FOOT, steepest * i / WALL_STEPS, steepest * (i + 1) / WALL_STEPS)
+	var rest: float = height - (WALL_FOOT + WALL_TOP) * (1.0 - cos(steepest))
+	_line(rest / WALL_SLOPE, -rest)
+	for i: int in range(WALL_STEPS, 0, -1):
+		_arc(-WALL_TOP, steepest * i / WALL_STEPS, steepest * (i - 1) / WALL_STEPS)
+	_add_zone(_at.x, _ground())
 	_line(420.0)
+
+
+## A step along a circle from one angle to another. A negative radius bends down.
+func _arc(radius: float, from: float, to: float) -> void:
+	_line(radius * (sin(to) - sin(from)), radius * (cos(to) - cos(from)))
 
 
 func _ravine() -> void:

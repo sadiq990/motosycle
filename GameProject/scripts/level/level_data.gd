@@ -40,6 +40,12 @@ const MEDAL_TITLES: PackedStringArray = ["No medal", "Bronze", "Silver", "Gold"]
 @export var signs: PackedVector2Array = []
 ## Vents that throw the bike up, as distance and upward speed in px/s.
 @export var vents: PackedVector2Array = []
+## Lava that chases the rider, as start, length, and pace in px/s.
+@export var flows: PackedVector3Array = []
+## Rising hot air, as near rim, width, and upward acceleration in px/s².
+@export var hot_air: PackedVector3Array = []
+## Falling rocks, as landing place and how far away the bike sets them off.
+@export var bombs: PackedVector2Array = []
 ## Start and end of the volcanic stretch. No stretch if both are the same.
 @export var volcano: Vector2 = Vector2.ZERO
 ## Place checkpoints on level ground: the bike returns upright.

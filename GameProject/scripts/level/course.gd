@@ -11,6 +11,8 @@ var _terrain: Terrain
 var _markers: Array[CourseMarker] = []
 var _loose: Array[Node2D] = []
 var _bridges: Array[FallingBridge] = []
+var _flows: Array[LavaFlow] = []
+var _bombs: Array[LavaBomb] = []
 var _reached: int = 0
 var _is_finished: bool = false
 
@@ -25,8 +27,6 @@ func build(level: LevelData, terrain: Terrain) -> void:
 		var obstacle: Node2D = _place(placement)
 		if obstacle is RigidBody2D:
 			_loose.append(obstacle)
-
-
 	for place: Vector3 in level.bridges:
 		var bridge := FallingBridge.new()
 		bridge.length = place.y
@@ -39,11 +39,43 @@ func build(level: LevelData, terrain: Terrain) -> void:
 		vent.strength = place.y
 		vent.position = Vector2(place.x, terrain.height_at(place.x))
 		add_child(vent)
+	_add_hazards()
 	for place: Vector2 in level.signs:
 		var board := SpeedSign.new()
 		board.speed = place.y
 		board.position = Vector2(place.x, terrain.height_at(place.x))
 		add_child(board)
+
+
+func _add_hazards() -> void:
+	for place: Vector3 in _level.hot_air:
+		var air := HotAir.new()
+		air.width = place.y
+		air.lift = place.z
+		air.position = Vector2(place.x, _terrain.height_at(place.x))
+		add_child(air)
+	for place: Vector3 in _level.flows:
+		var flow := LavaFlow.new()
+		flow.start_x = place.x
+		flow.end_x = place.x + place.y
+		flow.pace = place.z
+		flow.terrain = _terrain
+		_flows.append(flow)
+		add_child(flow)
+	for place: Vector2 in _level.bombs:
+		var bomb := LavaBomb.new()
+		bomb.lead = place.y
+		bomb.position = Vector2(place.x, _terrain.height_at(place.x))
+		_bombs.append(bomb)
+		add_child(bomb)
+
+
+## Moves whatever hunts the bike.
+func advance_hazards(bike: Motorcycle, delta: float) -> void:
+	for flow: LavaFlow in _flows:
+		flow.advance(bike, delta)
+	for bomb: LavaBomb in _bombs:
+		bomb.advance(bike, delta)
 
 
 ## Takes the position of the rearmost wheel.
@@ -68,6 +100,10 @@ func reset_progress() -> void:
 func reset_obstacles() -> void:
 	for bridge: FallingBridge in _bridges:
 		bridge.reset()
+	for flow: LavaFlow in _flows:
+		flow.reset()
+	for bomb: LavaBomb in _bombs:
+		bomb.reset()
 	for obstacle: Node2D in _loose:
 		remove_child(obstacle)
 		obstacle.queue_free()

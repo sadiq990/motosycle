@@ -53,7 +53,12 @@ It imports the project, checks that every script compiles, and runs each physics
 | `sky_darkens_with_the_light` | The ground stands out at every time of day |
 | `garage_*`, `hopper_*`, `hauler_*` | Medals open the garage, and every bike can finish every level |
 | `slow_riders_fail_speed_pieces`, `signs_tell_the_truth` | Every speed piece stops a careful rider, and the speed on its board is enough |
-| `early_levels_need_speed`, `late_levels_need_speed` | The same for the ten levels |
+| `early_levels_need_speed`, `late_levels_need_speed` | The same for the first ten levels |
+| `fire_levels_need_speed`, `holding_gas_fails_fire_levels` | The same for the fire chapter |
+| `clumsy_rider_finishes_*` | A late and rough rider finishes every level, so none needs the timing of a machine |
+| `lava_chases_and_cools`, `hot_air_carries_the_bike`, `bombs_hit_who_does_not_dodge` | Each new hazard punishes what it should and nothing else |
+| `rescue_brings_the_bike_level` | A lean against a steep tilt ends level |
+| `fire_opens_after_five_levels` | The second chapter opens and can be reached |
 | `new_shape_keeps_the_medal` | A changed level never costs the player a finish or a medal |
 | `stalled_bike_can_go_back` | A bike without speed is not trapped |
 | `long_road_passes_through_the_night`, `long_road_opens_the_next` | The sky changes without a jump, the headlight comes on, and a finish leads to the next road |

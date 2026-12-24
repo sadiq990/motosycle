@@ -162,7 +162,7 @@ func _process(delta: float) -> void:
 		_backdrop.palette = JourneySky.at(_along(delta))
 	_backdrop.volcano = _volcano_strength()
 	_show_tips()
-	if daylight or is_journey:
+	if daylight or is_journey or level.volcano.y > level.volcano.x:
 		var darkness: float = _backdrop.palette.darkness()
 		hud.use_pale_text(darkness > 0.0)
 		bike.set_headlight(darkness)
@@ -291,6 +291,7 @@ func _ride(delta: float) -> void:
 		if daylight:
 			daylight.spend(delta)
 		recording.record(elapsed, bike)
+	course.advance_hazards(bike, delta)
 	tricks.advance(bike, delta)
 	_watch_for_stall(delta)
 	if not bike.is_crashed:
@@ -310,6 +311,10 @@ func _watch_for_stall(delta: float) -> void:
 	_stalled = _stalled + delta if bike.chassis.linear_velocity.x < STALL_SPEED else 0.0
 	if before < STALL_TIME and _stalled >= STALL_TIME:
 		hud.show_stalled()
+
+
+func is_stalled() -> bool:
+	return _stalled >= STALL_TIME
 
 
 ## Replaces the bike with a new one, so no physics state survives an attempt.

@@ -48,6 +48,10 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 | `road/falling_bridge.gd` | A bridge whose planks drop behind the rider |
 | `road/speed_sign.gd` | Board with the speed the next piece needs |
 | `volcano/vent.gd` | A crack that erupts and throws the bike up |
+| `volcano/lava_flow.gd` | Lava that chases the rider |
+| `volcano/hot_air.gd` | Area that carries part of the bike's weight |
+| `volcano/lava_bomb.gd` | A rock that falls on a marked place |
+| `ui/chapter_button.gd`, `chapter_picture.gd` | Turn to the other chapter, and the first tile of the fire chapter |
 | `volcano/volcano_figure.gd` | Draws the volcano in the background |
 | `goals/goal.gd`, `goal_list.gd` | One goal and how far the player is, and all of them |
 | `ui/goals_page.gd`, `goal_card.gd` | The page of goals, and one goal on it |
@@ -134,9 +138,11 @@ Up to 16 ticks can run per frame, so the game keeps real speed down to 15 fps.
 5. Fill in `id`, `title`, `idea` (short enough for a card), `sky`, and the medal times, and add the level to `levels/catalog.tres`.
 6. Add it to `PLANS` in `tests/test_runner.gd` with a `_test_level_...` function, and look for places to get stuck: `tests/find_dead_ends.gd -- <id>`. The bike has no reverse.
 
-Lessons from the first ten:
+Lessons from the levels so far:
 
 - Give steps taller than about 20 px a 45 degree face. The rear wheel cannot climb a vertical one from a standstill.
 - Keep water gaps wider than 200 px. The bike can wedge across a narrower one.
+- Give steep walls a round foot and top. `DailyCourse._wall` has the shape.
+- Ride a new level with `HumanRider`. What only the autopilot can pass is not fair.
 - Two sharp crests need at least 60 px of level ground between them, or almost no speed works.
 - Check slow riders as well as fast ones, and each checkpoint for enough run-up.

@@ -3,12 +3,24 @@ extends Resource
 ## Every level in the game, in playing order.
 
 @export var levels: Array[LevelData] = []
+## Number of levels before the fire chapter.
+@export var first_chapter: int = 10
+## The fire chapter opens after this many levels, finished or skipped, so nobody
+## has to beat the hardest rock level to see it.
+@export var fire_needs: int = 5
 
 
 ## The level is open from the start, or because the one before it is behind
 ## the player: finished or skipped.
 func is_unlocked(index: int, progress: PlayerProgress) -> bool:
+	if index == first_chapter and passed_count(progress) >= fire_needs:
+		return true
 	return index == 0 or progress.is_passed(levels[index - 1].id)
+
+
+func passed_count(progress: PlayerProgress) -> int:
+	return levels.filter(func(level: LevelData) -> bool:
+			return progress.is_passed(level.id)).size()
 
 
 ## The first open level that is not finished yet, or -1 if all are finished.

@@ -14,50 +14,60 @@ surface = ExtResource("rock")
 
 [sub_resource type="Resource" id="zone_1"]
 script = ExtResource("zone")
-start_x = 5227.0
+start_x = 4234.0
 surface = ExtResource("gravel")
 
 [sub_resource type="Resource" id="zone_2"]
 script = ExtResource("zone")
-start_x = 6947.0
+start_x = 4687.0
 surface = ExtResource("rock")
 
 [sub_resource type="Resource" id="zone_3"]
 script = ExtResource("zone")
-start_x = 8702.0
-surface = ExtResource("water")
+start_x = 5227.0
+surface = ExtResource("gravel")
 
 [sub_resource type="Resource" id="zone_4"]
 script = ExtResource("zone")
-start_x = 9000.0
+start_x = 6947.0
 surface = ExtResource("rock")
 
 [sub_resource type="Resource" id="zone_5"]
 script = ExtResource("zone")
-start_x = 10642.0
+start_x = 8702.0
 surface = ExtResource("water")
 
 [sub_resource type="Resource" id="zone_6"]
 script = ExtResource("zone")
-start_x = 11920.0
+start_x = 9000.0
 surface = ExtResource("rock")
 
 [sub_resource type="Resource" id="zone_7"]
 script = ExtResource("zone")
-start_x = 15703.0
+start_x = 10642.0
 surface = ExtResource("water")
 
 [sub_resource type="Resource" id="zone_8"]
 script = ExtResource("zone")
-start_x = 16061.0
+start_x = 11920.0
 surface = ExtResource("rock")
 
 [sub_resource type="Resource" id="zone_9"]
 script = ExtResource("zone")
-start_x = 18343.0
+start_x = 15703.0
 surface = ExtResource("water")
 
 [sub_resource type="Resource" id="zone_10"]
+script = ExtResource("zone")
+start_x = 16061.0
+surface = ExtResource("rock")
+
+[sub_resource type="Resource" id="zone_11"]
+script = ExtResource("zone")
+start_x = 18343.0
+surface = ExtResource("water")
+
+[sub_resource type="Resource" id="zone_12"]
 script = ExtResource("zone")
 start_x = 18733.0
 surface = ExtResource("rock")
@@ -73,10 +83,10 @@ bronze_time = 58.5
 revision = 2
 former_medal_times = Vector3(24, 30, 41)
 sky = ExtResource("sky")
-points = PackedVector2Array(-500, 0, 600, 0, 900, -60, 1200, 0, 1760, -280, 2060, -280, 2380, -360, 2520, -230, 2700, -230, 3180, -80, 3460, -80, 3520, -80, 3580, -80, 4000, 110, 4260, 110, 4380, 80, 4587, -230, 4687, -260, 5107, -260, 5227, -260, 5747, -400, 5947, -400, 6047, -434, 6147, -420, 6247, -454, 6347, -440, 6447, -474, 6547, -460, 6647, -494, 6747, -480, 6847, -514, 6947, -500, 7297, -500, 7325, -528, 7565, -528, 7601, -564, 7841, -564, 7881, -604, 8381, -604, 8701, -689, 8702, -429, 9000, -429, 9001, -659, 9201, -659, 9601, -604, 9881, -604, 9941, -604, 10001, -604, 10381, -474, 10641, -474, 10642, -54, 11920, -54, 11921, -474, 12341, -474, 12461, -474, 12621, -559, 12781, -474, 12931, -549, 13081, -474, 13431, -474, 13871, -184, 14121, -184, 14122, -114, 14622, -114, 15182, -414, 15382, -414, 15702, -494, 15703, -234, 16061, -234, 16062, -434, 16262, -434, 16962, -234, 17182, -234, 17242, -234, 17302, -234, 17722, -64, 18022, -64, 18342, -154, 18343, 266, 18733, 266, 18734, -114, 18954, -114, 19314, -64, 19734, -64, 20214, -64, 22614, -64)
-corners = PackedInt32Array(6, 32, 33, 34, 35, 36, 37, 39, 40, 41, 42, 49, 50, 51, 52, 54, 55, 56, 57, 58, 61, 62, 66, 67, 68, 69, 77, 78, 79, 80)
-zones = Array[ExtResource("zone")]([SubResource("zone_0"), SubResource("zone_1"), SubResource("zone_2"), SubResource("zone_3"), SubResource("zone_4"), SubResource("zone_5"), SubResource("zone_6"), SubResource("zone_7"), SubResource("zone_8"), SubResource("zone_9"), SubResource("zone_10")])
+points = PackedVector2Array(-500, 0, 600, 0, 900, -60, 1200, 0, 1760, -280, 2060, -280, 2380, -360, 2520, -230, 2700, -230, 3180, -80, 3460, -80, 3520, -80, 3580, -80, 4000, 110, 4234, 110, 4290, 104, 4344, 87, 4394, 60, 4437, 23, 4471, -22, 4585, -204, 4600, -223, 4618, -239, 4640, -250, 4663, -258, 4687, -260, 5107, -260, 5227, -260, 5747, -400, 5947, -400, 6047, -434, 6147, -420, 6247, -454, 6347, -440, 6447, -474, 6547, -460, 6647, -494, 6747, -480, 6847, -514, 6947, -500, 7297, -500, 7325, -528, 7565, -528, 7601, -564, 7841, -564, 7881, -604, 8381, -604, 8701, -689, 8702, -429, 9000, -429, 9001, -659, 9201, -659, 9601, -604, 9881, -604, 9941, -604, 10001, -604, 10381, -474, 10641, -474, 10642, -54, 11920, -54, 11921, -474, 12341, -474, 12461, -474, 12621, -559, 12781, -474, 12931, -549, 13081, -474, 13431, -474, 13871, -184, 14121, -184, 14122, -114, 14622, -114, 15182, -414, 15382, -414, 15702, -494, 15703, -234, 16061, -234, 16062, -434, 16262, -434, 16962, -234, 17182, -234, 17242, -234, 17302, -234, 17722, -64, 18022, -64, 18342, -154, 18343, 266, 18733, 266, 18734, -114, 18954, -114, 19314, -64, 19734, -64, 20214, -64, 22614, -64)
+corners = PackedInt32Array(6, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 57, 58, 59, 60, 62, 63, 64, 65, 66, 69, 70, 74, 75, 76, 77, 85, 86, 87, 88)
+zones = Array[ExtResource("zone")]([SubResource("zone_0"), SubResource("zone_1"), SubResource("zone_2"), SubResource("zone_3"), SubResource("zone_4"), SubResource("zone_5"), SubResource("zone_6"), SubResource("zone_7"), SubResource("zone_8"), SubResource("zone_9"), SubResource("zone_10"), SubResource("zone_11"), SubResource("zone_12")])
 bridges = PackedVector3Array(10631, 1300, 560)
-signs = PackedVector2Array(3520, 744, 9941, 560, 17242, 757)
+signs = PackedVector2Array(3520, 690, 9941, 560, 17242, 757)
 checkpoints = PackedFloat32Array(3380, 4907, 7127, 9801, 12141, 17102)
 finish_x = 20214.0

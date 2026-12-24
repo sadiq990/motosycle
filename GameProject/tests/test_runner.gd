@@ -46,7 +46,14 @@ const TESTS: PackedStringArray = [
 	"early_levels_need_speed", "late_levels_need_speed", "new_shape_keeps_the_medal",
 	"stalled_bike_can_go_back", "balancing_rider_survives_descents",
 	"corrections_never_flip", "vent_throws_the_same_way", "every_road_has_a_volcano", "goals_count_and_open_paints",
-	"tips_stop_after_a_finish"]
+	"tips_stop_after_a_finish",
+	"level_ember_field", "level_outrun", "level_hot_air", "level_fire_rain", "level_crater",
+	"holding_gas_fails_fire_levels", "fire_levels_need_speed",
+	"hopper_rides_fire_levels", "hauler_rides_fire_levels",
+	"lava_chases_and_cools", "hot_air_carries_the_bike", "bombs_hit_who_does_not_dodge",
+	"fire_opens_after_five_levels", "clumsy_rider_finishes_early_levels",
+	"clumsy_rider_finishes_late_levels", "clumsy_rider_finishes_fire_levels",
+	"rescue_brings_the_bike_level"]
 
 ## Speeds that ride each level well, as pairs of distance and target speed.
 const PLANS: Dictionary[String, PackedVector2Array] = {
@@ -82,6 +89,13 @@ const PLANS: Dictionary[String, PackedVector2Array] = {
 	"ridge_run": [
 		Vector2(0, 800), Vector2(3460, 834), Vector2(5047, 800), Vector2(9881, 650),
 		Vector2(12281, 800), Vector2(17182, 847), Vector2(19674, 800)],
+	"ember_field": [Vector2(0, 950)],
+	"outrun": [Vector2(0, 950)],
+	"hot_air": [Vector2(0, 950)],
+	"fire_rain": [
+		Vector2(0, 950), Vector2(3350, 560), Vector2(7530, 950), Vector2(15574, 620),
+		Vector2(19387, 620), Vector2(22421, 560), Vector2(26061, 950)],
+	"crater": [Vector2(0, 950)],
 }
 var _failures: int = 0
 var _checks: int = 0
@@ -941,6 +955,26 @@ func _test_level_ridge_run() -> bool:
 	return await _ride_level("ridge_run")
 
 
+func _test_level_ember_field() -> bool:
+	return await _ride_level("ember_field")
+
+
+func _test_level_outrun() -> bool:
+	return await _ride_level("outrun")
+
+
+func _test_level_hot_air() -> bool:
+	return await _ride_level("hot_air")
+
+
+func _test_level_fire_rain() -> bool:
+	return await _ride_level("fire_rain")
+
+
+func _test_level_crater() -> bool:
+	return await _ride_level("crater")
+
+
 ## Rides the whole level, then from each checkpoint to the next. Together this
 ## shows that no checkpoint leaves the rider without enough run-up.
 func _ride_level(id: String) -> bool:
@@ -994,6 +1028,13 @@ func _test_holding_gas_fails_late_levels() -> bool:
 	return true
 
 
+func _test_holding_gas_fails_fire_levels() -> bool:
+	for id: String in ["ember_field", "outrun", "hot_air", "fire_rain", "crater"]:
+		for offset: float in [0.0, 23.0, 46.0]:
+			await _ride_with_full_gas(id, offset)
+	return true
+
+
 func _ride_with_full_gas(id: String, offset: float) -> void:
 	var session: GameSession = _start_session(id)
 	session.bike.position.x += offset
@@ -1010,7 +1051,7 @@ func _ride_with_full_gas(id: String, offset: float) -> void:
 
 func _test_levels_are_well_formed() -> bool:
 	var catalog: LevelCatalog = load("res://levels/catalog.tres")
-	_check("ten levels", catalog.levels.size() == 10)
+	_check("ten levels and five of fire", catalog.levels.size() == 15 and catalog.first_chapter == 10)
 	var ids: Dictionary[StringName, bool] = {}
 	for level: LevelData in catalog.levels:
 		var problems: PackedStringArray = []
@@ -1128,7 +1169,7 @@ func _test_levels_unlock_in_order() -> bool:
 	_check("a skipped level comes back at the end", catalog.next_to_ride(progress) == 1)
 	progress.record_finish(catalog.levels[1].id, 30.0, true)
 	_check("nothing is next when all are done", catalog.next_to_ride(progress) == -1
-			and catalog.finished_count(progress) == 10)
+			and catalog.finished_count(progress) == catalog.levels.size())
 	DirAccess.remove_absolute(_progress_path())
 	return true
 
@@ -1204,6 +1245,12 @@ func _test_level_list_fits_screens() -> bool:
 		var safe := Rect2(margins.x, margins.y, size.x - margins.x - margins.z,
 				size.y - margins.y - margins.w)
 		_check_layout(app.level_select, safe, "level list at %s" % size)
+		app.level_select.show_chapter(true)
+		await process_frame
+		await process_frame
+		_check_layout(app.level_select, safe, "fire chapter at %s" % size)
+		_check("chapter text fits at %s" % size,
+				(app.find_child("Chapter", true, false) as ChapterPicture).text_fits())
 		var page: GoalsPage = app.find_child("GoalsPage", true, false)
 		page.show()
 		await process_frame
@@ -1666,6 +1713,14 @@ func _test_hauler_rides_late_levels() -> bool:
 	return await _bike_rides_levels(2, 5, 10)
 
 
+func _test_hopper_rides_fire_levels() -> bool:
+	return await _bike_rides_levels(1, 10, 15)
+
+
+func _test_hauler_rides_fire_levels() -> bool:
+	return await _bike_rides_levels(2, 10, 15)
+
+
 ## Every stretch between checkpoints must be possible on every bike. The speeds
 ## were planned for the first bike, so others may try faster or slower.
 func _bike_rides_levels(bike: int, first: int, end: int) -> bool:
@@ -1790,6 +1845,9 @@ func _ride_speed_pieces(level: LevelData, choose_speed: Callable, should_pass: b
 		for vent: Vector2 in session.level.vents:
 			if absf(vent.x - board.x - 780.0) < 10.0:
 				goal = board.x + 2200.0
+		for air: Vector3 in session.level.hot_air:
+			if absf(air.x - board.x - 1120.0) < 10.0:
+				goal = air.x + air.y + 300.0
 		for bridge: Vector3 in session.level.bridges:
 			if absf(bridge.x - board.x - 700.0) < 100.0:
 				goal = bridge.x + bridge.y + 200.0
@@ -1804,6 +1862,11 @@ func _ride_speed_pieces(level: LevelData, choose_speed: Callable, should_pass: b
 		var passed: bool = session.bike.chassis.global_position.x > goal
 		_check("board %.0f at %.0f: passed %s" % [board.y, board.x, passed], passed == should_pass)
 	session.free()
+
+
+func _test_fire_levels_need_speed() -> bool:
+	await _check_levels_need_speed(10, 15)
+	return true
 
 
 func _test_early_levels_need_speed() -> bool:
@@ -2005,6 +2068,176 @@ func _test_tips_stop_after_a_finish() -> bool:
 	app.free()
 	DirAccess.remove_absolute(_progress_path())
 	return true
+
+
+## Levels must ask for speed and balance, never for the exact timing of a machine.
+func _test_clumsy_rider_finishes_early_levels() -> bool:
+	return await _ride_clumsily(0, 5)
+
+
+func _test_clumsy_rider_finishes_late_levels() -> bool:
+	return await _ride_clumsily(5, 10)
+
+
+func _test_clumsy_rider_finishes_fire_levels() -> bool:
+	return await _ride_clumsily(10, 15)
+
+
+func _ride_clumsily(first: int, end: int) -> bool:
+	var catalog: LevelCatalog = load("res://levels/catalog.tres")
+	for level: LevelData in catalog.levels.slice(first, end):
+		var session: GameSession = _start_session(String(level.id))
+		var crashes: int = 0
+		var stage: int = 0
+		var tries: int = 0
+		var most: int = 0
+		var rider: HumanRider = null
+		for i: int in 200 * TICKS:
+			if rider == null:
+				rider = HumanRider.new(session)
+				# Like a person, it tries another speed after a crash.
+				rider.speed = [700.0, 850.0, 950.0, 600.0, 780.0, 520.0][tries % 6]
+				session.rider = rider
+			await physics_frame
+			rider.advance()
+			var gate: float = session.course.respawn_x()
+			if session.course.has_checkpoint() and level.checkpoints.find(gate) + 1 > stage:
+				stage = level.checkpoints.find(gate) + 1
+				tries = 0
+				rider = null
+			if session.is_finished or tries > 9:
+				break
+			if session.bike.is_crashed or session.is_stalled():
+				crashes += 1
+				tries += 1
+				most = maxi(most, tries)
+				session.retry()
+				rider = null
+		_check("%s: %d crashes, at most %d in one place" % [level.id, crashes, most],
+				session.is_finished)
+		session.free()
+	return true
+
+
+func _test_rescue_brings_the_bike_level() -> bool:
+	for tilt: float in [-1.6, 1.6]:
+		var bike: Motorcycle = _spawn(Vector2(0, -4000))
+		await _seconds(0.1)
+		for body: RigidBody2D in [bike.chassis, bike.rear_wheel, bike.front_wheel]:
+			var place: Vector2 = body.global_position - bike.chassis.global_position
+			PhysicsServer2D.body_set_state(body.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM,
+					Transform2D(tilt, bike.chassis.global_position + place.rotated(tilt)))
+		for i: int in roundi(1.2 * TICKS):
+			bike.set_controls(0.0, 0.0, -signf(tilt))
+			await physics_frame
+		_check_range("tilt after leaning against %.1f" % tilt, absf(bike.chassis.rotation), 0.0, 0.5)
+		bike.free()
+	return true
+
+
+## A bike that stops is caught, one that rides on is not, and the lava ends.
+func _test_lava_chases_and_cools() -> bool:
+	for speed: float in [0.0, 620.0]:
+		var session: GameSession = load("res://scenes/main.tscn").instantiate()
+		session.level = _make_flat_level()
+		session.level.flows = PackedVector3Array([Vector3(900, 5000, 450)])
+		_world.add_child(session)
+		var pilot := Autopilot.new(session)
+		session.rider = pilot
+		var ticks: int = 0
+		while ticks < 14 * TICKS and not session.bike.is_crashed and not session.is_finished:
+			await physics_frame
+			ticks += 1
+			pilot.target_speed = speed if session.bike.chassis.global_position.x > 1500.0 else 500.0
+			if speed == 0.0 and session.bike.chassis.global_position.x > 1500.0:
+				pilot.max_speed = 20.0
+		_check("lava catches a rider at %.0f: %s" % [speed, session.bike.is_crashed],
+				session.bike.is_crashed == (speed == 0.0))
+		session.restart()
+		var flow: LavaFlow = session.course.find_children("*", "LavaFlow", true, false)[0]
+		_check("it is gone after a restart", is_nan(flow.front))
+		session.free()
+	return true
+
+
+func _test_hot_air_carries_the_bike() -> bool:
+	var times: PackedFloat32Array = []
+	for lift: float in [0.0, 600.0]:
+		_add_flat_ground()
+		var bike: Motorcycle = _spawn(Vector2(0, -500))
+		var air := HotAir.new()
+		air.lift = lift
+		air.position = Vector2(-450, 0)
+		_world.add_child(air)
+		var ticks: int = 0
+		while ticks < 5 * TICKS and not bike.rear_wheel.is_grounded:
+			await physics_frame
+			ticks += 1
+		times.append(float(ticks) / TICKS)
+		bike.free()
+		air.free()
+	_check("falls take %s s" % times, times[1] > times[0] * 1.35 and times[1] < times[0] * 1.7)
+	return true
+
+
+func _test_bombs_hit_who_does_not_dodge() -> bool:
+	for speed: float in [450.0, 650.0, 900.0]:
+		var session: GameSession = load("res://scenes/main.tscn").instantiate()
+		session.level = _make_flat_level()
+		session.level.bombs = PackedVector2Array([Vector2(4500, 975)])
+		_world.add_child(session)
+		var pilot := Autopilot.new(session)
+		pilot.target_speed = speed
+		pilot.max_speed = speed + 60.0
+		session.rider = pilot
+		var ticks: int = 0
+		while (ticks < 16 * TICKS and not session.bike.is_crashed
+				and session.bike.chassis.global_position.x < 5500.0):
+			await physics_frame
+			ticks += 1
+		_check("a rider at %.0f is hit: %s" % [speed, session.bike.is_crashed],
+				session.bike.is_crashed == (speed == 650.0))
+		session.free()
+	return true
+
+
+func _make_flat_level() -> LevelData:
+	var zone := SurfaceZone.new()
+	zone.start_x = -500.0
+	zone.surface = load("res://resources/surfaces/basalt.tres")
+	var level := LevelData.new()
+	level.zones = [zone]
+	level.points = [Vector2(-500, 0), Vector2(10000, 0)]
+	level.finish_x = 7500.0
+	return level
+
+
+func _test_fire_opens_after_five_levels() -> bool:
+	var app: App = _start_app()
+	await process_frame
+	for i: int in 4:
+		app.progress.record_finish(app.catalog.levels[i].id, 40.0, true)
+	_check("closed after four", not app.catalog.is_unlocked(10, app.progress))
+	app.progress.skip(app.catalog.levels[4].id)
+	_check("open after five", app.catalog.is_unlocked(10, app.progress)
+			and not app.catalog.is_unlocked(11, app.progress))
+	_check("the list still leads to level 6", app.catalog.next_to_ride(app.progress) == 5)
+	app.show_levels()
+	_check("and shows the first chapter", _fire_page(app).visible == false)
+	(app.find_child("ToFire", true, false) as Button).pressed.emit()
+	_check("one tap turns to fire", _fire_page(app).visible)
+	(_fire_page(app).find_children("*", "LevelCard", true, false)[0] as LevelCard).pressed.emit()
+	await process_frame
+	_check("its first level rides", app.session.level.id == &"ember_field")
+	app.show_levels()
+	_check("the list comes back to the same chapter", _fire_page(app).visible)
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+func _fire_page(app: App) -> Control:
+	return app.find_child("FireGrid", true, false) as Control
 
 
 func _test_stalled_bike_can_go_back() -> bool:

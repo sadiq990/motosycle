@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/level_select.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/level/backdrop.gd" id="2"]
@@ -7,6 +7,15 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/credits.tscn" id="5"]
 [ext_resource type="Script" path="res://scripts/ui/mode_card.gd" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/ui/goals_page.tscn" id="7"]
+[ext_resource type="Script" path="res://scripts/ui/chapter_button.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/ui/chapter_picture.gd" id="9"]
+
+[sub_resource type="StyleBoxFlat" id="frame"]
+bg_color = Color(0.42, 0.42, 0.463, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
 
 [node name="LevelSelect" type="CanvasLayer"]
 script = ExtResource("1")
@@ -111,14 +120,65 @@ focus_mode = 0
 theme_type_variation = &"Chip"
 text = "Goals"
 
-[node name="Grid" type="GridContainer" parent="Root/SafeArea/Column"]
-unique_name_in_owner = true
+[node name="Pages" type="HBoxContainer" parent="Root/SafeArea/Column"]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
-theme_override_constants/h_separation = 16
+theme_override_constants/separation = 16
+
+[node name="ToFirst" type="Button" parent="Root/SafeArea/Column/Pages"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(82, 0)
+layout_mode = 2
+theme_type_variation = &"Card"
+script = ExtResource("8")
+numbers = "1–10"
+points_left = true
+
+[node name="Grid" type="GridContainer" parent="Root/SafeArea/Column/Pages"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 16
 columns = 5
+
+[node name="FireGrid" type="GridContainer" parent="Root/SafeArea/Column/Pages"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 16
+columns = 3
+
+[node name="Picture" type="Panel" parent="Root/SafeArea/Column/Pages/FireGrid"]
+clip_children = 1
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("frame")
+
+[node name="Chapter" type="Control" parent="Root/SafeArea/Column/Pages/FireGrid/Picture"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("9")
+
+[node name="ToFire" type="Button" parent="Root/SafeArea/Column/Pages"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(82, 0)
+layout_mode = 2
+theme_type_variation = &"Card"
+script = ExtResource("8")
+numbers = "11–15"
+points_left = false
 
 [node name="GoalsPage" parent="Root/SafeArea" instance=ExtResource("7")]
 unique_name_in_owner = true

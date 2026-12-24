@@ -51,12 +51,13 @@ A torque on the chassis, stronger in the air, fading to zero as rotation nears `
 
 The other bikes change mass, inertia, engine, and springs only. Their numbers are in `resources/bike/garage.tres`.
 
-Eight rules make that control precise:
+Nine rules make that control precise:
 
 - **Tuck.** A full lean held for `tuck_delay` in the air ramps up to `tuck_boost` times the torque and top rotation. Taps stay small and holds make flips.
 - **Catch.** Letting go of a tuck starts a critically damped turn to the nearest upright position, matched to the slope ahead. At three turns a second nobody could time a landing by hand, so the skill is when to let go, not at which angle.
 - **Hop or jump.** The bike follows its own fall 0.75 s ahead. If the ground is nearer than that at takeoff, the jump is a hop: there is no tuck, and the lean chooses an angle up to `hop_angle` from the slope of the landing.
 - **Correction or flip.** Only a lean away from level can start a tuck. A lean that brings the bike back to level stays gentle however long it is held.
+- **Rescue.** A lean against a tilt of more than 0.7 rad in the air brings the bike to level and holds it there, for example above a wall.
 - **Letting go.** For `balance_time` after the last lean, `air_settle_drag` stops the rotation.
 - **Counter lean.** Leaning against the rotation gets up to `counter_lean_boost` times the torque.
 - **Wheelie limit.** On the rear wheel alone, lean and engine torque fade out near `wheelie_limit`, within `balance_time` of the last lean.
@@ -123,10 +124,11 @@ World gravity is 1100 px/s². Tire friction is 1.3. Godot uses the lower of tire
 - **Trapped by props.** Riding at a steady speed never showed it, but starting from a checkpoint did: the bike pushed a log and crates across the ice until they wedged it on the next ramp. Tests now finish the track from every checkpoint and at low speed.
 - **Joint limits on the thrown rider.** The angle limits built into `PinJoint2D` added energy until limbs flew off. `RiderRagdoll` uses damped springs instead. 99 crashes across the track gave at most 1.6 px of limb stretch and no joint below the ground.
 - **Help that punished.** Faster flips turned every correction on a descent into a flip. Riders who balanced crashed more often than one who only held the gas. The test riders of that time reacted at once, so no test showed it. `HumanRider` sees late, presses fully, and holds too long.
+- **A sharp foot takes the speed.** The first walls met level ground at a corner. The bike lost more than half its speed there and tipped over backwards. All eight speeds from the board to 220 px/s above it failed for five simple ways of riding, while the autopilot passed. Every speed piece is now ridden by `HumanRider` too.
 - **Obstacle shapes must be convex.** A ramp drawn with a hollow curve gave Godot invalid collision and tore an axle 141 px off its line. Build curved ramps from terrain points instead.
 
 ## Known limits
 
-- Speed pieces, measured with all three bikes: a wall of slope 1.5 needs about 500 px/s at 200 px high, 700 at 300, and 800 at 350. A ravine needs about 600 px/s at 250 px wide, 700 at 350, and 800 at 420. A wall of slope 1.0 needs no speed at all.
+- Speed pieces, measured with all three bikes: a gravel wall of slope 1.6 with a round foot needs about 460 px/s at 270 px high, 570 at 320, 690 at 370, and 770 at 400. A ravine needs about 600 px/s at 250 px wide, 700 at 350, and 800 at 420. On rock the same wall needs hardly any speed, because the tires can climb it.
 - A full flip with a safe catch needs about 1.1 s in the air. The mega ramps of Last Light and the two jumps at the end of Open Air are long enough. Most other jumps in the levels are not.
 - Handling was tuned against numbers and an autopilot. It still needs a human verdict.

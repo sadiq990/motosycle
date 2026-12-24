@@ -26,6 +26,8 @@ var garage_screen: GarageScreen
 ## The level being ridden, LAST_LIGHT, or LONG_ROAD.
 var _index: int = 0
 var _road: int = 1
+## The last level ridden from the list, or -1.
+var _last_level: int = -1
 ## Points before the last result, to name what new ones opened.
 var _points_shown: int = 0
 ## The day of the Last Light track being ridden, even past midnight.
@@ -50,7 +52,7 @@ func show_levels() -> void:
 	level_select.garage_chosen.connect(show_garage)
 	add_child(level_select)
 	# "--unlock" opens every level for playtests, without changing the results.
-	level_select.setup(catalog, progress, goals, _is_unlocked_for_playtest())
+	level_select.setup(catalog, progress, goals, _is_unlocked_for_playtest(), _last_level)
 
 
 func show_garage() -> void:
@@ -69,6 +71,7 @@ func _is_unlocked_for_playtest() -> bool:
 func ride(index: int) -> void:
 	_clear()
 	_index = index
+	_last_level = index
 	session = RIDE_SCENE.instantiate()
 	session.level = catalog.levels[index]
 	_connect_level()

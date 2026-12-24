@@ -82,5 +82,11 @@
 - [x] Tips on the first ride
 - [ ] A person rides down the hills and signs off on the balance
 
+## Phase 13: Fire (built, awaiting playtest)
+- [x] Second chapter with five levels
+- [x] Chasing lava, hot air, and falling rocks
+- [x] Walls that a person can ride
+- [ ] Adjust the medal times of the chapter after people have played
+
 ## Maintenance
 - [ ] Move to Godot 4.8 once 4.8.1 is out, and rerun every test

@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_data.gd" id="level"]
+[ext_resource type="Script" path="res://scripts/level/surface_zone.gd" id="zone"]
+[ext_resource type="Resource" path="res://resources/skies/ash.tres" id="sky"]
+[ext_resource type="Resource" path="res://resources/surfaces/basalt.tres" id="basalt"]
+[ext_resource type="Resource" path="res://resources/surfaces/gravel.tres" id="gravel"]
+[ext_resource type="Resource" path="res://resources/surfaces/lava.tres" id="lava"]
+
+[sub_resource type="Resource" id="zone_0"]
+script = ExtResource("zone")
+start_x = -500.0
+surface = ExtResource("basalt")
+
+[sub_resource type="Resource" id="zone_1"]
+script = ExtResource("zone")
+start_x = 8641.0
+surface = ExtResource("lava")
+
+[sub_resource type="Resource" id="zone_2"]
+script = ExtResource("zone")
+start_x = 9591.0
+surface = ExtResource("basalt")
+
+[sub_resource type="Resource" id="zone_3"]
+script = ExtResource("zone")
+start_x = 13396.0
+surface = ExtResource("lava")
+
+[sub_resource type="Resource" id="zone_4"]
+script = ExtResource("zone")
+start_x = 13636.0
+surface = ExtResource("basalt")
+
+[sub_resource type="Resource" id="zone_5"]
+script = ExtResource("zone")
+start_x = 18818.0
+surface = ExtResource("lava")
+
+[sub_resource type="Resource" id="zone_6"]
+script = ExtResource("zone")
+start_x = 19578.0
+surface = ExtResource("basalt")
+
+[sub_resource type="Resource" id="zone_7"]
+script = ExtResource("zone")
+start_x = 22299.0
+surface = ExtResource("gravel")
+
+[sub_resource type="Resource" id="zone_8"]
+script = ExtResource("zone")
+start_x = 22746.0
+surface = ExtResource("basalt")
+
+[sub_resource type="Resource" id="zone_9"]
+script = ExtResource("zone")
+start_x = 31057.0
+surface = ExtResource("lava")
+
+[sub_resource type="Resource" id="zone_10"]
+script = ExtResource("zone")
+start_x = 31387.0
+surface = ExtResource("basalt")
+
+[sub_resource type="Resource" id="zone_11"]
+script = ExtResource("zone")
+start_x = 35449.0
+surface = ExtResource("lava")
+
+[sub_resource type="Resource" id="zone_12"]
+script = ExtResource("zone")
+start_x = 36427.0
+surface = ExtResource("basalt")
+
+[resource]
+script = ExtResource("level")
+id = &"crater"
+title = "The Crater"
+idea = "Everything, on fire"
+gold_time = 60
+silver_time = 74
+bronze_time = 100
+sky = ExtResource("sky")
+points = PackedVector2Array(-500, 0, 600, 0, 800, 0, 955, -40, 1110, 0, 1265, -40, 1420, 0, 1575, -40, 1730, 0, 1885, -40, 2040, 0, 2400, 0, 2640, 0, 3260, 250, 3680, 310, 3940, 310, 4140, 310, 4340, 310, 5340, 310, 5860, 310, 6060, 310, 6220, 310, 6840, 10, 7060, 10, 7260, 10, 7460, 10, 7520, 10, 7580, 10, 8000, 180, 8300, 180, 8640, 60, 8641, 480, 9591, 480, 9592, 150, 9832, 150, 10392, 350, 10812, 400, 11012, 400, 11212, 400, 11412, 400, 11632, 400, 11633, 460, 11953, 460, 11954, 520, 12274, 520, 12275, 580, 12595, 580, 13075, 580, 13395, 500, 13396, 750, 13636, 750, 13637, 534, 13897, 534, 14277, 580, 14397, 580, 14597, 580, 14745, 536, 14893, 580, 15041, 536, 15189, 580, 15337, 536, 15485, 580, 15633, 536, 15781, 580, 15929, 536, 16077, 580, 16237, 580, 16897, 840, 17157, 840, 17457, 840, 17657, 840, 17857, 840, 17917, 840, 17977, 840, 18377, 990, 18697, 990, 18817, 990, 18818, 1290, 19578, 1290, 19579, 1050, 19779, 1050, 20399, 1310, 20819, 1370, 21019, 1370, 21219, 1370, 21419, 1370, 21479, 1370, 21539, 1370, 21959, 1560, 22299, 1560, 22355, 1554, 22409, 1537, 22459, 1510, 22502, 1473, 22536, 1428, 22644, 1256, 22659, 1237, 22677, 1221, 22698, 1210, 22722, 1202, 22746, 1200, 23166, 1200, 23366, 1200, 23396, 1170, 23696, 1170, 23726, 1140, 24026, 1140, 24056, 1110, 24356, 1110, 24956, 1110, 25256, 1110, 25456, 1110, 25656, 1110, 25816, 1110, 26436, 830, 26656, 830, 27076, 830, 27276, 830, 28176, 1390, 28796, 1610, 29296, 1670, 29496, 1670, 29696, 1670, 29896, 1670, 29956, 1670, 30016, 1670, 30436, 1840, 30736, 1840, 31056, 1750, 31057, 2170, 31387, 2170, 31388, 1790, 31608, 1790, 31968, 1840, 32128, 1840, 32328, 1840, 32483, 1800, 32638, 1840, 32793, 1800, 32948, 1840, 33103, 1800, 33258, 1840, 33413, 1800, 33568, 1840, 33728, 1840, 34428, 2170, 34688, 2170, 34748, 2170, 34808, 2170, 35188, 2300, 35448, 2300, 35449, 2720, 36427, 2720, 36428, 2300, 36848, 2300, 37348, 2300, 38948, 2300, 41548, 2300)
+corners = PackedInt32Array(30, 31, 32, 33, 40, 41, 42, 43, 44, 45, 48, 49, 50, 51, 76, 77, 78, 79, 102, 103, 104, 105, 106, 107, 128, 129, 130, 131, 150, 151, 152, 153)
+zones = Array[ExtResource("zone")]([SubResource("zone_0"), SubResource("zone_1"), SubResource("zone_2"), SubResource("zone_3"), SubResource("zone_4"), SubResource("zone_5"), SubResource("zone_6"), SubResource("zone_7"), SubResource("zone_8"), SubResource("zone_9"), SubResource("zone_10"), SubResource("zone_11"), SubResource("zone_12")])
+bridges = PackedVector3Array(35438, 1000, 560)
+signs = PackedVector2Array(7520, 725, 17917, 625, 21479, 666, 29956, 682, 34748, 560)
+vents = PackedVector2Array(2400, 700, 18697, 900, 27076, 1000)
+flows = PackedVector3Array(11412, 5745, 510, 29896, 7152, 510)
+hot_air = PackedVector3Array(8640, 950, 680)
+bombs = PackedVector2Array(5340, 960, 5860, 1035, 24956, 780)
+volcano = Vector2(-5000, 42348)
+checkpoints = PackedFloat32Array(4140, 7260, 11212, 17657, 21219, 25456, 29696)
+finish_x = 37348.0
