@@ -11,3 +11,16 @@ extends Resource
 @export var sun: Color = Color("fbf6ea")
 ## Position as a share of the screen.
 @export var sun_place: Vector2 = Vector2(0.72, 0.3)
+
+
+## A palette between this one and another.
+func blend(other: SkyPalette, weight: float) -> SkyPalette:
+	var mixed := SkyPalette.new()
+	mixed.top = top.lerp(other.top, weight)
+	mixed.horizon = horizon.lerp(other.horizon, weight)
+	for i: int in ridges.size():
+		mixed.ridges[i] = ridges[i].lerp(other.ridges[i], weight)
+	mixed.mist = mist.lerp(other.mist, weight)
+	mixed.sun = sun.lerp(other.sun, weight)
+	mixed.sun_place = sun_place.lerp(other.sun_place, weight)
+	return mixed

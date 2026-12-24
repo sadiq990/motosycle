@@ -42,6 +42,11 @@ func reset() -> void:
 	forget_ride()
 
 
+## How many tricks in a row the last one made.
+func chain() -> int:
+	return _chain
+
+
 func save_checkpoint() -> void:
 	_checkpoint_score = score
 

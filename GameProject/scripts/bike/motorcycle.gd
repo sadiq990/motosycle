@@ -74,6 +74,20 @@ func _physics_process(delta: float) -> void:
 	_previous_velocity = chassis.linear_velocity
 
 
+## Throws paint-colored puffs from the wheels.
+func celebrate() -> void:
+	($Effects as RideEffects).celebrate(($Visual as BikeVisual).paint.main)
+
+
+## Takes the handling, sound, and looks of a bike. Call it before adding the bike.
+func wear(model: BikeModel, paint: BikePaint) -> void:
+	tuning = model.tuning
+	($Audio as BikeAudio).engine_pitch = model.engine_pitch
+	var visual: BikeVisual = $Visual
+	visual.model = model
+	visual.paint = paint
+
+
 func set_controls(new_throttle: float, new_brake: float, new_lean: float) -> void:
 	if is_crashed:
 		return

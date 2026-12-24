@@ -19,6 +19,10 @@ const TITLE_TIME: float = 2.4
 const FADE_TIME: float = 0.16
 const PANEL_RISE: float = 24.0
 const TRICK_TIME: float = 1.6
+const INK := Color("14232a")
+const PALE := Color("f0e9db")
+
+var _is_pale: bool = false
 
 var _toast_tween: Tween
 var _panel_tween: Tween
@@ -130,6 +134,12 @@ func show_style_result(points: int, previous_best: int, is_best: bool) -> void:
 		_detail.text += ", your best" if is_best else ". Best %d" % previous_best
 
 
+## Names what new medals opened in the garage.
+func show_opened(titles: PackedStringArray) -> void:
+	if not titles.is_empty():
+		_detail.text += "\nNew in the garage: %s" % ", ".join(titles)
+
+
 ## Adds a way past a level that has stopped being fun.
 func offer_skip() -> void:
 	_skip.show()
@@ -153,11 +163,43 @@ func show_style(points: int) -> void:
 	_style.text = "Style %d" % points
 
 
+## The numbers of a Last Light ride: light left, distance, and speed.
+func update_run(light: float, metres: int, speed: float) -> void:
+	_time.text = "Light %.1f" % light
+	_speed.text = "%d m, %d km/h" % [metres, roundi(speed / PIXELS_PER_METRE * 3.6)]
+
+
+## Pale text with a dark outline, for a night sky.
+func use_pale_text(is_pale: bool) -> void:
+	if is_pale == _is_pale:
+		return
+	_is_pale = is_pale
+	for label: Label in [_time, _speed, _toast, _trick]:
+		label.add_theme_color_override(&"font_color", PALE if is_pale else INK)
+		label.add_theme_color_override(&"font_outline_color", Color(INK if is_pale else PALE, 0.8))
+
+
+func show_light_gained(seconds: float) -> void:
+	_show_toast("+%.1f s of light" % seconds, TOAST_TIME)
+
+
+func show_run_over(metres: int, reason: String) -> void:
+	_show_panel("%d m" % metres, reason, "Ride again", false)
+	_levels.show()
+
+
+## Adds what earlier rides decide to the end of a Last Light ride.
+func show_run_result(today: int, best: int, is_best: bool) -> void:
+	_detail.text += "\nYour farthest ride ever" if is_best else (
+			"\nToday %d m. Best ever %d m" % [today, best])
+
+
 ## A landed trick, with a small jump so it is felt without being read.
-func show_trick(title: String, points: int) -> void:
+func show_trick(title: String, points: int, light: float = 0.0) -> void:
 	if _trick_tween:
 		_trick_tween.kill()
-	_trick.text = "%s  +%d" % [title, points]
+	_trick.text = "%s  +%d" % [title, points] if light <= 0.0 else (
+			"%s  +%.1f s" % [title, light])
 	_trick.modulate.a = 1.0
 	_trick.pivot_offset = _trick.size * 0.5
 	_trick.scale = Vector2.ONE * 0.8

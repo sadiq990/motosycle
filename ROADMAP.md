@@ -59,5 +59,13 @@
 - [ ] A person plays it and signs off on the new handling
 - [ ] More jumps long enough for a flip
 
+## Phase 8: Reasons to return (built, awaiting playtest)
+- [x] Last Light, a new track every day
+- [x] Garage with three bikes and six paints
+- [x] Slow motion, trick bursts, and music
+- [x] Draft of the App Store text
+- [ ] A person listens to the music and signs off on it
+- [ ] Adjust the light and the medal points after people have played
+
 ## Maintenance
 - [ ] Move to Godot 4.8 once 4.8.1 is out, and rerun every test

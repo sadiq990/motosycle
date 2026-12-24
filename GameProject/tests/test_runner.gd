@@ -34,7 +34,12 @@ const TESTS: PackedStringArray = [
 	"credits_show_every_license", "release_settings_agree",
 	"lean_stops_after_release", "wheelie_does_not_loop_out", "gas_alone_gets_no_balance",
 	"backflip_scores_in_a_real_jump", "tricks_need_a_survived_landing", "ghost_file_is_safe",
-	"ghost_follows_the_best_ride", "birds_fly_from_the_bike"]
+	"ghost_follows_the_best_ride", "birds_fly_from_the_bike",
+	"daily_track_depends_on_the_day", "daylight_limits_the_ride", "last_light_is_recorded",
+	"sky_darkens_with_the_light", "garage_opens_with_medals", "garage_fits_screens",
+	"hopper_rides_early_levels", "hopper_rides_late_levels",
+	"hauler_rides_early_levels", "hauler_rides_late_levels", "slow_motion_ends",
+	"music_loops_and_can_be_off"]
 
 ## Speeds that ride each level well, as pairs of distance and target speed.
 const PLANS: Dictionary[String, PackedVector2Array] = {
@@ -586,7 +591,7 @@ func _test_camera_shake_settles() -> bool:
 
 func _test_sounds_loop_and_have_no_clipping() -> bool:
 	for title: String in ["engine_loop", "skid_loop", "roll_loop", "land", "crash",
-			"checkpoint", "finish"]:
+			"checkpoint", "finish", "trick"]:
 		var sound: AudioStreamWAV = load("res://assets/audio/%s.wav" % title)
 		var data: PackedByteArray = sound.data
 		var loudest: int = 0
@@ -1439,6 +1444,269 @@ func _test_birds_fly_from_the_bike() -> bool:
 	_check("birds farther on still feed", birds.flying_count() < birds.count())
 	session.restart()
 	_check("they are back after a restart", birds.flying_count() == 0)
+	return true
+
+
+func _test_daily_track_depends_on_the_day() -> bool:
+	var first: LevelData = DailyCourse.build("2027-03-01")
+	_check("the same day gives the same track", first.points == DailyCourse.build("2027-03-01").points)
+	_check("another day gives another", first.points != DailyCourse.build("2027-03-02").points)
+	for day: int in range(1, 29):
+		var level: LevelData = DailyCourse.build("2027-02-%02d" % day)
+		var fine: bool = level.checkpoints.size() > 25 and level.finish_x >= DailyCourse.LENGTH
+		for i: int in range(1, level.points.size()):
+			fine = fine and level.points[i].x > level.points[i - 1].x
+		for i: int in range(1, level.zones.size()):
+			fine = fine and level.zones[i].start_x >= level.zones[i - 1].start_x
+		for gate: float in level.checkpoints:
+			fine = fine and not level.surface_at(gate).is_deadly
+		if not fine:
+			_check("day %d is well formed" % day, false)
+	return true
+
+
+func _start_run(day: String = "2027-03-01") -> GameSession:
+	var session: GameSession = load("res://scenes/main.tscn").instantiate()
+	session.level = DailyCourse.build(day)
+	session.daylight = Daylight.new()
+	session.settings_path = _settings_path()
+	_world.add_child(session)
+	return session
+
+
+func _test_daylight_limits_the_ride() -> bool:
+	var session: GameSession = _start_run()
+	await _seconds(1.0)
+	_check("the light waits for the start", session.daylight.left == Daylight.START)
+	var pilot := Autopilot.new(session)
+	session.rider = pilot
+	await _seconds(2.0)
+	_check_range("light after two seconds", session.daylight.left,
+			Daylight.START - 2.1, Daylight.START - 1.9)
+	_check("distance counts", session.metres() > 3)
+	var before: float = session.daylight.left
+	session.course.update_progress(session.level.checkpoints[0])
+	_check("a gate brings light", session.daylight.left > before + 1.0)
+	_check("there is no way back to a gate", not session.can_return())
+	session.daylight.left = 5.0
+	session.tricks.trick_landed.emit("Backflip", 500)
+	_check_range("a flip brings light", session.daylight.left, 6.9, 7.1)
+	session.daylight.left = 0.05
+	await _seconds(0.2)
+	_check("the ride ends in the dark", session.is_finished and not session.bike.is_crashed)
+	_check("the panel shows the distance", (session.find_child("PanelTitle", true, false)
+			as Label).text == "%d m" % session.metres())
+	session.retry()
+	_check("a new ride starts over", not session.is_finished and session.metres() == 0
+			and session.daylight.left == Daylight.START)
+	session.rider = PlayerInput.new()
+	await _seconds(0.3)
+	session.bike.crash()
+	_check("a crash ends it too", session.is_finished)
+	return true
+
+
+func _test_last_light_is_recorded() -> bool:
+	var app: App = _start_app()
+	await process_frame
+	(app.find_child("LastLight", true, false) as Button).pressed.emit()
+	_check("one tap starts it", app.session != null and app.session.daylight != null)
+	_check("no ghost on the first ride", app.session.rival == null)
+	await _seconds(0.3)
+	var pilot := Autopilot.new(app.session)
+	app.session.rider = pilot
+	await _seconds(4.0)
+	app.session.daylight.left = 0.0
+	await _seconds(0.1)
+	var reached: int = app.session.metres()
+	var today: String = DailyCourse.today()
+	_check("the distance is saved: %d m" % reached, reached > 5
+			and app.progress.best_run(today) == reached and app.progress.best_run() == reached)
+	_check("the ride becomes the ghost", app.session.rival != null)
+	app.ride_last_light()
+	_check("it is there next time", app.session.rival != null)
+	app.session.daylight.left = 0.0
+	Input.action_press(&"ride_accelerate")
+	await _seconds(0.2)
+	Input.action_release(&"ride_accelerate")
+	_check("a shorter ride changes nothing", app.session.is_finished
+			and app.progress.best_run(today) == reached)
+	app.progress.record_run("2001-01-01", 2)
+	_check("another day starts from zero", app.progress.best_run(today) == 0
+			and app.progress.best_run() == reached)
+	app.ride_last_light()
+	_check("and drops the old ghost", app.session.rival == null)
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	_clear_ghosts()
+	return true
+
+
+func _test_sky_darkens_with_the_light() -> bool:
+	_check("full light is day", FallingSky.at(0.0).top == FallingSky.SKIES[0].top)
+	_check("no light is night", FallingSky.at(1.0).top.is_equal_approx(FallingSky.SKIES[3].top))
+	var previous: float = INF
+	for i: int in 21:
+		var sky: SkyPalette = FallingSky.at(i / 20.0)
+		if i > 0 and sky.top.get_luminance() > previous + 0.001:
+			_check("the sky never gets lighter at %d" % i, false)
+		previous = sky.top.get_luminance()
+		if sky.ridges[2].get_luminance() < Terrain.GROUND.get_luminance() + 0.05:
+			_check("the ground stands out at %d" % i, false)
+	_check("the day palette itself is unchanged", FallingSky.SKIES[0].ridges[0]
+			== (load("res://resources/skies/day.tres") as SkyPalette).ridges[0]
+			and FallingSky.at(0.2).ridges[0] != FallingSky.SKIES[0].ridges[0])
+	return true
+
+
+func _test_garage_opens_with_medals() -> bool:
+	var app: App = _start_app()
+	await process_frame
+	app.show_garage()
+	var cards: Array[Node] = app.garage_screen.find_children("*", "GarageCard", true, false)
+	_check("one card for every bike and paint", cards.size()
+			== app.garage.models.size() + app.garage.paints.size())
+	_check("only the first of each is open", cards.filter(func(card: Node) -> bool:
+			return not (card as Button).disabled).size() == 2)
+	var total: int = app.catalog.levels.size() * LevelData.Medal.GOLD
+	for card: Node in cards:
+		_check("%s can be earned" % card.name, int((card as GarageCard).item.get("needed")) <= total)
+	for level: LevelData in app.catalog.levels.slice(0, 4):
+		app.progress.record_finish(level.id, level.gold_time, true)
+	_check("gold medals count three", app.catalog.medal_points(app.progress) == 12)
+	app.show_garage()
+	(app.garage_screen.find_child("Hopper", true, false) as Button).pressed.emit()
+	(app.garage_screen.find_child("Cobalt", true, false) as Button).pressed.emit()
+	_check("the bike on show changes", app.garage_screen.bike.tuning == app.garage.models[1].tuning)
+	await _seconds(1.5)
+	_check("it settles and stands", not app.garage_screen.bike.is_crashed
+			and app.garage_screen.bike.rear_wheel.is_grounded)
+	(app.garage_screen.find_child("Back", true, false) as Button).pressed.emit()
+	_check("back leads to the levels", app.level_select != null and app.garage_screen == null)
+	app.progress = PlayerProgress.new(_progress_path())
+	app.ride(0)
+	_check("the choice is saved and ridden", app.session.bike.tuning == app.garage.models[1].tuning
+			and app.session.paint.id == &"cobalt")
+	app.progress.choose(GarageCatalog.MODEL, &"no such bike")
+	_check("an unknown choice falls back", app.garage.model_for(app.progress).id == &"trail")
+	_check("new medals name what they open",
+			app.garage.opened_between(9, 13) == PackedStringArray(["Hopper", "Crimson"]))
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+func _test_garage_fits_screens() -> bool:
+	var screens: Dictionary[Vector2i, Vector4] = {
+		Vector2i(1280, 720): Vector4.ZERO, Vector2i(1280, 960): Vector4.ZERO,
+		Vector2i(1560, 720): Vector4(108, 0, 108, 39)}
+	for size: Vector2i in screens:
+		var viewport := SubViewport.new()
+		viewport.size = size
+		_world.add_child(viewport)
+		var app: App = _start_app(viewport)
+		app.show_garage()
+		var margins: Vector4 = screens[size]
+		(app.garage_screen.find_child("SafeArea", true, false) as SafeArea).apply(margins)
+		await process_frame
+		await process_frame
+		_check_layout(app.garage_screen, Rect2(margins.x, margins.y,
+				size.x - margins.x - margins.z, size.y - margins.y - margins.w), "garage at %s" % size)
+		viewport.queue_free()
+		await process_frame
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+func _test_hopper_rides_early_levels() -> bool:
+	return await _bike_rides_levels(1, 0, 5)
+
+
+func _test_hopper_rides_late_levels() -> bool:
+	return await _bike_rides_levels(1, 5, 10)
+
+
+func _test_hauler_rides_early_levels() -> bool:
+	return await _bike_rides_levels(2, 0, 5)
+
+
+func _test_hauler_rides_late_levels() -> bool:
+	return await _bike_rides_levels(2, 5, 10)
+
+
+## Every stretch between checkpoints must be possible on every bike. The speeds
+## were planned for the first bike, so others may try faster or slower.
+func _bike_rides_levels(bike: int, first: int, end: int) -> bool:
+	var catalog: LevelCatalog = load("res://levels/catalog.tres")
+	var garage: GarageCatalog = load("res://resources/bike/garage.tres")
+	for level: LevelData in catalog.levels.slice(first, end):
+		var session: GameSession = load("res://scenes/main.tscn").instantiate()
+		session.level = level
+		session.model = garage.models[bike]
+		session.paint = garage.paints[0]
+		session.settings_path = _settings_path()
+		_world.add_child(session)
+		var tries: int = 0
+		while not session.is_finished and tries < 14:
+			var pilot := Autopilot.new(session)
+			var plan: PackedVector2Array = []
+			# Untyped on purpose: Godot 4.7.2 keeps the constant's lists as plain arrays
+			# and reads garbage if a loop trusts their declared type.
+			var plans: Dictionary = PLANS
+			for step: Vector2 in plans[String(level.id)]:
+				plan.append(Vector2(step.x, step.y * [1.0, 0.92, 1.08, 0.85, 1.16][tries % 5]))
+			pilot.plan = plan
+			session.rider = pilot
+			var ticks: int = 0
+			while ticks < 45 * TICKS and not session.is_finished and not session.bike.is_crashed:
+				await physics_frame
+				ticks += 1
+			tries += 1
+			if not session.is_finished:
+				session.retry()
+		_check("%s on %s, attempt %d" % [level.title, garage.models[bike].title, tries],
+				session.is_finished)
+		session.free()
+	return true
+
+
+func _test_slow_motion_ends() -> bool:
+	var session: GameSession = _start_session("proving_ground")
+	await _seconds(0.3)
+	session.bike.crash()
+	_check("a crash slows time", Engine.time_scale < 0.5)
+	for i: int in 60:
+		await process_frame
+	_check("then it runs normally", is_equal_approx(Engine.time_scale, 1.0))
+	session.restart()
+	session.bike.crash()
+	session.restart()
+	_check("a restart does not wait for it", is_equal_approx(Engine.time_scale, 1.0))
+	session.settings.change(&"camera_shake", false)
+	session.bike.crash()
+	_check("the setting turns it off", is_equal_approx(Engine.time_scale, 1.0))
+	session.settings.change(&"camera_shake", true)
+	session.restart()
+	session.bike.crash()
+	session.free()
+	_check("leaving the ride restores time", is_equal_approx(Engine.time_scale, 1.0))
+	return true
+
+
+func _test_music_loops_and_can_be_off() -> bool:
+	var app: App = _start_app()
+	await process_frame
+	var player: AudioStreamPlayer = app.get_node("Music")
+	var bus: int = AudioServer.get_bus_index(&"Music")
+	_check("it plays and loops", player.playing and player.bus == &"Music"
+			and (player.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD)
+	app.ride(0)
+	app.session.settings.change(&"music", false)
+	_check("the setting mutes it", AudioServer.is_bus_mute(bus))
+	app.session.settings.change(&"music", true)
+	_check("and brings it back", not AudioServer.is_bus_mute(bus))
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
 	return true
 
 

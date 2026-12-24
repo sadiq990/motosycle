@@ -8,6 +8,8 @@ signal crashed
 signal next_requested
 signal levels_requested
 signal skip_requested
+## A Last Light ride is over, after this many metres.
+signal run_ended(metres: int)
 
 const BIKE_SCENE: PackedScene = preload("res://scenes/bike/motorcycle.tscn")
 ## Height of the bike's centre of mass above the ground at spawn.
@@ -19,6 +21,12 @@ const FINISH_BRAKE: float = 0.5
 const FULL_IMPACT: float = 900.0
 
 @export var level: LevelData
+## The light left, for a Last Light ride. Null in a level. Set it before adding
+## the scene.
+var daylight: Daylight
+## What the player rides. Set both before adding the scene.
+var model: BikeModel
+var paint: BikePaint
 
 var bike: Motorcycle
 var elapsed: float = 0.0
@@ -38,9 +46,11 @@ var recording := GhostTrack.new()
 var tricks := TrickTracker.new()
 var settings: GameSettings
 
+var _sky := FallingSky.new()
 var _has_started: bool = false
 ## True while the player is in another app or window.
 var _is_away: bool = false
+var _farthest: float = 0.0
 
 @onready var terrain: Terrain = $Terrain
 @onready var course: Course = $Course
@@ -51,6 +61,8 @@ var _is_away: bool = false
 @onready var hud: Hud = $Hud
 @onready var _checkpoint_sound: AudioStreamPlayer = $CheckpointSound
 @onready var _finish_sound: AudioStreamPlayer = $FinishSound
+@onready var _trick_sound: AudioStreamPlayer = $TrickSound
+@onready var _slow_motion: SlowMotion = $SlowMotion
 
 
 func _ready() -> void:
@@ -125,10 +137,15 @@ func _physics_process(delta: float) -> void:
 			bike.crash()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var speed: float = bike.chassis.linear_velocity.length()
-	hud.update_ride(elapsed, speed)
-	hud.show_style(tricks.score)
+	if daylight:
+		_backdrop.palette = _sky.advance(daylight, delta)
+		hud.update_run(daylight.left, metres(), speed)
+		hud.use_pale_text(_sky.is_dark())
+	else:
+		hud.update_ride(elapsed, speed)
+		hud.show_style(tricks.score)
 	if settings.ghost:
 		_ghost.show_at(elapsed)
 	else:
@@ -146,6 +163,9 @@ func restart() -> void:
 	_has_started = false
 	recording.clear()
 	tricks.reset()
+	_farthest = level.start_x
+	if daylight:
+		daylight.reset()
 	_birds.reset()
 	_spawn()
 
@@ -153,12 +173,22 @@ func restart() -> void:
 ## Returns to the last checkpoint with the clock running, or restarts if
 ## there is none to return to.
 func retry() -> void:
-	if is_finished or not course.has_checkpoint():
+	if is_finished or not can_return():
 		restart()
 		return
 	is_clean = false
 	tricks.return_to_checkpoint()
 	_spawn()
+
+
+## Last Light has no way back: one ride, as far as it goes.
+func can_return() -> bool:
+	return daylight == null and course.has_checkpoint()
+
+
+## Distance ridden so far, in whole metres.
+func metres() -> int:
+	return floori(maxf(_farthest - level.start_x, 0.0) / Hud.PIXELS_PER_METRE)
 
 
 ## Races against this ride from the next start. It must not change any more, so
@@ -173,7 +203,7 @@ func pause() -> void:
 	if get_tree().paused:
 		return
 	get_tree().paused = true
-	hud.pause_menu.open(course.has_checkpoint() and not is_finished, hud.is_touch())
+	hud.pause_menu.open(can_return() and not is_finished, hud.is_touch())
 	_update_controls()
 
 
@@ -189,8 +219,7 @@ func _update_controls() -> void:
 
 
 func _apply_settings() -> void:
-	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(settings.volume, 0.001)))
-	AudioServer.set_bus_mute(0, is_zero_approx(settings.volume))
+	settings.apply_sound()
 	haptics.is_enabled = settings.vibration
 	hud.apply_settings(settings)
 
@@ -210,13 +239,20 @@ func _ride(delta: float) -> void:
 	# After a checkpoint, time spent crashed counts. Before one, the only way
 	# on is a full restart, so the clock can stop. The crash panel does not pause,
 	# so time spent in another app is left out here.
-	if _has_started and not _is_away and (not bike.is_crashed or course.has_checkpoint()):
-		elapsed += delta
+	if _has_started and not _is_away and (not bike.is_crashed or can_return()):
+		# Slow motion must not make a crash cheaper.
+		elapsed += delta / Engine.time_scale
+		if daylight:
+			daylight.spend(delta)
 		recording.record(elapsed, bike)
 	tricks.advance(bike, delta)
 	if not bike.is_crashed:
-		course.update_progress(minf(
-				bike.rear_wheel.global_position.x, bike.front_wheel.global_position.x))
+		var rear: float = minf(
+				bike.rear_wheel.global_position.x, bike.front_wheel.global_position.x)
+		_farthest = maxf(_farthest, rear)
+		course.update_progress(rear)
+	if daylight and daylight.is_out() and not is_finished:
+		_end_run("Night fell")
 
 
 ## Replaces the bike with a new one, so no physics state survives an attempt.
@@ -224,9 +260,12 @@ func _spawn() -> void:
 	if is_instance_valid(bike):
 		remove_child(bike)
 		bike.queue_free()
+	_slow_motion.stop()
 	course.reset_obstacles()
 	var x: float = course.respawn_x()
 	bike = BIKE_SCENE.instantiate()
+	if model:
+		bike.wear(model, paint)
 	bike.position = Vector2(x, terrain.height_at(x) - SPAWN_CLEARANCE)
 	bike.crashed.connect(_on_bike_crashed)
 	bike.landed.connect(_on_bike_landed)
@@ -242,7 +281,25 @@ func _on_checkpoint_reached(number: int, total: int) -> void:
 	_checkpoint_sound.play()
 	haptics.checkpoint()
 	tricks.save_checkpoint()
+	if daylight:
+		_pass_gate(number)
+		return
 	hud.show_checkpoint(number, total, _lead_at(level.checkpoints[number - 1]))
+
+
+func _pass_gate(number: int) -> void:
+	var gate: float = level.checkpoints[number - 1]
+	var before: float = level.checkpoints[number - 2] if number > 1 else level.start_x
+	hud.show_light_gained(daylight.pass_gate(gate - before, gate / level.finish_x))
+
+
+func _end_run(reason: String) -> void:
+	is_finished = true
+	_update_controls()
+	tricks.finish(bike)
+	recording.finish_time = elapsed
+	hud.show_run_over(metres(), reason)
+	run_ended.emit(metres())
 
 
 ## Seconds ahead of the ghost at this distance, or not a number without one.
@@ -255,7 +312,11 @@ func _lead_at(x: float) -> float:
 
 func _on_trick_landed(title: String, points: int) -> void:
 	haptics.checkpoint()
-	hud.show_trick(title, points)
+	bike.celebrate()
+	# Each trick in a chain sounds a whole tone higher.
+	_trick_sound.pitch_scale = pow(2.0, (tricks.chain() - 1) / 6.0)
+	_trick_sound.play()
+	hud.show_trick(title, points, daylight.reward_trick(points) if daylight else 0.0)
 
 
 func _on_bike_landed(impact_speed: float, _air_time: float) -> void:
@@ -267,14 +328,23 @@ func _on_bike_crashed() -> void:
 	_shake(0.9)
 	haptics.crash()
 	_update_controls()
-	if not is_finished:
-		hud.show_crashed(course.has_checkpoint())
+	if is_finished:
+		return
+	if settings.camera_shake:
+		_slow_motion.start()
+	if daylight:
+		_end_run("You crashed")
+	else:
+		hud.show_crashed(can_return())
 		crashed.emit()
 
 
 func _on_finish_reached() -> void:
-	is_finished = true
 	_finish_sound.play()
+	if daylight:
+		_end_run("You outran the night")
+		return
+	is_finished = true
 	_update_controls()
 	tricks.finish(bike)
 	recording.finish_time = elapsed

@@ -72,6 +72,16 @@ func _draw() -> void:
 				Rect2(_positions[i] - Vector2.ONE * size, Vector2.ONE * size * 2.0), false, color)
 
 
+## A burst of paint color for a landed trick.
+func celebrate(color: Color) -> void:
+	for wheel: BikeWheel in [bike.rear_wheel, bike.front_wheel]:
+		for i: int in 9:
+			var velocity := Vector2.from_angle(_random.randf_range(-PI, 0.0)) \
+					* _random.randf_range(90.0, 320.0) + wheel.linear_velocity * 0.5
+			_puff(wheel.global_position + Vector2(0, 20), velocity, color,
+					_random.randf_range(5.0, 11.0))
+
+
 func active_count() -> int:
 	var count: int = 0
 	for i: int in POOL:
@@ -94,7 +104,7 @@ func _emit_from(wheel: BikeWheel, delta: float) -> void:
 		# A spinning tire throws dirt back; a locked one pushes it forward.
 		var throw: Vector2 = -forward * signf(slip) * spin * _random.randf_range(60.0, 220.0)
 		var rise: Vector2 = wheel.contact_normal * _random.randf_range(15.0, 60.0 + spin * 80.0)
-		_puff(wheel.contact_point, throw + rise + wheel.linear_velocity * 0.12, surface,
+		_puff(wheel.contact_point, throw + rise + wheel.linear_velocity * 0.12, surface.dust_color,
 				_random.randf_range(7.0, 13.0 + spin * 8.0))
 
 
@@ -116,13 +126,13 @@ func _burst(at: Vector2, normal: Vector2, surface: SurfaceType, count: int, spee
 	for i: int in roundi(count * lerpf(0.5, 1.0, surface.dust)):
 		var velocity: Vector2 = (along * _random.randf_range(-1.0, 1.0)
 				+ normal * _random.randf_range(0.05, 0.45)) * speed
-		_puff(at, velocity, surface, _random.randf_range(9.0, 20.0))
+		_puff(at, velocity, surface.dust_color, _random.randf_range(9.0, 20.0))
 
 
-func _puff(at: Vector2, velocity: Vector2, surface: SurfaceType, size: float) -> void:
+func _puff(at: Vector2, velocity: Vector2, color: Color, size: float) -> void:
 	_positions[_next] = at
 	_velocities[_next] = velocity
-	_colors[_next] = surface.dust_color
+	_colors[_next] = color
 	_ages[_next] = 0.0
 	_lives[_next] = _random.randf_range(0.35, 0.8)
 	_sizes[_next] = size

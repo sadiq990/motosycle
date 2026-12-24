@@ -5,6 +5,8 @@ extends RefCounted
 
 ## Crashes on an unfinished level before the game offers to skip it.
 const SKIP_AFTER: int = 10
+const RUNS: String = "last_light"
+const GARAGE: String = "garage"
 
 var _path: String
 var _file := ConfigFile.new()
@@ -65,6 +67,37 @@ func record_style(id: StringName, points: int) -> bool:
 	_file.set_value(id, "best_style", points)
 	_save()
 	return true
+
+
+## Farthest Last Light ride in metres, on one day or, without a day, ever.
+func best_run(day: String = "") -> int:
+	if not day.is_empty() and _file.get_value(RUNS, "day", "") != day:
+		return 0
+	var value: Variant = _file.get_value(RUNS, "best" if day.is_empty() else "day_best", 0)
+	return maxi(value, 0) if value is int else 0
+
+
+## Returns true if this is the farthest ride of the day.
+func record_run(day: String, metres: int) -> bool:
+	var is_best: bool = metres > best_run(day)
+	if not is_best:
+		return false
+	_file.set_value(RUNS, "best", maxi(metres, best_run()))
+	_file.set_value(RUNS, "day", day)
+	_file.set_value(RUNS, "day_best", metres)
+	_save()
+	return true
+
+
+## The chosen bike or paint, or an empty name.
+func choice(kind: String) -> StringName:
+	var value: Variant = _file.get_value(GARAGE, kind, "")
+	return StringName(value) if value is String else &""
+
+
+func choose(kind: String, id: StringName) -> void:
+	_file.set_value(GARAGE, kind, String(id))
+	_save()
 
 
 func record_crash(id: StringName) -> void:

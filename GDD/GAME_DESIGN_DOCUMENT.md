@@ -21,7 +21,8 @@ Read the terrain, ride, crash or finish, understand why, retry.
 
 - Second to second: throttle against balance.
 - Minute to minute: learn one obstacle, then link it to the next.
-- Session to session: unlock levels, improve medals, beat a personal best ghost.
+- Session to session: unlock levels, improve medals, beat a personal best ghost, open bikes and paints.
+- Day to day: one new Last Light track for everyone.
 
 ## 3. Controls
 
@@ -41,7 +42,7 @@ Lean changes balance on the ground and rotation in the air. The brake never beco
 
 ## 4. Motorcycle
 
-One bike in the MVP. Behavior is specified in [GAMEPLAY_MECHANICS.md](GAMEPLAY_MECHANICS.md) and [PHYSICS_DESIGN.md](PHYSICS_DESIGN.md). Later bikes change handling, never raw superiority: a lighter bike rotates faster but forgives less.
+Three bikes: Trail (all-round), Hopper (light, turns quickly in the air), and Hauler (heavy, faster at the top). They share wheels, frame, and hit shapes, so every track fits every bike. Behavior is specified in [GAMEPLAY_MECHANICS.md](GAMEPLAY_MECHANICS.md) and [PHYSICS_DESIGN.md](PHYSICS_DESIGN.md). Bikes and paints open with medal points: one for bronze, two for silver, three for gold. Hauler can be about a second faster on a level, so it opens late. Money never opens a bike.
 
 ## 5. Level structure
 
@@ -96,15 +97,21 @@ Gold is 5 to 10 percent slower than the best ride the test autopilot found, and 
 
 Both wheels past the finish while not crashed completes the level. The score is time. Tricks earn a separate style score and no time bonus, so medals still depend on time alone. Finishing without a checkpoint restart is called out on the result panel and saved.
 
+### Last Light
+
+One long track, laid out from the date, so everyone rides the same one that day. The ride starts with 16 seconds of light. Gates bring light back, but less the farther the ride goes, and tricks bring one second for every 250 points. A crash or darkness ends the ride. The score is distance.
+
+The sky is the clock: it goes from day through dusk to night with the light that is left. The numbers were set with crash-free test riders, who lasted 60 to 110 seconds and got 400 to 900 m, farther when they rode faster.
+
 ## 9. Camera
 
-Side view that follows the bike, looks ahead in the direction of travel, and widens with speed. It never rotates. Shake is limited to hard landings and crashes and can be turned off.
+Side view that follows the bike, looks ahead in the direction of travel, and widens with speed. It never rotates. Shake is limited to hard landings and crashes. Time slows for about half a second after a crash. One setting turns both off.
 
 ## 10. Sound
 
 - Engine: layered loops driven by rear wheel speed and throttle load.
 - Surface: tire rolling, skid, suspension bottoming, landing weighted by impact speed.
-- Music: sparse and low, thinning out on a crash.
+- Music: one quiet loop in the key of the event sounds. It has its own switch.
 - The game must be fully playable muted.
 
 ## 11. Visual effects
@@ -116,7 +123,7 @@ Dust from a slipping rear wheel, landing dust scaled by impact, and speed-depend
 - Landscape only, with controls inside the safe area and at least 44 pt.
 - App launch to riding in two taps or fewer.
 - Interruptions pause the game.
-- Settings: sound, haptics, camera shake, control size, left-handed layout. Music gets its own control if music is added.
+- Settings: sound, music, haptics, camera effects, control size, left-handed layout, ghost.
 - Vibration marks hard landings, crashes, and checkpoints only.
 - Color is never the only signal.
 

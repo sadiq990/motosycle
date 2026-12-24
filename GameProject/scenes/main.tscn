@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/game_session.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/level/terrain.gd" id="2"]
@@ -11,6 +11,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/finish.wav" id="9"]
 [ext_resource type="Script" path="res://scripts/ride/ghost_rider.gd" id="10"]
 [ext_resource type="Script" path="res://scripts/level/ground_birds.gd" id="11"]
+[ext_resource type="AudioStream" path="res://assets/audio/trick.wav" id="12"]
+[ext_resource type="Script" path="res://scripts/effects/slow_motion.gd" id="13"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
@@ -51,5 +53,12 @@ bus = &"Effects"
 [node name="FinishSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("9")
 bus = &"Effects"
+
+[node name="TrickSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("12")
+bus = &"Effects"
+
+[node name="SlowMotion" type="Node" parent="."]
+script = ExtResource("13")
 
 [node name="Hud" parent="." instance=ExtResource("5")]

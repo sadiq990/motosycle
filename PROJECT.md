@@ -21,6 +21,8 @@
 | 2026-12-23 | 240 Hz physics | Keeps suspension stable and is a whole multiple of 60 and 120 Hz displays |
 | 2026-12-23 | Restart replaces the bike | No state can leak between attempts |
 | 2026-12-23 | Text resources stay text in exports | Godot 4.7.2 loses packed arrays when it converts them. See [TESTING.md](Docs/TESTING.md). |
+| 2026-12-24 | Daily tracks come from the date alone | Everyone gets the same track with no server, account, or network access |
+| 2026-12-24 | Medals open bikes, not money | Rule 6, and pillar 2 of the design document |
 | 2026-12-23 | Tests live in `GameProject/tests/` | Godot can only load scripts inside the project |
 
 ## Open questions

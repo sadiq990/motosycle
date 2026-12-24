@@ -9,7 +9,7 @@ signal restart_requested
 signal levels_requested
 
 const TOGGLES: Dictionary[StringName, String] = {
-	&"vibration": "Vibration", &"camera_shake": "Camera shake",
+	&"music": "Music", &"vibration": "Vibration", &"camera_shake": "Camera effects",
 	&"large_controls": "Large controls", &"swap_sides": "Swap sides", &"ghost": "Best ride ghost"}
 const TOUCH_ONLY: Array[StringName] = [&"vibration", &"large_controls", &"swap_sides"]
 

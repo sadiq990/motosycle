@@ -1,0 +1,111 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/garage_screen.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/level/backdrop.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/level/terrain.gd" id="3"]
+[ext_resource type="Theme" path="res://resources/ui/theme.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/safe_area.gd" id="5"]
+
+[node name="Garage" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Backdrop" type="CanvasLayer" parent="."]
+layer = -10
+script = ExtResource("2")
+
+[node name="Canvas" type="Control" parent="Backdrop"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Terrain" type="Node2D" parent="."]
+script = ExtResource("3")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, -20)
+zoom = Vector2(2, 2)
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="Interface"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("4")
+
+[node name="SafeArea" type="Control" parent="Interface/Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5")
+
+[node name="Header" type="HBoxContainer" parent="Interface/Root/SafeArea"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 40.0
+offset_top = 16.0
+offset_right = -40.0
+offset_bottom = 98.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Interface/Root/SafeArea/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Title"
+text = "Garage"
+
+[node name="Points" type="Label" parent="Interface/Root/SafeArea/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Back" type="Button" parent="Interface/Root/SafeArea/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(132, 82)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Chip"
+text = "Levels"
+
+[node name="Choices" type="VBoxContainer" parent="Interface/Root/SafeArea"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -248.0
+offset_right = -40.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Models" type="HBoxContainer" parent="Interface/Root/SafeArea/Choices"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Paints" type="HBoxContainer" parent="Interface/Root/SafeArea/Choices"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1

@@ -25,6 +25,9 @@ Status: everything in this table is built.
 | Tricks | Flips (500, double 2000), air over 0.9 s, and wheelies over 1 s (100 per second) earn style points | P7 |
 | Trick rules | Points come 0.35 s after a landing without a crash. Tricks within 4 s multiply, up to five times. Points since a checkpoint are lost on returning to it. | P7 |
 | Ghost | The fastest recorded ride of each level rides along. Checkpoints show the time ahead or behind. It can be turned off in the pause menu. | P7 |
+| Last Light | A daily track ridden against fading light. No checkpoints to return to. | P8 |
+| Garage | Three bikes and six paints, opened with medal points | P8 |
+| Slow motion | About half a second after a crash. A retry ends it at once, and it costs no time on the clock. | P8 |
 | Birds | Flocks cross the sky. Others feed beside the track and fly off when the bike comes near. They touch nothing. | P7 |
 | Loose props | Logs and crates move, never crash the rider, and clear away one second after the bike hits them. Every respawn puts them back. | P2 |
 

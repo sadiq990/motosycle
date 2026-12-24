@@ -10,6 +10,7 @@ var track: GhostTrack
 var outline: Color = Color("4c6d70")
 
 var _now: PackedFloat32Array = []
+var _shape := BikeModel.new()
 
 
 func show_at(seconds: float) -> void:
@@ -36,8 +37,8 @@ func _draw_figure(color: Color, grow: float) -> void:
 		draw_circle(axle, 5.0 + grow, color, true, -1.0, true)
 	RiderFigure.limb(self, body * Vector2(-8, 14), rear, 5.5 + grow, 3.5 + grow, color)
 	RiderFigure.limb(self, body * Vector2(35, -28), front, 4.0 + grow, 3.5 + grow, color)
-	for part: PackedVector2Array in [BikeVisual._ENGINE, BikeVisual._SHROUD,
-			BikeVisual._TAIL, BikeVisual._FENDER]:
+	for part: PackedVector2Array in [BikeVisual._ENGINE, _shape.shroud, _shape.tail,
+			_shape.fender]:
 		draw_colored_polygon(body * part, color)
 		if grow > 0.0:
 			var edge: PackedVector2Array = body * part

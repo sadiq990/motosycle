@@ -15,13 +15,13 @@ OUT = Path(__file__).resolve().parent.parent / "GameProject" / "assets" / "audio
 rng = np.random.default_rng(7)
 
 
-def save(name, sound, peak, loop=False):
+def save(name, sound, peak, loop=False, rate=RATE):
     sound = sound - sound.mean() if loop else sound
     data = (sound / np.abs(sound).max() * peak * 32767).astype("<i2").tobytes()
-    chunks = b"fmt " + struct.pack("<IHHIIHH", 16, 1, 1, RATE, RATE * 2, 2, 16)
+    chunks = b"fmt " + struct.pack("<IHHIIHH", 16, 1, 1, rate, rate * 2, 2, 16)
     chunks += b"data" + struct.pack("<I", len(data)) + data
     if loop:
-        body = struct.pack("<9I", 0, 0, 1000000000 // RATE, 60, 0, 0, 0, 1, 0)
+        body = struct.pack("<9I", 0, 0, 1000000000 // rate, 60, 0, 0, 0, 1, 0)
         body += struct.pack("<6I", 0, 0, 0, len(data) // 2 - 1, 0, 0)
         chunks += b"smpl" + struct.pack("<I", len(body)) + body
     (OUT / f"{name}.wav").write_bytes(b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks)
@@ -86,6 +86,53 @@ def chime(notes, gap, seconds):
     return out * np.minimum(1, (seconds - t) / 0.05)
 
 
+def music():
+    """Eight quiet bars in D major, the key of the chimes, wrapped to loop.
+
+    A pad carries the chords, a pulse gives drive, and a few high notes repeat
+    with gaps, so the loop stays in the background of a ride.
+    """
+    beat = 60 / 100
+    count = round(32 * beat * RATE)
+    out = np.zeros(count)
+
+    def add(at, sound):
+        np.add.at(out, (int(at * RATE) + np.arange(sound.size)) % count, sound)
+
+    def tone(note, seconds, partials, attack, decay):
+        t = times(seconds)
+        freq = 440 * 2 ** ((note - 69) / 12)
+        wave = sum(level * np.sin(2 * np.pi * freq * (i + 1) * t) for i, level in enumerate(partials))
+        fade = np.minimum(1, (seconds - t) / min(0.4, seconds / 3))
+        return wave * (1 - np.exp(-t / attack)) * np.exp(-t * decay) * fade
+
+    # Bm7, Gmaj7, D, A, each for two bars, as MIDI notes.
+    chords = ((47, (59, 62, 66, 69)), (43, (59, 62, 66, 67)),
+              (50, (57, 62, 66, 69)), (45, (57, 61, 64, 69)))
+    melody = (3, None, 1, None, 2, None, None, 0, 3, None, 2, None, None, 1, None, None)
+    for c, (bass, notes) in enumerate(chords):
+        start = c * 8 * beat
+        for note in notes:
+            for detune in (-0.06, 0.06):
+                add(start, 0.1 * tone(note + detune, 8 * beat + 1.2, (1, 0.35, 0.12), 0.6, 0.02))
+        for i in range(16):
+            level = 0.34 if i % 4 == 0 else 0.2
+            add(start + i * beat / 2, level * tone(bass - 12 * (bass > 48), 0.34, (1, 0.5, 0.2), 0.004, 6))
+        for i, step in enumerate(melody):
+            if step is not None:
+                add(start + i * beat / 2, 0.13 * tone(notes[step] + 12, 0.9, (1, 0.2, 0.08), 0.003, 5))
+        for i in range(8):
+            t = times(0.25)
+            kick = np.sin(2 * np.pi * (48 * t + 60 / 30 * (1 - np.exp(-30 * t)))) * np.exp(-t * 16)
+            add(start + i * beat, 0.4 * kick * np.minimum(1, (0.25 - t) / 0.02))
+            t = times(0.06)
+            add(start + (i + 0.5) * beat, 0.05 * band_noise(t.size, 5000, 9000) * np.exp(-t * 70))
+    # Half the rate is enough without the highest tones, and half the size.
+    spectrum = np.fft.rfft(np.tanh(out))
+    freq = np.fft.rfftfreq(count, 1 / RATE)
+    return np.fft.irfft(spectrum / (1 + (freq / 8000) ** 12), count)[::2]
+
+
 OUT.mkdir(parents=True, exist_ok=True)
 save("engine_loop", engine(), 0.7, loop=True)
 save("skid_loop", band_noise(RATE * 2, 700, 3000), 0.6, loop=True)
@@ -95,3 +142,5 @@ save("land", land(), 0.8)
 save("crash", crash(), 0.85)
 save("checkpoint", chime((587.33, 880.0), 0.09, 0.6), 0.45)
 save("finish", chime((587.33, 739.99, 880.0, 1174.66), 0.11, 1.1), 0.5)
+save("trick", chime((880.0, 1174.66, 1479.98), 0.06, 0.55), 0.42)
+save("music", music(), 0.6, loop=True, rate=RATE // 2)

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.0 (2026-12-24)
+
+### Added
+- Last Light: a long track that changes every day, ridden against fading light. Gates and tricks bring light back.
+- Garage: the bikes Trail, Hopper, and Hauler, and six paints, opened with medal points.
+- Slow motion after a crash, a burst of paint color and a rising tone for tricks, and a quiet music loop with its own switch.
+- `tests/check_daily.gd` proves that daily tracks can be ridden, and `tests/daily_balance.gd` measures how far riders get.
+- 12 more tests.
+
+### Changed
+- "Camera shake" in the settings is now "Camera effects" and also controls slow motion.
+- The ground is drawn in columns, so long tracks open quickly.
+
 ## 0.7.0 (2026-12-23)
 
 ### Added

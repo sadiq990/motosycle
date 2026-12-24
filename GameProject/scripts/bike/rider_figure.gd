@@ -2,8 +2,6 @@ class_name RiderFigure
 extends RefCounted
 ## Draws the rider from joint positions, seated or thrown, so both look the same.
 
-const JERSEY := Color("f2541b")
-const JERSEY_SHADE := Color("c73f10")
 const DARK := Color("1b2a30")
 const FAR := Color("2f4a50")
 const PALE := Color("f0e9db")
@@ -24,7 +22,8 @@ static func draw_far_limbs(canvas: CanvasItem, joints: PackedVector2Array) -> vo
 	limb(canvas, moved[RiderPose.Joint.ELBOW], moved[RiderPose.Joint.HAND], 3.5, 3.0, FAR)
 
 
-static func draw_body(canvas: CanvasItem, joints: PackedVector2Array, head_angle: float) -> void:
+static func draw_body(canvas: CanvasItem, joints: PackedVector2Array, head_angle: float,
+		paint: BikePaint) -> void:
 	var hip: Vector2 = joints[RiderPose.Joint.HIP]
 	var shoulder: Vector2 = joints[RiderPose.Joint.SHOULDER]
 	var knee: Vector2 = joints[RiderPose.Joint.KNEE]
@@ -39,11 +38,11 @@ static func draw_body(canvas: CanvasItem, joints: PackedVector2Array, head_angle
 	var toe: Vector2 = knee.direction_to(foot).rotated(-PI * 0.38) * 11.0
 	limb(canvas, foot, foot + toe, 4.5, 3.0, PALE)
 
-	limb(canvas, hip, shoulder, 7.0, 9.0, JERSEY)
+	limb(canvas, hip, shoulder, 7.0, 9.0, paint.main)
 	limb(canvas, hip, hip.lerp(shoulder, 0.12), 7.0, 7.0, DARK)
-	_draw_helmet(canvas, Transform2D(head_angle, joints[RiderPose.Joint.HEAD]))
-	limb(canvas, shoulder, elbow, 5.5, 4.5, JERSEY_SHADE)
-	limb(canvas, elbow, hand, 4.5, 3.5, JERSEY_SHADE)
+	_draw_helmet(canvas, Transform2D(head_angle, joints[RiderPose.Joint.HEAD]), paint)
+	limb(canvas, shoulder, elbow, 5.5, 4.5, paint.shade)
+	limb(canvas, elbow, hand, 4.5, 3.5, paint.shade)
 	canvas.draw_circle(hand, 4.5, DARK, true, -1.0, true)
 
 
@@ -59,8 +58,8 @@ static func limb(canvas: CanvasItem, from: Vector2, to: Vector2,
 			to - side * to_radius, from - side * from_radius], color)
 
 
-static func _draw_helmet(canvas: CanvasItem, place: Transform2D) -> void:
-	canvas.draw_circle(place.origin, 11.0, JERSEY, true, -1.0, true)
+static func _draw_helmet(canvas: CanvasItem, place: Transform2D, paint: BikePaint) -> void:
+	canvas.draw_circle(place.origin, 11.0, paint.main, true, -1.0, true)
 	canvas.draw_colored_polygon(place * _CHIN, PALE)
 	limb(canvas, place * Vector2(4, -2), place * Vector2(10, -1), 4.0, 3.5, DARK)
-	canvas.draw_colored_polygon(place * _PEAK, JERSEY_SHADE)
+	canvas.draw_colored_polygon(place * _PEAK, paint.shade)

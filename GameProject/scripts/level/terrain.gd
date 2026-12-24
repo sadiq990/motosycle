@@ -10,6 +10,9 @@ const WALL_HEIGHT: float = 1400.0
 const WALL_WIDTH: float = 3000.0
 ## Detail is split up, so parts far off screen are skipped.
 const DETAIL_POINTS: int = 60
+## The ground is filled in columns: splitting one huge outline into triangles
+## would take seconds on a long track.
+const FILL_POINTS: int = 120
 
 var surface: PackedVector2Array = []
 
@@ -98,9 +101,11 @@ func _build_fill() -> void:
 	var bottom: float = lowest_y() + DEPTH
 	var first: Vector2 = surface[0]
 	var last: Vector2 = surface[surface.size() - 1]
-	var ground: PackedVector2Array = surface.duplicate()
-	ground.append_array([Vector2(last.x, bottom), Vector2(first.x, bottom)])
-	_add_fill(ground)
+	for start: int in range(0, surface.size() - 1, FILL_POINTS):
+		var ground: PackedVector2Array = surface.slice(start, start + FILL_POINTS + 1)
+		ground.append_array([Vector2(ground[ground.size() - 1].x, bottom),
+				Vector2(ground[0].x, bottom)])
+		_add_fill(ground)
 	_add_wall_fill(first, -WALL_WIDTH, bottom)
 	_add_wall_fill(last, WALL_WIDTH, bottom)
 

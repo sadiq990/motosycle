@@ -35,7 +35,11 @@ func _initialize() -> void:
 
 func _ride_wildly(id: String, seconds: float, seed_value: int) -> void:
 	var session: GameSession = load("res://scenes/main.tscn").instantiate()
-	session.level = load("res://levels/%s.tres" % id)
+	if id == "last_light":
+		session.level = DailyCourse.build("2027-05-01")
+		session.daylight = Daylight.new()
+	else:
+		session.level = load("res://levels/%s.tres" % id)
 	session.settings_path = "user://soak_%d.cfg" % OS.get_process_id()
 	root.add_child(session)
 	var rider := WildRider.new(session, seed_value)

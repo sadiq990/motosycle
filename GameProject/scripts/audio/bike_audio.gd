@@ -14,6 +14,8 @@ const SILENT_DB: float = -60.0
 
 @export var bike: Motorcycle
 
+var engine_pitch: float = 1.0
+
 var _gear: int = 0
 var _engine_level: float = 0.0
 var _skid_level: float = 0.0
@@ -66,7 +68,7 @@ func _wanted_pitch() -> float:
 		_gear = clampi(floori(position), 0, GEARS - 1)
 	var revs: float = clampf(position - _gear, 0.0, 1.0)
 	var low: float = LOW_PITCH if _gear > 0 else IDLE_PITCH
-	return lerpf(low, TOP_PITCH, revs)
+	return lerpf(low, TOP_PITCH, revs) * engine_pitch
 
 
 func _on_landed(impact_speed: float, _air_time: float) -> void:

@@ -44,6 +44,14 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 | `ride/ghost_rider.gd` | Draws a recorded ride |
 | `level/bird_figure.gd` | Draws one bird |
 | `level/sky_birds.gd`, `ground_birds.gd` | Flocks in the sky, and birds that flee from the bike |
+| `last_light/daily_course.gd` | Lays out the track of one day from ready-made pieces |
+| `last_light/daylight.gd` | Light left in a ride, and what brings it back |
+| `last_light/falling_sky.gd` | Turns the light left into a sky |
+| `garage/bike_model.gd`, `bike_paint.gd` | One bike, and one paint |
+| `garage/garage_catalog.gd` | All of them, and which is chosen |
+| `ui/garage_screen.gd`, `garage_card.gd` | The garage, and one choice in it |
+| `ui/last_light_card.gd` | Way into Last Light, on the level list |
+| `effects/slow_motion.gd` | Slows time for a moment |
 | `settings/game_settings.gd` | Player preferences and their file |
 | `level/level_data.gd` | One level: shape, surfaces, obstacles, checkpoints, finish, sky, and medal times |
 | `level/surface_type.gd`, `surface_zone.gd` | A kind of ground, and where it starts |
@@ -78,6 +86,12 @@ Pausing uses `SceneTree.paused`. The pads keep running while paused, because a f
 `GameSession` does not know about progress or other levels. It reports with signals, and `App` writes to `PlayerProgress`. Results are stored under each level's `id`, so levels can be reordered but an `id` must never change after release. The file is written beside the old one and then swapped, so an interrupted save cannot damage earlier results.
 
 Ghosts are kept in `user://ghosts`, one file per level, with 30 samples per second. A damaged file is ignored. `App` decides which ride to keep; `GameSession` only records and shows. Tests and capture scripts must set `App.ghost_folder`, or they would replace the player's ghosts.
+
+## Last Light
+
+A Last Light ride is a normal `GameSession` with a `Daylight` set. The session spends the light, and ends the ride when it is gone or the bike crashes. `App` supplies the track and saves the distance. A piece of track starts and ends on level ground, so pieces fit in any order. After changing one, run `tests/check_daily.gd`.
+
+Changing `DailyCourse` changes the track of the current day for everyone who updates. Do it only in a release.
 
 ## Fixed timestep
 

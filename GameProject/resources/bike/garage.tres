@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="GarageCatalog" format=3]
+
+[ext_resource type="Script" path="res://scripts/garage/garage_catalog.gd" id="garage"]
+[ext_resource type="Script" path="res://scripts/garage/bike_model.gd" id="model"]
+[ext_resource type="Script" path="res://scripts/garage/bike_paint.gd" id="paint"]
+[ext_resource type="Script" path="res://scripts/bike/bike_tuning.gd" id="tuning"]
+[ext_resource type="Resource" path="res://resources/bike/trail_bike.tres" id="trail"]
+
+[sub_resource type="Resource" id="hopper_tuning"]
+script = ExtResource("tuning")
+chassis_mass = 9.0
+chassis_inertia = 17000.0
+engine_torque = 245000.0
+max_wheel_speed = 36.5
+spring_stiffness = 440.0
+
+[sub_resource type="Resource" id="hauler_tuning"]
+script = ExtResource("tuning")
+chassis_mass = 11.5
+chassis_inertia = 24000.0
+engine_torque = 325000.0
+max_wheel_speed = 41.0
+spring_stiffness = 560.0
+compression_damping = 66.0
+rebound_damping = 98.0
+
+[sub_resource type="Resource" id="trail"]
+script = ExtResource("model")
+id = &"trail"
+title = "Trail"
+idea = "Good at everything"
+tuning = ExtResource("trail")
+
+[sub_resource type="Resource" id="hopper"]
+script = ExtResource("model")
+id = &"hopper"
+title = "Hopper"
+idea = "Light, quick to flip"
+needed = 10
+tuning = SubResource("hopper_tuning")
+engine_pitch = 1.14
+tail = PackedVector2Array(-62, -40, -44, -31, -10, -21, -10, -10, -30, -14, -48, -26)
+shroud = PackedVector2Array(-12, -19, 6, -27, 26, -27, 40, -23, 28, -3, 14, 1, 8, -8, -12, -9)
+fender = PackedVector2Array(36, -22, 60, -25, 80, -19, 79, -15, 58, -18, 37, -14)
+
+[sub_resource type="Resource" id="hauler"]
+script = ExtResource("model")
+id = &"hauler"
+title = "Hauler"
+idea = "Heavy, fast, steady"
+needed = 18
+tuning = SubResource("hauler_tuning")
+engine_pitch = 0.86
+tail = PackedVector2Array(-82, -33, -52, -30, -10, -21, -10, -4, -36, -4, -64, -20)
+shroud = PackedVector2Array(-16, -20, 2, -33, 28, -31, 41, -20, 36, 4, 20, 14, 8, 0, -14, -4)
+fender = PackedVector2Array(36, -21, 64, -20, 92, -3, 89, 1, 60, -11, 37, -11)
+
+[sub_resource type="Resource" id="ember"]
+script = ExtResource("paint")
+id = &"ember"
+title = "Ember"
+needed = 0
+main = Color(0.949, 0.329, 0.106, 1)
+shade = Color(0.780, 0.247, 0.063, 1)
+
+[sub_resource type="Resource" id="cobalt"]
+script = ExtResource("paint")
+id = &"cobalt"
+title = "Cobalt"
+needed = 4
+main = Color(0.184, 0.435, 0.839, 1)
+shade = Color(0.122, 0.310, 0.639, 1)
+
+[sub_resource type="Resource" id="signal"]
+script = ExtResource("paint")
+id = &"signal"
+title = "Signal"
+needed = 8
+main = Color(0.949, 0.718, 0.020, 1)
+shade = Color(0.769, 0.561, 0.000, 1)
+
+[sub_resource type="Resource" id="crimson"]
+script = ExtResource("paint")
+id = &"crimson"
+title = "Crimson"
+needed = 13
+main = Color(0.843, 0.149, 0.239, 1)
+shade = Color(0.639, 0.086, 0.165, 1)
+
+[sub_resource type="Resource" id="violet"]
+script = ExtResource("paint")
+id = &"violet"
+title = "Violet"
+needed = 19
+main = Color(0.482, 0.310, 0.816, 1)
+shade = Color(0.353, 0.208, 0.639, 1)
+
+[sub_resource type="Resource" id="chalk"]
+script = ExtResource("paint")
+id = &"chalk"
+title = "Chalk"
+needed = 26
+main = Color(0.961, 0.941, 0.894, 1)
+shade = Color(0.812, 0.769, 0.682, 1)
+
+[resource]
+script = ExtResource("garage")
+models = Array[ExtResource("model")]([SubResource("trail"), SubResource("hopper"), SubResource("hauler")])
+paints = Array[ExtResource("paint")]([SubResource("ember"), SubResource("cobalt"), SubResource("signal"), SubResource("crimson"), SubResource("violet"), SubResource("chalk")])

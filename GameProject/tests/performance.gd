@@ -15,9 +15,13 @@ func _initialize() -> void:
 	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 	var catalog: LevelCatalog = load("res://levels/catalog.tres")
 	print("level          open ms  frame ms  p99 ms  physics ms  gpu ms  draws  primitives")
-	for level: LevelData in catalog.levels:
+	var levels: Array[LevelData] = catalog.levels.duplicate()
+	levels.append(DailyCourse.build("2027-05-01"))
+	for level: LevelData in levels:
 		var session: GameSession = load("res://scenes/main.tscn").instantiate()
 		session.level = level
+		if level.id == DailyCourse.ID:
+			session.daylight = Daylight.new()
 		session.settings_path = "user://performance.cfg"
 		var before: int = Time.get_ticks_usec()
 		root.add_child(session)

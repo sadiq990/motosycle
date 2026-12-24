@@ -49,6 +49,8 @@ A proportional-integral hold on wheel spin relative to the chassis, limited to t
 
 A torque on the chassis, stronger in the air, fading to zero as rotation nears `max_lean_rotation`. **This is the one deliberate cheat.** A real rider in the air can only borrow rotation, not create it. The game needs direct control, so lean adds angular momentum.
 
+The other bikes change mass, inertia, engine, and springs only. Their numbers are in `resources/bike/garage.tres`.
+
 Four rules make that control precise:
 
 - **Tuck.** A full lean held for `tuck_delay` in the air ramps up to `tuck_boost` times the torque and top rotation. Taps stay small and holds make flips.

@@ -31,6 +31,12 @@ Orange means "you". It is used for the bike and for the one primary action on a 
 
 The colors above are the "day" sky. Dawn, overcast, and late sun shift the sky, ridges, and sun in `resources/skies/`, so neighbouring levels feel different. All four stay pale and cool to neutral, and the ground never changes, so the rideable edge reads the same everywhere.
 
+Last Light blends day, late sun, dusk, and night. The nearest ridge stays lighter than the ground even at night, and ride text turns pale once the sky is dark.
+
+## Paint
+
+The bike is the only strong color on screen, whatever its paint. Orange in the interface still means the main action.
+
 ## Birds
 
 Birds are flat silhouettes in the ridge or ground color, never orange. Sky flocks move slowly in a loose V, beat a few times, and glide. Birds on the ground are a small surprise, not a hazard, so they stay clear of checkpoints and obstacles.
@@ -50,7 +56,7 @@ The ghost is one pale shape with a ridge-colored outline, so it reads on sky and
 - Spacing in multiples of 8.
 - Medals show one, two, or three peaks, so rank never depends on color.
 - A level card draws the real track. The card with orange ground is the one to ride next.
-- During a ride, show only time, speed, and restart.
+- During a ride, show only time, speed, style, and restart. Last Light shows light, distance, and speed.
 
 ## Motion
 

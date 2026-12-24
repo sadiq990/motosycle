@@ -49,6 +49,10 @@ It imports the project, checks that every script compiles, and runs each physics
 | `backflip_scores_in_a_real_jump`, `tricks_need_a_survived_landing` | A flip is possible in Open Air, and only safe landings count |
 | `ghost_*` | Rides are recorded, survive damaged files, and only a faster ride replaces them |
 | `birds_fly_from_the_bike` | Every level has birds, and they flee and return |
+| `daily_track_depends_on_the_day`, `daylight_limits_the_ride`, `last_light_is_recorded` | The daily track is stable, the light ends rides, and distances are saved |
+| `sky_darkens_with_the_light` | The ground stands out at every time of day |
+| `garage_*`, `hopper_*`, `hauler_*` | Medals open the garage, and every bike can finish every level |
+| `slow_motion_ends`, `music_loops_and_can_be_off` | Time returns to normal, and the music switch works |
 | `release_settings_agree` | Version, icon, and font license are right in the export preset |
 
 ## Exported data
@@ -116,3 +120,12 @@ It starts the bike at rest every 400 px and reports each place where neither rid
 6. Which level felt too hard for its place in the list, and where in it?
 7. Did you notice what each level was teaching?
 8. Is gold hard but possible?
+
+## Daily tracks
+
+```bash
+$godot --headless --fixed-fps 60 --path GameProject --script res://tests/check_daily.gd -- 4 1
+$godot --headless --fixed-fps 60 --path GameProject --script res://tests/daily_balance.gd -- 700
+```
+
+The first rides every stretch between gates on January 4, 2027, and fails if a simple rider cannot get through at any of six speeds. The second rides four days without stopping at the given speed and prints the distance. Run both after changing a piece of track, the light, or the handling.
