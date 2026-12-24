@@ -10,6 +10,7 @@ var _level: LevelData
 var _terrain: Terrain
 var _markers: Array[CourseMarker] = []
 var _loose: Array[Node2D] = []
+var _bridges: Array[FallingBridge] = []
 var _reached: int = 0
 var _is_finished: bool = false
 
@@ -24,6 +25,20 @@ func build(level: LevelData, terrain: Terrain) -> void:
 		var obstacle: Node2D = _place(placement)
 		if obstacle is RigidBody2D:
 			_loose.append(obstacle)
+
+
+	for place: Vector3 in level.bridges:
+		var bridge := FallingBridge.new()
+		bridge.length = place.y
+		bridge.pace = place.z
+		bridge.position = Vector2(place.x, terrain.height_at(place.x))
+		_bridges.append(bridge)
+		add_child(bridge)
+	for place: Vector2 in level.signs:
+		var board := SpeedSign.new()
+		board.speed = place.y
+		board.position = Vector2(place.x, terrain.height_at(place.x))
+		add_child(board)
 
 
 ## Takes the position of the rearmost wheel.
@@ -46,6 +61,8 @@ func reset_progress() -> void:
 
 ## Puts every loose obstacle back, so each attempt meets the same track.
 func reset_obstacles() -> void:
+	for bridge: FallingBridge in _bridges:
+		bridge.reset()
 	for obstacle: Node2D in _loose:
 		remove_child(obstacle)
 		obstacle.queue_free()

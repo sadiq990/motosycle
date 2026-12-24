@@ -10,3 +10,6 @@ ridges = PackedColorArray(0.447, 0.494, 0.533, 1, 0.345, 0.416, 0.459, 1, 0.231,
 mist = Color(0.529, 0.553, 0.596, 1)
 sun = Color(0.910, 0.769, 0.659, 1)
 sun_place = Vector2(0.8, 0.74)
+moonlight = 1.0
+moon_place = Vector2(0.28, 0.5)
+stars = 0.45

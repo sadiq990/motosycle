@@ -11,6 +11,13 @@ extends Resource
 @export var sun: Color = Color("fbf6ea")
 ## Position as a share of the screen.
 @export var sun_place: Vector2 = Vector2(0.72, 0.3)
+## From 0, unseen, to 1. By day the moon waits behind the nearest ridge.
+@export var moonlight: float = 0.0
+@export var moon_place: Vector2 = Vector2(0.26, 0.92)
+@export var stars: float = 0.0
+
+## Skies with a top darker than this need pale text, and a headlight.
+const DARK: float = 0.62
 
 
 ## A palette between this one and another.
@@ -23,4 +30,12 @@ func blend(other: SkyPalette, weight: float) -> SkyPalette:
 	mixed.mist = mist.lerp(other.mist, weight)
 	mixed.sun = sun.lerp(other.sun, weight)
 	mixed.sun_place = sun_place.lerp(other.sun_place, weight)
+	mixed.moonlight = lerpf(moonlight, other.moonlight, weight)
+	mixed.moon_place = moon_place.lerp(other.moon_place, weight)
+	mixed.stars = lerpf(stars, other.stars, weight)
 	return mixed
+
+
+## From 0 by day to 1 at night.
+func darkness() -> float:
+	return clampf(inverse_lerp(DARK, 0.3, top.get_luminance()), 0.0, 1.0)

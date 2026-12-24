@@ -80,6 +80,11 @@ func _physics_process(delta: float) -> void:
 	_previous_velocity = chassis.linear_velocity
 
 
+## From 0, off, to 1.
+func set_headlight(strength: float) -> void:
+	($Visual as BikeVisual).headlight = strength
+
+
 ## Throws paint-colored puffs from the wheels.
 func celebrate() -> void:
 	($Effects as RideEffects).celebrate(($Visual as BikeVisual).paint.main)

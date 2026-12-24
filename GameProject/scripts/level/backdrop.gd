@@ -11,6 +11,9 @@ const TREE_SPACING: float = 34.0
 
 ## Pixels per second that the view moves by itself when there is no camera.
 const DRIFT: float = 60.0
+const STARS: int = 110
+const MOON := Color("f2efe2")
+const MOON_SEA := Color("dcd9cc")
 
 var camera: Camera2D
 var palette: SkyPalette = preload("res://resources/skies/day.tres")
@@ -36,6 +39,8 @@ func _draw_backdrop() -> void:
 			[palette.top, palette.top, palette.horizon, palette.horizon])
 	var focus: Vector2 = camera.global_position if camera else Vector2(_drifted, 0.0)
 	var sun: Vector2 = area * palette.sun_place - focus * 0.01
+	_draw_stars(area, focus)
+	_draw_moon(area * palette.moon_place - focus * 0.004)
 	_canvas.draw_circle(sun, 74.0, Color(palette.sun, 0.35), true, -1.0, true)
 	_canvas.draw_circle(sun, 46.0, palette.sun, true, -1.0, true)
 	SkyBirds.draw(_canvas, area, focus, _drifted / DRIFT, palette.ridges[1].darkened(0.25))
@@ -54,6 +59,35 @@ func _draw_backdrop() -> void:
 			_draw_trees(area, scroll, base, i)
 		else:
 			_draw_mist(area, base)
+
+
+## Stars turn on one after another and stay above the ridges.
+func _draw_stars(area: Vector2, focus: Vector2) -> void:
+	if palette.stars <= 0.0:
+		return
+	var time: float = _drifted / DRIFT
+	for i: int in STARS:
+		var random: float = fposmod(sin(i * 91.17) * 43758.5453, 1.0)
+		var place := Vector2(fposmod(i * 0.61803 * area.x - focus.x * 0.004, area.x),
+				area.y * 0.6 * fposmod(sin(i * 12.9898) * 24634.6345, 1.0))
+		var glow: float = clampf(palette.stars * 2.0 - random, 0.0, 1.0)
+		glow *= 0.72 + 0.28 * sin(time * (0.8 + random) + i)
+		# Fainter near the bright horizon.
+		glow *= 1.0 - place.y / (area.y * 0.75)
+		var size: float = 1.4 + random * random * 1.8
+		_canvas.draw_rect(Rect2(place, Vector2.ONE * size), Color(MOON, glow))
+
+
+func _draw_moon(place: Vector2) -> void:
+	if palette.moonlight <= 0.0:
+		return
+	_canvas.draw_circle(place, 96.0, Color(MOON, 0.05 * palette.moonlight), true, -1.0, true)
+	_canvas.draw_circle(place, 66.0, Color(MOON, 0.09 * palette.moonlight), true, -1.0, true)
+	_canvas.draw_circle(place, 40.0, Color(MOON, palette.moonlight), true, -1.0, true)
+	for sea: Vector3 in [Vector3(-13, -9, 10), Vector3(11, 5, 8), Vector3(-6, 15, 6),
+			Vector3(14, -15, 5)]:
+		_canvas.draw_circle(place + Vector2(sea.x, sea.y), sea.z,
+				Color(MOON_SEA, palette.moonlight), true, -1.0, true)
 
 
 ## Mist settles in the valley in front of a ridge.

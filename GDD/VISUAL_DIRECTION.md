@@ -31,7 +31,7 @@ Orange means "you". It is used for the bike and for the one primary action on a 
 
 The colors above are the "day" sky. Dawn, overcast, and late sun shift the sky, ridges, and sun in `resources/skies/`, so neighbouring levels feel different. All four stay pale and cool to neutral, and the ground never changes, so the rideable edge reads the same everywhere.
 
-Last Light blends day, late sun, dusk, and night. The nearest ridge stays lighter than the ground even at night, and ride text turns pale once the sky is dark.
+Last Light blends day, late sun, dusk, and night. Long Road goes on to midnight and dawn. The moon rises on the left as the sun sets on the right, stars appear one after another, and the headlight is a soft warm beam. The nearest ridge stays lighter than the ground even at night, and ride text turns pale once the sky is dark.
 
 ## Paint
 

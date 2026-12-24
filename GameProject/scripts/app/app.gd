@@ -8,6 +8,7 @@ const LEVELS_SCENE: PackedScene = preload("res://scenes/ui/level_select.tscn")
 
 ## Stands in for a level number during a Last Light ride.
 const LAST_LIGHT: int = -1
+const LONG_ROAD: int = -2
 
 @export var catalog: LevelCatalog
 @export var garage: GarageCatalog
@@ -21,8 +22,9 @@ var session: GameSession
 var level_select: LevelSelect
 var garage_screen: GarageScreen
 
-## The level being ridden, or LAST_LIGHT.
+## The level being ridden, LAST_LIGHT, or LONG_ROAD.
 var _index: int = 0
+var _road: int = 1
 ## The day of the Last Light track being ridden, even past midnight.
 var _day: String = ""
 
@@ -39,6 +41,7 @@ func show_levels() -> void:
 	level_select = LEVELS_SCENE.instantiate()
 	level_select.level_chosen.connect(ride)
 	level_select.last_light_chosen.connect(ride_last_light)
+	level_select.road_chosen.connect(func() -> void: ride_road(progress.next_road()))
 	level_select.garage_chosen.connect(show_garage)
 	add_child(level_select)
 	# "--unlock" opens every level for playtests, without changing the results.
@@ -63,6 +66,21 @@ func ride(index: int) -> void:
 	_index = index
 	session = RIDE_SCENE.instantiate()
 	session.level = catalog.levels[index]
+	_connect_level()
+
+
+## One of the long roads, which run through the night. There is always a next one.
+func ride_road(number: int) -> void:
+	_clear()
+	_index = LONG_ROAD
+	_road = number
+	session = RIDE_SCENE.instantiate()
+	session.level = DailyCourse.build_road(number)
+	session.is_journey = true
+	_connect_level()
+
+
+func _connect_level() -> void:
 	session.rival = GhostTrack.load_from(_ghost_path())
 	session.finished.connect(_on_finished)
 	session.crashed.connect(_on_crashed)
@@ -106,11 +124,14 @@ func _clear() -> void:
 
 
 func _ride_next() -> void:
-	ride(_index + 1)
+	if _index == LONG_ROAD:
+		ride_road(_road + 1)
+	else:
+		ride(_index + 1)
 
 
 func _on_finished(seconds: float, is_clean: bool) -> void:
-	var id: StringName = catalog.levels[_index].id
+	var id: StringName = session.level.id
 	var points: int = catalog.medal_points(progress)
 	var is_best: bool = progress.record_finish(id, seconds, is_clean)
 	session.hud.offer_levels(_has_next(), is_best)
@@ -146,16 +167,16 @@ func _ghost_path() -> String:
 
 
 func _on_crashed() -> void:
-	var id: StringName = catalog.levels[_index].id
+	var id: StringName = session.level.id
 	progress.record_crash(id)
 	if progress.can_skip(id) and _has_next():
 		session.hud.offer_skip()
 
 
 func _on_skip_requested() -> void:
-	progress.skip(catalog.levels[_index].id)
+	progress.skip(session.level.id)
 	_ride_next()
 
 
 func _has_next() -> bool:
-	return _index + 1 < catalog.levels.size()
+	return _index == LONG_ROAD or _index + 1 < catalog.levels.size()

@@ -1,7 +1,7 @@
 class_name DailyCourse
 extends RefCounted
-## Lays out the Last Light track for one day. The date is the only input, so
-## everyone who rides on that day meets the same track.
+## Lays out long tracks: Last Light for one day, and the numbered long roads. The
+## date or the number is the only input, so everyone meets the same track.
 ##
 ## The track is a chain of short pieces. Each piece has its own proven shape and
 ## starts and ends on level ground, so any order of pieces can be ridden.
@@ -9,6 +9,9 @@ extends RefCounted
 
 const ID: StringName = &"last_light"
 const LENGTH: float = 100000.0
+const FIRST_ROAD: float = 70000.0
+const ROAD_GROWTH: float = 10000.0
+const LONGEST_ROAD: float = 150000.0
 const ROCK: SurfaceType = preload("res://resources/surfaces/rock.tres")
 const GRAVEL: SurfaceType = preload("res://resources/surfaces/gravel.tres")
 const ICE: SurfaceType = preload("res://resources/surfaces/ice.tres")
@@ -17,6 +20,15 @@ const WATER: SurfaceType = preload("res://resources/surfaces/water.tres")
 const PIECES_PER_GATE: int = 2
 ## A mega ramp comes after every third gate, starting with the second.
 const MEGA_EVERY: int = 3
+## Speed pieces come after every second gate, and on later roads after every gate.
+const ALWAYS_HARD: int = 4
+## Slope of a wall. The tires cannot climb it from a standstill.
+const WALL_SLOPE: float = 1.5
+const RAVINE_DEPTH: float = 420.0
+## The slowest speed that clears a wall of this height or a ravine of this width,
+## measured with all three bikes, with a small margin.
+const WALL_SPEEDS: Array[Vector2] = [Vector2(180, 560), Vector2(300, 730), Vector2(350, 800)]
+const RAVINE_SPEEDS: Array[Vector2] = [Vector2(220, 580), Vector2(350, 700), Vector2(420, 800)]
 ## The track stays between these heights, so it never leaves the backdrop behind.
 const HIGHEST: float = -900.0
 const LOWEST: float = 900.0
@@ -26,25 +38,57 @@ var _points: PackedVector2Array = [Vector2(-500, 0), Vector2(600, 0)]
 var _corners: PackedInt32Array = []
 var _zones: Array[SurfaceZone] = []
 var _gates: PackedFloat32Array = []
+var _bridges: PackedVector3Array = []
+var _signs: PackedVector2Array = []
+var _road: int = 0
+var _last_test: int = -1
+var _length: float = LENGTH
 var _at := Vector2(600, 0)
 ## 0 at the start of the track, 1 at its end.
 var _challenge: float = 0.0
 
 
 static func build(day: String) -> LevelData:
-	return DailyCourse.new()._build(day)
+	var level: LevelData = DailyCourse.new()._build(day, LENGTH)
+	level.id = ID
+	level.title = "Last Light"
+	level.idea = "Ride until dark"
+	return level
+
+
+## Road 1, 2, 3, and so on without end, each longer than the last up to a limit.
+static func build_road(number: int) -> LevelData:
+	var course := DailyCourse.new()
+	course._road = number
+	var level: LevelData = course._build("road %d" % number,
+			minf(FIRST_ROAD + (number - 1) * ROAD_GROWTH, LONGEST_ROAD))
+	level.id = road_id(number)
+	level.title = "Road %d" % number
+	level.idea = "Ride through the night"
+	var distance: float = level.finish_x - level.start_x
+	level.gold_time = snappedf(distance / 690.0, 0.5)
+	level.silver_time = snappedf(distance / 560.0, 0.5)
+	level.bronze_time = snappedf(distance / 410.0, 0.5)
+	return level
+
+
+static func road_id(number: int) -> StringName:
+	return StringName("road_%d" % number)
 
 
 static func today() -> String:
 	return Time.get_date_string_from_system()
 
 
-func _build(day: String) -> LevelData:
-	_random.seed = hash("gravity rush " + day)
+func _build(place: String, length: float) -> LevelData:
+	_length = length
+	_random.seed = hash("gravity rush " + place)
 	_add_zone(-500.0, ROCK)
 	var last: int = -1
-	while _at.x < LENGTH:
-		_challenge = _at.x / LENGTH
+	while _at.x < _length:
+		_challenge = _at.x / _length
+		if _wants_speed_test():
+			_speed_test()
 		for i: int in PIECES_PER_GATE:
 			last = _add_piece(last)
 		if _gates.size() % MEGA_EVERY == 1:
@@ -53,14 +97,13 @@ func _build(day: String) -> LevelData:
 		_gates.append(_at.x)
 		_line(200.0)
 	var level := LevelData.new()
-	level.id = ID
-	level.title = "Last Light"
-	level.idea = "Ride until dark"
 	level.finish_x = _gates[_gates.size() - 1] + 1200.0
 	_line(4200.0)
 	level.points = _points
 	level.corners = _corners
 	level.zones = _zones
+	level.bridges = _bridges
+	level.signs = _signs
 	# The last gate would only double the finish.
 	level.checkpoints = _gates.slice(0, -1)
 	return level
@@ -83,6 +126,94 @@ func _add_piece(last: int) -> int:
 		choice = pieces.find(_climb)
 	pieces[choice].call()
 	return choice
+
+
+## Never beside a mega ramp, and never before the first gate.
+func _wants_speed_test() -> bool:
+	if _gates.is_empty() or _gates.size() % MEGA_EVERY == 1:
+		return false
+	return _road >= ALWAYS_HARD or _gates.size() % 2 == 0
+
+
+## 0 is the mildest speed piece, 1 the hardest.
+func _hardness() -> float:
+	if _road == 0:
+		return 0.8 * _challenge
+	return 0.2 + 0.45 * minf((_road - 1) / 9.0, 1.0) + 0.35 * _challenge
+
+
+## A piece that only speed can pass. A gate comes right before it, so a failure
+## costs seconds. The kind always changes.
+func _speed_test() -> void:
+	_last_test = (_last_test + _random.randi_range(1, 2)) % 3 if _last_test >= 0 else (
+			_random.randi_range(0, 2))
+	[_wall, _ravine, _bridge][_last_test].call()
+
+
+## A run down for speed, then a wall too steep for the tires.
+func _wall() -> void:
+	var height: float = lerpf(180.0, 340.0, _hardness())
+	_sign(_needed(WALL_SPEEDS, height))
+	_line(420.0, 190.0)
+	_line(260.0)
+	_line(120.0, -30.0)
+	_line(height / WALL_SLOPE, -height)
+	_line(100.0, -30.0)
+	_line(420.0)
+
+
+func _ravine() -> void:
+	var width: float = lerpf(220.0, 410.0, _hardness())
+	_sign(_needed(RAVINE_SPEEDS, width))
+	_line(420.0, 170.0)
+	_line(300.0)
+	_line(320.0, -90.0)
+	_corner()
+	_line(1.0, RAVINE_DEPTH)
+	_corner()
+	_add_zone(_at.x, WATER)
+	_line(width)
+	_corner()
+	_add_zone(_at.x, ROCK)
+	_line(1.0, -(RAVINE_DEPTH - 40.0))
+	_corner()
+	_line(220.0)
+	_line(360.0, 50.0)
+	_line(160.0)
+
+
+## Planks that fall behind the rider, faster on harder tracks.
+func _bridge() -> void:
+	var pace: float = lerpf(400.0, 600.0, _hardness())
+	var length: float = snappedf(lerpf(800.0, 1500.0, _hardness()), FallingBridge.PLANK)
+	_sign(pace)
+	_line(380.0, 130.0)
+	_line(260.0)
+	_corner()
+	_bridges.append(Vector3(_at.x - 10.0, length, pace))
+	_line(1.0, RAVINE_DEPTH)
+	_corner()
+	_add_zone(_at.x, WATER)
+	_line(length - 22.0)
+	_corner()
+	_add_zone(_at.x, ROCK)
+	_line(1.0, -RAVINE_DEPTH)
+	_corner()
+	_line(420.0)
+
+
+func _sign(speed: float) -> void:
+	_line(60.0)
+	_signs.append(Vector2(_at.x, speed))
+	_line(60.0)
+
+
+## Reads the needed speed between two measured sizes.
+func _needed(table: Array[Vector2], size: float) -> float:
+	for i: int in range(1, table.size()):
+		if size <= table[i].x or i == table.size() - 1:
+			return remap(size, table[i - 1].x, table[i].x, table[i - 1].y, table[i].y)
+	return table[0].y
 
 
 func _hill() -> void:

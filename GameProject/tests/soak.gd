@@ -38,6 +38,9 @@ func _ride_wildly(id: String, seconds: float, seed_value: int) -> void:
 	if id == "last_light":
 		session.level = DailyCourse.build("2027-05-01")
 		session.daylight = Daylight.new()
+	elif id.begins_with("road_"):
+		session.level = DailyCourse.build_road(int(id.trim_prefix("road_")))
+		session.is_journey = true
 	else:
 		session.level = load("res://levels/%s.tres" % id)
 	session.settings_path = "user://soak_%d.cfg" % OS.get_process_id()

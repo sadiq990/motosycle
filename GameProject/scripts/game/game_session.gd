@@ -24,6 +24,9 @@ const FULL_IMPACT: float = 900.0
 ## The light left, for a Last Light ride. Null in a level. Set it before adding
 ## the scene.
 var daylight: Daylight
+## True on a long road, where the sky changes with the distance. Set it before
+## adding the scene.
+var is_journey: bool = false
 ## What the player rides. Set both before adding the scene.
 var model: BikeModel
 var paint: BikePaint
@@ -51,6 +54,7 @@ var _has_started: bool = false
 ## True while the player is in another app or window.
 var _is_away: bool = false
 var _farthest: float = 0.0
+var _shown_along: float = 0.0
 
 @onready var terrain: Terrain = $Terrain
 @onready var course: Course = $Course
@@ -88,6 +92,8 @@ func _ready() -> void:
 	hud.pause_menu.restart_requested.connect(func() -> void:
 		resume()
 		restart())
+	if is_journey:
+		hud.return_first()
 	hud.next_requested.connect(next_requested.emit)
 	hud.levels_requested.connect(levels_requested.emit)
 	hud.skip_requested.connect(skip_requested.emit)
@@ -143,9 +149,14 @@ func _process(delta: float) -> void:
 	if daylight:
 		_backdrop.palette = _sky.advance(daylight, delta)
 		hud.update_run(daylight.left, metres(), speed)
-		hud.use_pale_text(_sky.is_dark())
 	else:
 		hud.update_ride(elapsed, speed)
+	if is_journey:
+		_backdrop.palette = JourneySky.at(_along(delta))
+	if daylight or is_journey:
+		var darkness: float = _backdrop.palette.darkness()
+		hud.use_pale_text(darkness > 0.0)
+		bike.set_headlight(darkness)
 	hud.show_style(tricks.score)
 	if settings.ghost:
 		_ghost.show_at(elapsed)
@@ -153,6 +164,15 @@ func _process(delta: float) -> void:
 		_ghost.hide()
 	if speed > HINT_SPEED:
 		hud.hide_hint()
+
+
+## Share of the road behind the bike. It follows softly, so a return to a
+## checkpoint does not make the sky jump.
+func _along(delta: float) -> float:
+	var now: float = clampf(inverse_lerp(
+			level.start_x, level.finish_x, bike.chassis.global_position.x), 0.0, 1.0)
+	_shown_along = lerpf(_shown_along, now, 1.0 - exp(-2.0 * delta))
+	return _shown_along
 
 
 ## Starts the level again from the beginning.

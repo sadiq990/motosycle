@@ -59,7 +59,12 @@ func _is_blocked() -> bool:
 
 func _height(x: float) -> float:
 	var ground: float = _session.terrain.height_at(x)
+	# A bridge hangs far above the water that counts as its ground.
+	var above: float = 120.0
+	for bridge: Vector3 in _session.level.bridges:
+		if x > bridge.x and x < bridge.x + bridge.y:
+			above = 600.0
 	var query := PhysicsRayQueryParameters2D.create(
-			Vector2(x, ground - 120.0), Vector2(x, ground + 10.0), 1)
+			Vector2(x, ground - above), Vector2(x, ground + 10.0), 1)
 	var hit: Dictionary = _session.get_world_2d().direct_space_state.intersect_ray(query)
 	return ground if hit.is_empty() else (hit["position"] as Vector2).y

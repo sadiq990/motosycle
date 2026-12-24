@@ -89,6 +89,14 @@ func record_run(day: String, metres: int) -> bool:
 	return true
 
 
+## The first long road that is not behind the player yet, counted from 1.
+func next_road() -> int:
+	var number: int = 1
+	while is_passed(DailyCourse.road_id(number)):
+		number += 1
+	return number
+
+
 ## The chosen bike or paint, or an empty name.
 func choice(kind: String) -> StringName:
 	var value: Variant = _file.get_value(GARAGE, kind, "")

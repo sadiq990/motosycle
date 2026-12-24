@@ -103,6 +103,22 @@ One long track, laid out from the date, so everyone rides the same one that day.
 
 The sky is the clock: it goes from day through dusk to night with the light that is left. The numbers were set with crash-free test riders, who lasted 60 to 110 seconds and got 400 to 900 m, farther when they rode faster.
 
+### Long Road
+
+Numbered roads without end. Road 1 is about 800 m and each later one is about 115 m longer, up to about 1700 m. They have checkpoints, medals, and a ghost like the levels, and finishing one opens the next. Road medals give no points for the garage.
+
+Distance is the clock: day, sunset, moonrise, deep night, and dawn at the finish. Darkness is a reward here and never ends the ride. In Last Light it is the threat.
+
+### Speed pieces
+
+The first long roads could be ridden at any speed, so nothing was at stake. Now a piece that only speed can pass comes after every second gate, and from road 4 after every gate except beside a mega ramp. They get harder along the road and from road to road.
+
+- **Wall:** too steep for the tires, so the run-up has to carry the bike.
+- **Ravine:** a wide jump over water. Too slow falls in.
+- **Falling bridge:** the planks drop behind the rider.
+
+A board shows the speed in km/h, so a failure is never a surprise. A gate stands right before each piece, so a failure costs seconds. Holding the gas alone does not finish a road: a test rider who did that got to 31 percent of road 1, and one who also balanced finished it.
+
 ## 9. Camera
 
 Side view that follows the bike, looks ahead in the direction of travel, and widens with speed. It never rotates. Shake is limited to hard landings and crashes. Time slows for about half a second after a crash. One setting turns both off.

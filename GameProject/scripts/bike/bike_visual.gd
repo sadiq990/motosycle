@@ -7,6 +7,8 @@ const DARK_LIGHT := Color("2f4a50")
 const METAL := Color("8fa3a4")
 const PALE := Color("f0e9db")
 const WHEEL_RADIUS: float = 28.0
+const LAMP := Color("fff0c9")
+const _LAMP_PLACE := Vector2(47, -27)
 const KNOBS: int = 20
 const SPOKES: int = 9
 
@@ -27,6 +29,8 @@ const _ENGINE: PackedVector2Array = [
 
 var model := BikeModel.new()
 var paint := BikePaint.new()
+## From 0, off, to 1.
+var headlight: float = 0.0
 
 
 func _process(_delta: float) -> void:
@@ -47,6 +51,8 @@ func _draw() -> void:
 		joints = body * RiderPose.joints(bike.rider_lean)
 		RiderFigure.draw_far_limbs(self, joints)
 
+	if headlight > 0.0:
+		_draw_headlight(body)
 	_draw_wheel(rear)
 	_draw_wheel(front)
 	_draw_suspension(body, rear.origin, front.origin)
@@ -54,6 +60,19 @@ func _draw() -> void:
 	if bike.ragdoll:
 		RiderFigure.draw_far_limbs(self, joints)
 	RiderFigure.draw_body(self, joints, head_angle, paint)
+
+
+## A beam that fades with distance, and a glow at the lamp.
+func _draw_headlight(body: Transform2D) -> void:
+	var bright := Color(LAMP, 0.42 * headlight)
+	var gone := Color(LAMP, 0.0)
+	var lamp: Vector2 = body * _LAMP_PLACE
+	# Both halves share the lamp and one edge, so no seam shows between them.
+	draw_polygon([lamp, body * Vector2(640, -130),
+			body * Vector2(640, 60)], [bright, gone, gone])
+	draw_polygon([lamp, body * Vector2(640, 60), body * Vector2(430, 150)], [bright, gone, gone])
+	draw_circle(lamp, 13.0, Color(LAMP, 0.3 * headlight), true, -1.0, true)
+	draw_circle(lamp, 5.0, Color(LAMP, headlight), true, -1.0, true)
 
 
 func _draw_wheel(wheel: Transform2D) -> void:

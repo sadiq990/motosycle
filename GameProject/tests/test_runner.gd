@@ -40,7 +40,9 @@ const TESTS: PackedStringArray = [
 	"hopper_rides_early_levels", "hopper_rides_late_levels",
 	"hauler_rides_early_levels", "hauler_rides_late_levels", "slow_motion_ends",
 	"music_loops_and_can_be_off",
-	"holding_longer_turns_more_flips", "flips_are_worth_more_each"]
+	"holding_longer_turns_more_flips", "flips_are_worth_more_each",
+	"long_road_passes_through_the_night", "long_road_opens_the_next",
+	"slow_riders_fail_speed_pieces", "signs_tell_the_truth"]
 
 ## Speeds that ride each level well, as pairs of distance and target speed.
 const PLANS: Dictionary[String, PackedVector2Array] = {
@@ -1454,7 +1456,7 @@ func _test_daily_track_depends_on_the_day() -> bool:
 	_check("another day gives another", first.points != DailyCourse.build("2027-03-02").points)
 	for day: int in range(1, 29):
 		var level: LevelData = DailyCourse.build("2027-02-%02d" % day)
-		var fine: bool = level.checkpoints.size() > 25 and level.finish_x >= DailyCourse.LENGTH
+		var fine: bool = level.checkpoints.size() > 18 and level.finish_x >= DailyCourse.LENGTH
 		for i: int in range(1, level.points.size()):
 			fine = fine and level.points[i].x > level.points[i - 1].x
 		for i: int in range(1, level.zones.size()):
@@ -1708,6 +1710,98 @@ func _test_music_loops_and_can_be_off() -> bool:
 	_check("and brings it back", not AudioServer.is_bus_mute(bus))
 	app.free()
 	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+func _test_long_road_passes_through_the_night() -> bool:
+	_check("starts by day", JourneySky.at(0.0).darkness() == 0.0 and JourneySky.at(0.0).moonlight == 0.0)
+	var night: SkyPalette = JourneySky.at(0.65)
+	_check("the moon and the stars are out", night.darkness() == 1.0
+			and night.moonlight == 1.0 and night.stars == 1.0)
+	_check("ends at dawn", JourneySky.at(1.0).darkness() == 0.0 and JourneySky.at(1.0).moonlight == 0.0)
+	var jump: float = 0.0
+	for i: int in 1000:
+		jump = maxf(jump, absf(JourneySky.at(i / 1000.0).top.get_luminance()
+				- JourneySky.at((i + 1) / 1000.0).top.get_luminance()))
+	_check_range("largest step between two moments", jump, 0.0, 0.02)
+	var before: float = 0.0
+	for number: int in [1, 4, 9, 20]:
+		var road: LevelData = DailyCourse.build_road(number)
+		_check("road %d: %.0f px, %d gates" % [number, road.finish_x, road.checkpoints.size()],
+				road.finish_x > before * 0.95 and road.finish_x >= DailyCourse.FIRST_ROAD
+				and road.gold_time < road.silver_time and road.silver_time < road.bronze_time)
+		before = road.finish_x
+	_check("a road never changes",
+			DailyCourse.build_road(2).points == DailyCourse.build_road(2).points)
+	return true
+
+
+## A careful rider must not get past any wall, ravine, or bridge.
+func _test_slow_riders_fail_speed_pieces() -> bool:
+	await _ride_speed_pieces(func(_needed: float) -> float: return 390.0, false)
+	return true
+
+
+## A little more than the speed on the board is enough.
+func _test_signs_tell_the_truth() -> bool:
+	await _ride_speed_pieces(func(needed: float) -> float: return needed + 15.0, true)
+	return true
+
+
+func _ride_speed_pieces(choose_speed: Callable, should_pass: bool) -> void:
+	var session: GameSession = load("res://scenes/main.tscn").instantiate()
+	session.level = DailyCourse.build_road(4)
+	root.add_child(session)
+	for board: Vector2 in session.level.signs.slice(0, 6):
+		session.restart()
+		var from: float = board.x - 260.0
+		session.bike.position = Vector2(from,
+				session.terrain.height_at(from) - GameSession.SPAWN_CLEARANCE)
+		var goal: float = board.x + 1700.0
+		for bridge: Vector3 in session.level.bridges:
+			if absf(bridge.x - board.x - 700.0) < 100.0:
+				goal = bridge.x + bridge.y + 200.0
+		var pilot := Autopilot.new(session)
+		pilot.target_speed = choose_speed.call(board.y)
+		pilot.max_speed = pilot.target_speed + 30.0
+		session.rider = pilot
+		for i: int in 8 * TICKS:
+			await physics_frame
+			if session.bike.is_crashed or session.bike.chassis.global_position.x > goal:
+				break
+		var passed: bool = session.bike.chassis.global_position.x > goal
+		_check("board %.0f at %.0f: passed %s" % [board.y, board.x, passed], passed == should_pass)
+	session.free()
+
+
+func _test_long_road_opens_the_next() -> bool:
+	var app: App = _start_app()
+	await process_frame
+	(app.find_child("LongRoad", true, false) as Button).pressed.emit()
+	var session: GameSession = app.session
+	_check("one tap starts road 1", session != null and session.level.id == &"road_1")
+	var gates: PackedFloat32Array = session.level.checkpoints
+	session.course.update_progress(gates[gates.size() / 2])
+	session.retry()
+	await _seconds(3.0)
+	_check("the headlight is on at night", (session.bike.get_node("Visual") as BikeVisual).headlight > 0.9)
+	session.course.update_progress(gates[gates.size() - 1])
+	session.retry()
+	var pilot := Autopilot.new(session)
+	pilot.target_speed = 820.0
+	pilot.max_speed = 920.0
+	session.rider = pilot
+	for i: int in 30 * TICKS:
+		await physics_frame
+		if session.is_finished:
+			break
+	_check("the finish counts", session.is_finished and app.progress.is_passed(&"road_1"))
+	_check("road 2 is next", app.progress.next_road() == 2)
+	app._ride_next()
+	_check("and it starts", app.session.level.id == &"road_2")
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	_clear_ghosts()
 	return true
 
 

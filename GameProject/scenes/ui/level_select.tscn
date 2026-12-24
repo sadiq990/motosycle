@@ -5,7 +5,7 @@
 [ext_resource type="Theme" path="res://resources/ui/theme.tres" id="3"]
 [ext_resource type="Script" path="res://scripts/ui/safe_area.gd" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/credits.tscn" id="5"]
-[ext_resource type="Script" path="res://scripts/ui/last_light_card.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/ui/mode_card.gd" id="6"]
 
 [node name="LevelSelect" type="CanvasLayer"]
 script = ExtResource("1")
@@ -80,7 +80,15 @@ layout_mode = 2
 
 [node name="LastLight" type="Button" parent="Root/SafeArea/Column/Header"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 82)
+custom_minimum_size = Vector2(262, 82)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Card"
+script = ExtResource("6")
+
+[node name="LongRoad" type="Button" parent="Root/SafeArea/Column/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(262, 82)
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"Card"

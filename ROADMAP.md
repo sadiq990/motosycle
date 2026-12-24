@@ -68,5 +68,12 @@
 - [ ] A person listens to the music and signs off on it
 - [ ] Adjust the light and the medal points after people have played
 
+## Phase 10: Night (built, awaiting playtest)
+- [x] Long Road, from day through a moonlit night to dawn
+- [x] Moon, stars, and a headlight
+- [x] Walls, ravines, and falling bridges that need speed
+- [ ] Decide whether the ten levels need speed pieces too
+- [ ] Adjust the medal times of the roads after people have played
+
 ## Maintenance
 - [ ] Move to Godot 4.8 once 4.8.1 is out, and rerun every test

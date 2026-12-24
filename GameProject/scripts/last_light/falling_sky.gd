@@ -11,8 +11,6 @@ const TIMES: Array[float] = [0.0, 0.35, 0.7, 1.0]
 ## How quickly the sky follows, in 1/s, so a gate brightens it without a jump.
 const RATE: float = 1.6
 
-const DARK: float = 0.6
-
 var _shown: float = 0.0
 
 
@@ -20,11 +18,6 @@ func advance(light: Daylight, delta: float) -> SkyPalette:
 	var gone: float = clampf(1.0 - light.left / Daylight.START, 0.0, 1.0)
 	_shown = lerpf(_shown, gone, 1.0 - exp(-RATE * delta))
 	return at(_shown)
-
-
-## True once dark text would be hard to read on the sky.
-func is_dark() -> bool:
-	return _shown > DARK
 
 
 static func at(gone: float) -> SkyPalette:

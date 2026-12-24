@@ -17,16 +17,22 @@ func _initialize() -> void:
 	print("level          open ms  frame ms  p99 ms  physics ms  gpu ms  draws  primitives")
 	var levels: Array[LevelData] = catalog.levels.duplicate()
 	levels.append(DailyCourse.build("2027-05-01"))
+	levels.append(DailyCourse.build_road(9))
 	for level: LevelData in levels:
 		var session: GameSession = load("res://scenes/main.tscn").instantiate()
 		session.level = level
 		if level.id == DailyCourse.ID:
 			session.daylight = Daylight.new()
+		session.is_journey = level.id == DailyCourse.road_id(9)
 		session.settings_path = "user://performance.cfg"
 		var before: int = Time.get_ticks_usec()
 		root.add_child(session)
 		var opened: float = (Time.get_ticks_usec() - before) / 1000.0
 		session.hud.use_touch()
+		if session.is_journey:
+			# The middle of the night costs the most to draw.
+			session.course.update_progress(level.checkpoints[level.checkpoints.size() / 2])
+			session.retry()
 		session.rider = Autopilot.new(session)
 		for i: int in 30:
 			await process_frame

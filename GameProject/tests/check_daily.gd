@@ -1,31 +1,38 @@
 extends SceneTree
-## Proves that Last Light tracks can be ridden: a simple rider must get from
+## Proves that Last Light tracks and long roads can be ridden: a simple rider must get from
 ## every gate to the next at one of several speeds.
 ##
 ##   godot --headless --fixed-fps 60 --path GameProject \
 ##       --script res://tests/check_daily.gd -- <first day of January 2027> <days> [length]
+##
+## With "road" as the length, the numbers are those of long roads.
 
 const TICKS: int = 240
-const SPEEDS: Array[float] = [720.0, 620.0, 820.0, 520.0, 920.0, 420.0]
+const SPEEDS: Array[float] = [720.0, 820.0, 920.0, 620.0, 1020.0, 520.0]
 const PATIENCE: int = 14 * TICKS
 
 
 func _initialize() -> void:
 	await process_frame
 	var arguments: PackedStringArray = OS.get_cmdline_user_args()
-	var length: float = float(arguments[2]) if arguments.size() > 2 else INF
+	var is_road: bool = arguments.size() > 2 and arguments[2] == "road"
+	var length: float = float(arguments[2]) if arguments.size() > 2 and not is_road else INF
 	var failures: int = 0
 	for i: int in int(arguments[1]):
-		var day: String = "2027-01-%02d" % (int(arguments[0]) + i)
-		failures += await _check_day(day, length)
+		var number: int = int(arguments[0]) + i
+		if is_road:
+			failures += await _check_track("road %d" % number, DailyCourse.build_road(number), length)
+		else:
+			var day: String = "2027-01-%02d" % number
+			failures += await _check_track(day, DailyCourse.build(day), length)
 	for i: int in 10:
 		await process_frame
 	quit(1 if failures else 0)
 
 
-func _check_day(day: String, length: float) -> int:
+func _check_track(day: String, level: LevelData, length: float) -> int:
 	var session: GameSession = load("res://scenes/main.tscn").instantiate()
-	session.level = DailyCourse.build(day)
+	session.level = level
 	session.settings_path = "user://check_daily_%d.cfg" % OS.get_process_id()
 	root.add_child(session)
 	var stops: PackedFloat32Array = [session.level.start_x]

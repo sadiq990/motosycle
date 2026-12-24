@@ -26,6 +26,7 @@ Status: everything in this table is built.
 | Tricks | Flips (500 times the number of turns squared), air over 0.9 s, and wheelies over 1 s (100 per second) earn style points. Turns are counted live in the air. | P9 |
 | Trick rules | Points come 0.35 s after a landing without a crash. Tricks within 4 s multiply, up to five times. Points since a checkpoint are lost on returning to it. | P7 |
 | Ghost | The fastest recorded ride of each level rides along. Checkpoints show the time ahead or behind. It can be turned off in the pause menu. | P7 |
+| Long Road | A long track with checkpoints that runs from day through the night to dawn. The headlight comes on by itself. | P10 |
 | Last Light | A daily track ridden against fading light. No checkpoints to return to. | P8 |
 | Garage | Three bikes and six paints, opened with medal points | P8 |
 | Slow motion | About half a second after a crash. A retry ends it at once, and it costs no time on the clock. | P8 |

@@ -52,6 +52,8 @@ It imports the project, checks that every script compiles, and runs each physics
 | `daily_track_depends_on_the_day`, `daylight_limits_the_ride`, `last_light_is_recorded` | The daily track is stable, the light ends rides, and distances are saved |
 | `sky_darkens_with_the_light` | The ground stands out at every time of day |
 | `garage_*`, `hopper_*`, `hauler_*` | Medals open the garage, and every bike can finish every level |
+| `slow_riders_fail_speed_pieces`, `signs_tell_the_truth` | Every speed piece stops a careful rider, and the speed on its board is enough |
+| `long_road_passes_through_the_night`, `long_road_opens_the_next` | The sky changes without a jump, the headlight comes on, and a finish leads to the next road |
 | `holding_longer_turns_more_flips`, `flips_are_worth_more_each` | The catch lands every hold upright, and greed pays |
 | `slow_motion_ends`, `music_loops_and_can_be_off` | Time returns to normal, and the music switch works |
 | `release_settings_agree` | Version, icon, and font license are right in the export preset |
@@ -126,6 +128,7 @@ It starts the bike at rest every 400 px and reports each place where neither rid
 
 ```bash
 $godot --headless --fixed-fps 60 --path GameProject --script res://tests/check_daily.gd -- 4 1
+$godot --headless --fixed-fps 60 --path GameProject --script res://tests/check_daily.gd -- 1 1 road
 $godot --headless --fixed-fps 60 --path GameProject --script res://tests/daily_balance.gd -- 700
 ```
 

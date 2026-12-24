@@ -28,6 +28,8 @@ var _toast_tween: Tween
 var _panel_tween: Tween
 var _trick_tween: Tween
 ## What the main button of the panel means right now.
+## True on long roads, where starting over would cost minutes.
+var _returns_first: bool = false
 var _primary_signal: Signal = retry_requested
 
 @onready var _time: Label = %Time
@@ -50,7 +52,7 @@ var _primary_signal: Signal = retry_requested
 
 
 func _ready() -> void:
-	(%Restart as Button).pressed.connect(restart_requested.emit)
+	(%Restart as Button).pressed.connect(_press_restart)
 	(%Pause as Button).pressed.connect(pause_requested.emit)
 	_primary.pressed.connect(func() -> void: _primary_signal.emit())
 	_secondary.pressed.connect(restart_requested.emit)
@@ -284,3 +286,16 @@ func _animate_panel() -> void:
 func _place_panel(offset: float) -> void:
 	_panel.offset_top = offset
 	_panel.offset_bottom = offset
+
+
+## Makes the button at the top return to the last gate instead of the start.
+func return_first() -> void:
+	_returns_first = true
+	(%Restart as Button).text = "Go back"
+
+
+func _press_restart() -> void:
+	if _returns_first:
+		retry_requested.emit()
+	else:
+		restart_requested.emit()

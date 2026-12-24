@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.10.0 (2026-12-24)
+
+### Added
+- Long Road: roads of 800 m and more, numbered without end, with checkpoints and medals. The ride starts by day, goes through sunset and a night with a moon and stars, and ends at dawn.
+- A headlight that comes on in the dark, in Last Light too.
+- Three obstacles that only speed can pass, on long roads and in Last Light: walls too steep for the tires, ravines, and plank bridges that fall behind the rider. A board before each shows the speed it needs.
+- On long roads the button at the top goes back to the last gate instead of the start.
+- The moon rises in the last light of a Last Light ride.
+- 4 more tests.
+
+### Changed
+- The tracks of Last Light changed.
+
 ## 0.9.0 (2026-12-24)
 
 ### Added

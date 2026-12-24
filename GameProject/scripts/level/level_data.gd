@@ -26,6 +26,10 @@ const MEDAL_TITLES: PackedStringArray = ["No medal", "Bronze", "Silver", "Gold"]
 ## Ordered left to right. The first zone also covers everything before it.
 @export var zones: Array[SurfaceZone] = []
 @export var obstacles: Array[ObstaclePlacement] = []
+## Bridges that fall behind the rider, as near end, length, and pace in px/s.
+@export var bridges: PackedVector3Array = []
+## Speed boards, as distance and speed in px/s.
+@export var signs: PackedVector2Array = []
 ## Place checkpoints on level ground: the bike returns upright.
 @export var checkpoints: PackedFloat32Array = []
 @export var finish_x: float = 0.0

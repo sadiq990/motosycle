@@ -121,5 +121,6 @@ World gravity is 1100 px/s². Tire friction is 1.3. Godot uses the lower of tire
 
 ## Known limits
 
+- Speed pieces, measured with all three bikes: a wall of slope 1.5 needs about 500 px/s at 200 px high, 700 at 300, and 800 at 350. A ravine needs about 600 px/s at 250 px wide, 700 at 350, and 800 at 420. A wall of slope 1.0 needs no speed at all.
 - A full flip with a safe catch needs about 1.1 s in the air. The mega ramps of Last Light and the two jumps at the end of Open Air are long enough. Most other jumps in the levels are not.
 - Handling was tuned against numbers and an autopilot. It still needs a human verdict.

@@ -44,13 +44,16 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 | `ride/ghost_rider.gd` | Draws a recorded ride |
 | `level/bird_figure.gd` | Draws one bird |
 | `level/sky_birds.gd`, `ground_birds.gd` | Flocks in the sky, and birds that flee from the bike |
-| `last_light/daily_course.gd` | Lays out the track of one day from ready-made pieces |
+| `last_light/daily_course.gd` | Lays out the track of one day, or a long road, from ready-made pieces |
+| `road/falling_bridge.gd` | A bridge whose planks drop behind the rider |
+| `road/speed_sign.gd` | Board with the speed the next piece needs |
+| `road/journey_sky.gd` | Turns the distance on a long road into a sky |
 | `last_light/daylight.gd` | Light left in a ride, and what brings it back |
 | `last_light/falling_sky.gd` | Turns the light left into a sky |
 | `garage/bike_model.gd`, `bike_paint.gd` | One bike, and one paint |
 | `garage/garage_catalog.gd` | All of them, and which is chosen |
 | `ui/garage_screen.gd`, `garage_card.gd` | The garage, and one choice in it |
-| `ui/last_light_card.gd` | Way into Last Light, on the level list |
+| `ui/mode_card.gd` | Way into Last Light or a long road, on the level list |
 | `effects/slow_motion.gd` | Slows time for a moment |
 | `settings/game_settings.gd` | Player preferences and their file |
 | `level/level_data.gd` | One level: shape, surfaces, obstacles, checkpoints, finish, sky, and medal times |
@@ -91,7 +94,13 @@ Ghosts are kept in `user://ghosts`, one file per level, with 30 samples per seco
 
 A Last Light ride is a normal `GameSession` with a `Daylight` set. The session spends the light, and ends the ride when it is gone or the bike crashes. `App` supplies the track and saves the distance. A piece of track starts and ends on level ground, so pieces fit in any order. After changing one, run `tests/check_daily.gd`.
 
-Changing `DailyCourse` changes the track of the current day for everyone who updates. Do it only in a release.
+Changing `DailyCourse` changes the track of the current day, and every long road, for everyone who updates. Saved road times and ghosts then belong to the old shape. Do it only in a release.
+
+## Long Road
+
+A long road is a normal `GameSession` with checkpoints and `is_journey` set, which makes the sky follow the distance. `App` saves it like a level, under the ID `road_<number>`. The number seeds the layout.
+
+`SkyPalette.darkness()` decides when text turns pale and how bright the headlight is, in both modes.
 
 ## Fixed timestep
 
