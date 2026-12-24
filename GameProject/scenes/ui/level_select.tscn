@@ -126,10 +126,17 @@ size_flags_vertical = 3
 mouse_filter = 2
 theme_override_constants/separation = 16
 
-[node name="ToFirst" type="Button" parent="Root/SafeArea/Column/Pages"]
+[node name="Left" type="VBoxContainer" parent="Root/SafeArea/Column/Pages"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="ToFirst" type="Button" parent="Root/SafeArea/Column/Pages/Left"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(82, 0)
 layout_mode = 2
+size_flags_vertical = 3
 theme_type_variation = &"Card"
 script = ExtResource("8")
 numbers = "1–10"
@@ -171,13 +178,40 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("9")
 
-[node name="ToFire" type="Button" parent="Root/SafeArea/Column/Pages"]
+[node name="DuelGrid" type="GridContainer" parent="Root/SafeArea/Column/Pages"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 16
+columns = 3
+
+[node name="Right" type="VBoxContainer" parent="Root/SafeArea/Column/Pages"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="ToFire" type="Button" parent="Root/SafeArea/Column/Pages/Right"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(82, 0)
 layout_mode = 2
+size_flags_vertical = 3
 theme_type_variation = &"Card"
 script = ExtResource("8")
 numbers = "11–15"
+points_left = false
+
+[node name="ToDuels" type="Button" parent="Root/SafeArea/Column/Pages/Right"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(82, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Card"
+script = ExtResource("8")
+numbers = "Duels"
 points_left = false
 
 [node name="GoalsPage" parent="Root/SafeArea" instance=ExtResource("7")]

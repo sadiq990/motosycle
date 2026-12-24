@@ -81,6 +81,25 @@ func record_finish(id: StringName, seconds: float, was_clean: bool) -> bool:
 	return is_best
 
 
+## True once the player has crossed the line before this rival.
+func has_won(id: StringName) -> bool:
+	return _is_set(id, "won")
+
+
+## Duels lost to this rival, counted at the finish.
+func losses(id: StringName) -> int:
+	var value: Variant = _file.get_value(id, "losses", 0)
+	return maxi(value, 0) if value is int else 0
+
+
+func record_duel(id: StringName, has_won_now: bool) -> void:
+	if has_won_now:
+		_file.set_value(id, "won", true)
+	else:
+		_file.set_value(id, "losses", losses(id) + 1)
+	_save()
+
+
 ## Best style score, or zero.
 func best_style(id: StringName) -> int:
 	var value: Variant = _file.get_value(id, "best_style", 0)

@@ -53,7 +53,9 @@ const TESTS: PackedStringArray = [
 	"lava_chases_and_cools", "hot_air_carries_the_bike", "bombs_hit_who_does_not_dodge",
 	"fire_opens_after_five_levels", "clumsy_rider_finishes_early_levels",
 	"clumsy_rider_finishes_late_levels", "clumsy_rider_finishes_fire_levels",
-	"rescue_brings_the_bike_level"]
+	"rescue_brings_the_bike_level", "rival_rides_fit_their_tracks",
+	"rivals_open_one_by_one", "duel_is_won_and_lost", "clumsy_rider_beats_the_first_rivals",
+	"fast_rider_beats_the_last_rivals", "duels_fit_screens"]
 
 ## Speeds that ride each level well, as pairs of distance and target speed.
 const PLANS: Dictionary[String, PackedVector2Array] = {
@@ -1245,7 +1247,7 @@ func _test_level_list_fits_screens() -> bool:
 		var safe := Rect2(margins.x, margins.y, size.x - margins.x - margins.z,
 				size.y - margins.y - margins.w)
 		_check_layout(app.level_select, safe, "level list at %s" % size)
-		app.level_select.show_chapter(true)
+		app.level_select.show_page(LevelSelect.Page.FIRE)
 		await process_frame
 		await process_frame
 		_check_layout(app.level_select, safe, "fire chapter at %s" % size)
@@ -1647,7 +1649,7 @@ func _test_garage_opens_with_medals() -> bool:
 	_check("only the first of each is open", cards.filter(func(card: Node) -> bool:
 			return not (card as Button).disabled).size() == 2)
 	var total: int = (app.catalog.levels.size() * LevelData.Medal.GOLD
-			+ app.goals.goals.size())
+			+ app.goals.goals.size() + app.rivals.rivals.size() * app.rivals.reward)
 	for card: Node in cards:
 		_check("%s can be earned" % card.name, int((card as GarageCard).item.get("needed")) <= total)
 	for level: LevelData in app.catalog.levels.slice(0, 4):
@@ -2116,6 +2118,235 @@ func _ride_clumsily(first: int, end: int) -> bool:
 		_check("%s: %d crashes, at most %d in one place" % [level.id, crashes, most],
 				session.is_finished)
 		session.free()
+	return true
+
+
+## A recording is only good for the track it was made on.
+func _test_rival_rides_fit_their_tracks() -> bool:
+	var list: RivalList = load("res://resources/rivals.tres")
+	var garage: GarageCatalog = load("res://resources/bike/garage.tres")
+	var pace: float = 0.0
+	for rival: Rival in list.rivals:
+		var level: LevelData = DailyCourse.build_duel(rival)
+		var ride: GhostTrack = rival.load_ride()
+		_check("%s has a ride" % rival.title, ride != null)
+		if ride == null:
+			continue
+		var terrain := Terrain.new()
+		_world.add_child(terrain)
+		terrain.build(level)
+		var deepest: float = 0.0
+		var farthest_jump: float = 0.0
+		var before: PackedFloat32Array = ride.at(0.0)
+		for i: int in ride.sample_count():
+			var now: PackedFloat32Array = ride.at(i / GhostTrack.RATE)
+			for axle: int in [3, 5]:
+				var x: float = now[axle]
+				# Beside a cliff the ground jumps, so the highest place nearby counts.
+				var ground: float = maxf(terrain.height_at(x),
+						maxf(terrain.height_at(x - 30.0), terrain.height_at(x + 30.0)))
+				deepest = maxf(deepest, now[axle + 1] - ground)
+			farthest_jump = maxf(farthest_jump, absf(now[0] - before[0]))
+			before = now
+		_check_range("%s: wheels below the ground" % rival.title, deepest, 0.0, 6.0)
+		_check_range("%s: longest step" % rival.title, farthest_jump, 0.0, 60.0)
+		_check("%s crosses the finish on time" % rival.title,
+				absf(ride.time_at(level.finish_x) - ride.finish_time) < 0.1)
+		var speed: float = (level.finish_x - level.start_x) / ride.finish_time
+		_check("%s is faster than the one before: %.0f px/s" % [rival.title, speed], speed > pace)
+		pace = speed
+		_check("%s rides a bike from the garage" % rival.title,
+				garage.model_named(rival.bike).id == rival.bike)
+		terrain.free()
+	return true
+
+
+func _test_rivals_open_one_by_one() -> bool:
+	var app: App = _start_app()
+	await process_frame
+	var list: RivalList = app.rivals
+	_check("nobody is there at first", list.next_to_meet(app.progress,
+			app.catalog.passed_count(app.progress)) == -1)
+	for i: int in 2:
+		app.progress.record_finish(app.catalog.levels[i].id, 90.0, true)
+	app.ride(2)
+	app.session.elapsed = 90.0
+	app.session.course.update_progress(app.session.level.finish_x)
+	_check("the third level announces the first rival",
+			"Mira" in (app.find_child("PanelDetail", true, false) as Label).text)
+	var passed: int = app.catalog.passed_count(app.progress)
+	_check("only the first is open", list.is_open(0, app.progress, passed)
+			and not list.is_open(1, app.progress, passed))
+	for i: int in list.patience - 1:
+		app.progress.record_duel(&"duel_mira", false)
+	_check("four losses open nothing", not list.is_open(1, app.progress, passed))
+	app.progress.record_duel(&"duel_mira", false)
+	_check("five do", list.is_open(1, app.progress, passed))
+	_check("losses are worth nothing", list.points(app.progress) == 0)
+	app.progress.record_duel(&"duel_mira", true)
+	app.progress = PlayerProgress.new(_progress_path())
+	_check("a win is saved and worth points", app.progress.has_won(&"duel_mira")
+			and list.points(app.progress) == list.reward)
+	app.show_levels()
+	(app.find_child("ToDuels", true, false) as Button).pressed.emit()
+	var cards: Array[Node] = app.find_children("*", "DuelCard", true, false)
+	_check("one card for each rival", cards.size() == list.rivals.size()
+			and (cards[0] as Control).is_visible_in_tree())
+	(cards[1] as Button).pressed.emit()
+	_check("a card starts the duel", app.session.opponent == list.rivals[1])
+	app.show_levels()
+	_check("the list comes back to the duels",
+			(app.find_child("DuelGrid", true, false) as Control).visible)
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+func _test_duel_is_won_and_lost() -> bool:
+	var app: App = _start_app()
+	await process_frame
+	for i: int in 3:
+		app.progress.record_finish(app.catalog.levels[i].id, 90.0, true)
+	app.ride_duel(0)
+	var session: GameSession = app.session
+	var rival: RivalRider = session.get_node("RivalRider")
+	var start: Vector2 = Vector2(session.opponent_ride.at(0.0)[0], 0.0)
+	await _seconds(1.0)
+	_check("the rival waits for the player", absf(rival.place().x - start.x) < 1.0 and rival.visible)
+	var pilot := Autopilot.new(session)
+	session.rider = pilot
+	await _seconds(3.0)
+	_check("and rides with them", rival.place().x > start.x + 300.0)
+	var drawn: Array[int] = [0]
+	rival.draw.connect(func() -> void: drawn[0] += 1)
+	for i: int in 30:
+		await process_frame
+	_check_range("drawings in 30 frames", drawn[0], 20, 31)
+	var before: float = rival.place().x
+	session.pause()
+	# Between frames, as when a player taps. Resuming inside a physics tick after
+	# pausing between frames makes Godot 4.7.2 log errors about its body lists.
+	await create_timer(0.3).timeout
+	_check("a pause stops both", rival.place().x == before)
+	session.resume()
+	await _seconds(0.1)
+	session.bike.crash()
+	await _seconds(0.5)
+	_check("a crash does not stop the rival", rival.place().x > before)
+	var finish: float = session.level.finish_x
+	session.elapsed = session.opponent_ride.finish_time - 1.5
+	session.course.update_progress(finish)
+	_check("a win is kept", app.progress.has_won(&"duel_mira") and session.is_finished)
+	_check("the way on leads to the next rival",
+			"Otto" in (app.find_child("Primary", true, false) as Button).text)
+	_check("the rival says something", session.opponent.after_losing
+			in (app.find_child("PanelDetail", true, false) as Label).text)
+	app._ride_next()
+	session = app.session
+	session.elapsed = session.opponent_ride.finish_time
+	session.course.update_progress(session.level.finish_x)
+	_check("a tie is not a win", not app.progress.has_won(&"duel_otto")
+			and app.progress.losses(&"duel_otto") == 1)
+	_check("a duel leaves no ghost file", not FileAccess.file_exists(
+			_ghost_folder().path_join("duel_otto.ghost")))
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+## The first two rivals are for everyone, retries included.
+func _test_clumsy_rider_beats_the_first_rivals() -> bool:
+	for i: int in 2:
+		var seconds: float = await _time_of_duel(i, func(session: GameSession, tries: int) -> PlayerInput:
+				var rider := HumanRider.new(session)
+				rider.speed = [700.0, 850.0, 600.0, 780.0][tries % 4]
+				return rider)
+		_check("%.1f s is enough for rival %d" % [seconds, i + 1], seconds
+				< (load("res://resources/rivals.tres") as RivalList).rivals[i].load_ride().finish_time)
+	return true
+
+
+## Nobody is out of reach: a rider without mistakes beats even the last ones.
+func _test_fast_rider_beats_the_last_rivals() -> bool:
+	for i: int in [4, 5]:
+		var best: float = INF
+		for speed: float in [860.0, 920.0]:
+			best = minf(best, await _time_of_duel(i, func(session: GameSession, tries: int) -> PlayerInput:
+					var rider := Autopilot.new(session)
+					rider.target_speed = speed - 60.0 * tries
+					rider.max_speed = rider.target_speed + 100.0
+					return rider))
+		_check("%.1f s is enough for rival %d" % [best, i + 1], best
+				< (load("res://resources/rivals.tres") as RivalList).rivals[i].load_ride().finish_time)
+	return true
+
+
+## Rides one duel with a new rider after each gate and each crash.
+func _time_of_duel(index: int, make_rider: Callable) -> float:
+	var rival: Rival = (load("res://resources/rivals.tres") as RivalList).rivals[index]
+	var session: GameSession = load("res://scenes/main.tscn").instantiate()
+	session.level = DailyCourse.build_duel(rival)
+	session.settings_path = _settings_path()
+	_world.add_child(session)
+	var tries: int = 0
+	var gate: float = session.course.respawn_x()
+	session.rider = make_rider.call(session, 0)
+	for i: int in 200 * TICKS:
+		await physics_frame
+		if session.rider is HumanRider:
+			(session.rider as HumanRider).advance()
+		if session.course.respawn_x() != gate:
+			gate = session.course.respawn_x()
+			if tries > 0:
+				tries = 0
+				session.rider = make_rider.call(session, 0)
+		if session.is_finished:
+			break
+		if session.bike.is_crashed or session.is_stalled():
+			tries += 1
+			session.retry()
+			session.rider = make_rider.call(session, tries)
+	var seconds: float = session.elapsed if session.is_finished else INF
+	session.free()
+	return seconds
+
+
+func _test_duels_fit_screens() -> bool:
+	var screens: Dictionary[Vector2i, Vector4] = {
+		Vector2i(1280, 720): Vector4.ZERO, Vector2i(1280, 960): Vector4.ZERO,
+		Vector2i(1560, 720): Vector4(108, 0, 108, 39)}
+	for size: Vector2i in screens:
+		var viewport := SubViewport.new()
+		viewport.size = size
+		_world.add_child(viewport)
+		var app: App = _start_app(viewport)
+		var margins: Vector4 = screens[size]
+		var safe := Rect2(margins.x, margins.y, size.x - margins.x - margins.z,
+				size.y - margins.y - margins.w)
+		(app.find_child("SafeArea", true, false) as SafeArea).apply(margins)
+		app.level_select.show_page(LevelSelect.Page.DUELS)
+		await process_frame
+		await process_frame
+		_check_layout(app.level_select, safe, "duels at %s" % size)
+		for card: Node in app.find_children("*", "DuelCard", true, false):
+			if not (card as DuelCard).text_fits():
+				_check("text fits on duel %d at %s" % [card.get_index() + 1, size], false)
+		for i: int in app.rivals.rivals.size():
+			app.ride_duel(i)
+			(app.find_child("SafeArea", true, false) as SafeArea).apply(margins)
+			await process_frame
+			var bar: Rect2 = (app.find_child("DuelBar", true, false) as Control).get_global_rect()
+			_check("the bar is clear of the numbers and buttons", safe.encloses(bar)
+					and not bar.grow(20.0).intersects((app.find_child("Time", true, false) as Control).get_global_rect())
+					and not bar.grow(20.0).intersects((app.find_child("Restart", true, false) as Control).get_global_rect()))
+			app.session.elapsed = 100.0 if i % 2 else 10.0
+			app.session.course.update_progress(app.session.level.finish_x)
+			for k: int in 15:
+				await process_frame
+			_check_layout(app.session, safe, "end of duel %d at %s" % [i + 1, size])
+		viewport.queue_free()
+		await process_frame
+	DirAccess.remove_absolute(_progress_path())
 	return true
 
 

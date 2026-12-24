@@ -9,12 +9,17 @@ const PAINT: String = "paint"
 @export var paints: Array[BikePaint] = []
 
 
-## The chosen bike, or the first one if nothing valid was chosen.
-func model_for(progress: PlayerProgress) -> BikeModel:
+## The bike with this name, or the first one.
+func model_named(id: StringName) -> BikeModel:
 	for model: BikeModel in models:
-		if model.id == progress.choice(MODEL):
+		if model.id == id:
 			return model
 	return models[0]
+
+
+## The chosen bike, or the first one if nothing valid was chosen.
+func model_for(progress: PlayerProgress) -> BikeModel:
+	return model_named(progress.choice(MODEL))
 
 
 func paint_for(progress: PlayerProgress) -> BikePaint:

@@ -119,6 +119,23 @@ Numbered roads without end. Road 1 is about 800 m and each later one is about 11
 
 Distance is the clock: day, sunset, moonrise, deep night, and dawn at the finish. Darkness is a reward here and never ends the ride. In Last Light it is the threat.
 
+### Duels
+
+Medals compare the player with a number. A rival is somebody to chase. Six riders wait in order, each with a track of 370 to 660 m, a bike, and a way of riding:
+
+| Rival | Bike | Average speed | Track |
+|---|---|---|---|
+| Mira | Trail | 470 px/s | Mild, dawn |
+| Otto | Hauler | 530 px/s | Mild, day |
+| Wren | Hopper | 570 px/s | Speed pieces after every gate |
+| Cinder | Trail | 600 px/s | Volcano |
+| Sable | Hauler | 650 px/s | Night |
+| Vale | Trail | 700 px/s | Volcano and the hardest pieces |
+
+A rival rides the same recorded ride each time. That is fair, because nobody speeds up when the player leads, and it lets the player learn where a rival is slow. Riders pass through each other: a race decided by a push would not be about riding. The rival does not wait after a crash, so checkpoints cost only time, and a duel can be won with a retry.
+
+The first rival opens after three levels. A win opens the next and is worth two garage points. Five losses also open the next, so nobody is stuck behind one rider. In tests, a slow and clumsy rider beats the first two, and a rider without mistakes beats the last one by about five seconds.
+
 ### Speed pieces
 
 The first long roads could be ridden at any speed, so nothing was at stake. Now a piece that only speed can pass comes after every second gate, and from road 4 after every gate except beside a mega ramp. They get harder along the road and from road to road.

@@ -20,6 +20,8 @@ const TIP_TIME: float = 3.6
 const FADE_TIME: float = 0.16
 const PANEL_RISE: float = 24.0
 const TRICK_TIME: float = 1.6
+## The bar of a duel takes the place of the messages, so they move down.
+const DUEL_SHIFT: float = 72.0
 const INK := Color("14232a")
 const PALE := Color("f0e9db")
 
@@ -39,6 +41,7 @@ var _primary_signal: Signal = retry_requested
 @onready var _style: Label = %Style
 @onready var _trick: Label = %Trick
 @onready var _toast: Label = %Toast
+@onready var _duel_bar: DuelBar = %DuelBar
 @onready var _panel: Control = %Panel
 @onready var _title: Label = %PanelTitle
 @onready var _detail: Label = %PanelDetail
@@ -119,6 +122,48 @@ func show_finished(seconds: float, is_clean: bool, level: LevelData, style: int 
 	_medal.visible = medal != LevelData.Medal.NONE
 
 
+func start_duel(rival: Rival, my_color: Color) -> void:
+	_duel_bar.rival_name = rival.title
+	_duel_bar.rival_color = rival.paint.main
+	_duel_bar.my_color = my_color
+	_duel_bar.show()
+	for label: Label in [_toast, _trick]:
+		label.offset_top += DUEL_SHIFT
+		label.offset_bottom += DUEL_SHIFT
+
+
+## Shares of the track from 0 to 1, and the pixels the player is ahead.
+func update_duel(mine: float, theirs: float, lead: float, delta: float) -> void:
+	_duel_bar.update(mine, theirs, lead / PIXELS_PER_METRE, delta)
+
+
+func show_passing(text: String) -> void:
+	_show_toast(text, TOAST_TIME)
+
+
+## `margin` is the time ahead of the rival at the finish, below zero if behind.
+func show_duel_over(rival: Rival, seconds: float, margin: float) -> void:
+	var words: String = rival.after_losing if margin > 0.0 else rival.after_winning
+	var result: String = "%.2f s %s" % [absf(margin), "ahead" if margin > 0.0 else "behind"]
+	_show_panel("You win" if margin > 0.0 else "%s wins" % rival.title,
+			"%s, %s\n\"%s\"" % [format_time(seconds), result, words], "Ride again", false)
+	_levels.show()
+
+
+## After a duel, the way on leads to the next rival.
+func offer_next_rival(title: String) -> void:
+	_primary.text = "Meet %s" % title
+	_primary_signal = next_requested
+	_secondary.text = "Ride again"
+	_secondary.show()
+
+
+## One more line on the panel.
+func add_detail(text: String) -> void:
+	_detail.text += "\n" + text
+	_detail.show()
+
+
 ## Adds what only the level list knows to the finish panel.
 func offer_levels(has_next: bool, is_best: bool) -> void:
 	_levels.show()
@@ -189,6 +234,7 @@ func use_pale_text(is_pale: bool) -> void:
 	if is_pale == _is_pale:
 		return
 	_is_pale = is_pale
+	_duel_bar.is_pale = is_pale
 	for label: Label in [_time, _speed, _style, _toast, _trick]:
 		label.add_theme_color_override(&"font_color", PALE if is_pale else INK)
 		label.add_theme_color_override(&"font_outline_color", Color(INK if is_pale else PALE, 0.8))

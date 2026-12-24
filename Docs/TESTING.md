@@ -58,6 +58,10 @@ It imports the project, checks that every script compiles, and runs each physics
 | `clumsy_rider_finishes_*` | A late and rough rider finishes every level, so none needs the timing of a machine |
 | `lava_chases_and_cools`, `hot_air_carries_the_bike`, `bombs_hit_who_does_not_dodge` | Each new hazard punishes what it should and nothing else |
 | `rescue_brings_the_bike_level` | A lean against a steep tilt ends level |
+| `rival_rides_fit_their_tracks` | Each recording stays on its track, ends at the finish, and is faster than the one before |
+| `rivals_open_one_by_one`, `duel_is_won_and_lost` | What opens a rival, and what a win, a loss, and a tie do |
+| `clumsy_rider_beats_the_first_rivals`, `fast_rider_beats_the_last_rivals` | The first rivals are for everyone, and the last are within reach |
+| `duels_fit_screens` | The page, the bar, and the result fit every screen |
 | `fire_opens_after_five_levels` | The second chapter opens and can be reached |
 | `new_shape_keeps_the_medal` | A changed level never costs the player a finish or a medal |
 | `stalled_bike_can_go_back` | A bike without speed is not trapped |
@@ -141,7 +145,8 @@ It starts the bike at rest every 400 px and reports each place where neither rid
 ```bash
 $godot --headless --fixed-fps 60 --path GameProject --script res://tests/check_daily.gd -- 4 1
 $godot --headless --fixed-fps 60 --path GameProject --script res://tests/check_daily.gd -- 1 1 road
+$godot --headless --fixed-fps 60 --path GameProject --script res://tests/check_daily.gd -- duel 0
 $godot --headless --fixed-fps 60 --path GameProject --script res://tests/daily_balance.gd -- 700
 ```
 
-The first rides every stretch between gates on January 4, 2027, and fails if a simple rider cannot get through at any of six speeds. The second rides four days without stopping at the given speed and prints the distance. Run both after changing a piece of track, the light, or the handling.
+The first rides every stretch between gates on January 4, 2027, and fails if a simple rider cannot get through at any of six speeds. The next two do the same for a long road and for the track of a rival. The last rides four days without stopping at the given speed and prints the distance. Run them after changing a piece of track, the light, or the handling.

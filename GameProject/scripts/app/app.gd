@@ -9,10 +9,12 @@ const LEVELS_SCENE: PackedScene = preload("res://scenes/ui/level_select.tscn")
 ## Stands in for a level number during a Last Light ride.
 const LAST_LIGHT: int = -1
 const LONG_ROAD: int = -2
+const DUEL: int = -3
 
 @export var catalog: LevelCatalog
 @export var garage: GarageCatalog
 @export var goals: GoalList
+@export var rivals: RivalList
 
 ## Replaceable before adding to the tree, so tests never touch real results.
 var progress_path: String = "user://progress.cfg"
@@ -23,10 +25,12 @@ var session: GameSession
 var level_select: LevelSelect
 var garage_screen: GarageScreen
 
-## The level being ridden, LAST_LIGHT, or LONG_ROAD.
+## The level being ridden, LAST_LIGHT, LONG_ROAD, or DUEL.
 var _index: int = 0
 var _road: int = 1
-## The last level ridden from the list, or -1.
+## The place of the rival in the list.
+var _duel: int = 0
+## The last level ridden from the list, DUEL after a duel, or -1.
 var _last_level: int = -1
 ## Points before the last result, to name what new ones opened.
 var _points_shown: int = 0
@@ -49,10 +53,12 @@ func show_levels() -> void:
 	level_select.level_chosen.connect(ride)
 	level_select.last_light_chosen.connect(ride_last_light)
 	level_select.road_chosen.connect(func() -> void: ride_road(progress.next_road()))
+	level_select.duel_chosen.connect(ride_duel)
 	level_select.garage_chosen.connect(show_garage)
 	add_child(level_select)
 	# "--unlock" opens every level for playtests, without changing the results.
 	level_select.setup(catalog, progress, goals, _is_unlocked_for_playtest(), _last_level)
+	level_select.setup_duels(rivals, progress, _is_unlocked_for_playtest(), _last_level == DUEL)
 
 
 func show_garage() -> void:
@@ -86,6 +92,23 @@ func ride_road(number: int) -> void:
 	session.level = DailyCourse.build_road(number)
 	session.is_journey = true
 	_connect_level()
+
+
+## A race against one rival, who starts with the player.
+func ride_duel(index: int) -> void:
+	_clear()
+	_index = DUEL
+	_duel = index
+	_last_level = DUEL
+	var rival: Rival = rivals.rivals[index]
+	session = RIDE_SCENE.instantiate()
+	session.level = DailyCourse.build_duel(rival)
+	session.opponent = rival
+	session.opponent_ride = rival.load_ride()
+	session.opponent_model = garage.model_named(rival.bike)
+	session.duel_ended.connect(_on_duel_ended)
+	session.next_requested.connect(_ride_next)
+	_start_session()
 
 
 func _connect_level() -> void:
@@ -137,6 +160,8 @@ func _clear() -> void:
 func _ride_next() -> void:
 	if _index == LONG_ROAD:
 		ride_road(_road + 1)
+	elif _index == DUEL:
+		ride_duel(_duel + 1)
 	else:
 		ride(_index + 1)
 
@@ -144,6 +169,7 @@ func _ride_next() -> void:
 func _on_finished(seconds: float, is_clean: bool) -> void:
 	var id: StringName = session.level.id
 	var before: Array[Goal] = goals.reached(progress, catalog)
+	var had_rival: bool = rivals.is_open(0, progress, catalog.passed_count(progress))
 	var is_best: bool = progress.record_finish(id, seconds, is_clean)
 	session.hud.offer_levels(_has_next(), is_best)
 	session.hud.show_style_result(session.tricks.score, progress.best_style(id),
@@ -153,12 +179,31 @@ func _on_finished(seconds: float, is_clean: bool) -> void:
 		if is_clean:
 			progress.record_feat("clean_roads", 1)
 	_show_rewards(before)
+	if not had_rival and rivals.is_open(0, progress, catalog.passed_count(progress)):
+		session.hud.add_detail("New: duels. %s waits for you." % rivals.rivals[0].title)
 	_keep_ghost()
 
 
-## Medal points and one point for each goal.
+func _on_duel_ended(margin: float) -> void:
+	var id: StringName = session.level.id
+	var before: Array[Goal] = goals.reached(progress, catalog)
+	var is_first_win: bool = margin > 0.0 and not progress.has_won(id)
+	progress.record_duel(id, margin > 0.0)
+	progress.record_finish(id, session.elapsed, session.is_clean)
+	# What the points open says more than the points.
+	if is_first_win and garage.opened_between(_points_shown, points()).is_empty():
+		session.hud.add_detail("%d points for the garage" % rivals.reward)
+	if rivals.is_open(_duel + 1, progress, catalog.passed_count(progress)):
+		# After a win the way on comes first, after a loss another try does.
+		if margin > 0.0:
+			session.hud.offer_next_rival(rivals.rivals[_duel + 1].title)
+	_show_rewards(before)
+
+
+## Medal points, one point for each goal, and the points for beaten rivals.
 func points() -> int:
-	return catalog.medal_points(progress) + goals.reached(progress, catalog).size()
+	return (catalog.medal_points(progress) + goals.reached(progress, catalog).size()
+			+ rivals.points(progress))
 
 
 ## Tricks count at once, so a goal is announced in the ride that reached it.

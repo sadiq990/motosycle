@@ -10,6 +10,8 @@ signal levels_requested
 signal skip_requested
 ## A Last Light ride is over, after this many metres.
 signal run_ended(metres: int)
+## A duel is over, this many seconds ahead of the rival, or behind below zero.
+signal duel_ended(margin: float)
 
 const BIKE_SCENE: PackedScene = preload("res://scenes/bike/motorcycle.tscn")
 ## Height of the bike's centre of mass above the ground at spawn.
@@ -19,6 +21,9 @@ const HINT_SPEED: float = 250.0
 const STALL_SPEED: float = 60.0
 const STALL_TIME: float = 2.0
 const VOLCANO_FADE: float = 3000.0
+## Pixels past the other rider that count as overtaking, so two riders side by
+## side do not swap places all the time.
+const CLEAR_LEAD: float = 130.0
 const FINISH_BRAKE: float = 0.5
 ## Landing speed, along the ground normal, that shakes the camera fully.
 const FULL_IMPACT: float = 900.0
@@ -49,6 +54,10 @@ var settings_path: String = "user://settings.cfg"
 var haptics: Haptics = Haptics.new()
 ## The ride to race against, or null. Set it before adding the scene.
 var rival: GhostTrack
+## The opponent of a duel, or null. Set all three before adding the scene.
+var opponent: Rival
+var opponent_ride: GhostTrack
+var opponent_model: BikeModel
 ## This attempt, for whoever wants to keep it.
 var recording := GhostTrack.new()
 var tricks := TrickTracker.new()
@@ -63,10 +72,16 @@ var _shown_along: float = 0.0
 ## Seconds without progress, for example at the foot of a wall.
 var _stalled: float = 0.0
 var _next_tip: int = 0
+## The clock of the rival. Unlike the player's, it runs on after the finish.
+var _duel_time: float = 0.0
+## 1 while the player leads, -1 while the rival does.
+var _leader: int = 0
+var _is_rival_home: bool = false
 
 @onready var terrain: Terrain = $Terrain
 @onready var course: Course = $Course
 @onready var _ghost: GhostRider = $GhostRider
+@onready var _rival: RivalRider = $RivalRider
 @onready var _birds: GroundBirds = $GroundBirds
 @onready var _camera: FollowCamera = $FollowCamera
 @onready var _backdrop: Backdrop = $Backdrop
@@ -89,6 +104,14 @@ func _ready() -> void:
 	_birds.build(level, terrain)
 	_ghost.track = rival
 	_ghost.outline = _backdrop.palette.ridges[2]
+	if opponent:
+		_rival.track = opponent_ride
+		_rival.title = opponent.title
+		_rival.paint = opponent.paint
+		_rival.model = opponent_model
+		_rival.engine_pitch = opponent_model.engine_pitch
+		_rival.show()
+		hud.start_duel(opponent, paint.main if paint else BikePaint.new().main)
 	tricks.trick_landed.connect(_on_trick_landed)
 	tricks.flip_turned.connect(_on_flip_turned)
 	hud.restart_requested.connect(restart)
@@ -110,7 +133,9 @@ func _ready() -> void:
 	hud.pause_menu.setup(settings)
 	_apply_settings()
 	restart()
-	if not level.idea.is_empty():
+	if opponent:
+		hud.show_tip("%s: \"%s\"" % [opponent.title, opponent.hello])
+	elif not level.idea.is_empty():
 		hud.show_title(level.title, level.idea)
 
 
@@ -143,6 +168,8 @@ func _physics_process(delta: float) -> void:
 		bike.set_controls(0.0, FINISH_BRAKE, 0.0)
 	else:
 		_ride(delta)
+	if opponent and _has_started and not _is_away:
+		_duel_time += delta / Engine.time_scale
 	if bike.chassis.global_position.y > terrain.lowest_y() + FALL_MARGIN:
 		bike.crash()
 	for wheel: BikeWheel in [bike.rear_wheel, bike.front_wheel]:
@@ -162,10 +189,15 @@ func _process(delta: float) -> void:
 		_backdrop.palette = JourneySky.at(_along(delta))
 	_backdrop.volcano = _volcano_strength()
 	_show_tips()
-	if daylight or is_journey or level.volcano.y > level.volcano.x:
+	if daylight or is_journey or opponent or level.volcano.y > level.volcano.x:
 		var darkness: float = _backdrop.palette.darkness()
+		_rival.headlight = darkness
+		_rival.name_color = Hud.PALE if darkness > 0.0 else Hud.INK
+		_rival.name_edge = Hud.INK if darkness > 0.0 else Hud.PALE
 		hud.use_pale_text(darkness > 0.0)
 		bike.set_headlight(darkness)
+	if opponent:
+		_show_duel(delta)
 	hud.show_style(tricks.score)
 	if settings.ghost:
 		_ghost.show_at(elapsed)
@@ -173,6 +205,29 @@ func _process(delta: float) -> void:
 		_ghost.hide()
 	if speed > HINT_SPEED:
 		hud.hide_hint()
+
+
+## Moves the rival and tells who leads. Once per frame: a redraw asked for in a
+## physics tick is drawn in every tick, four times as often as anyone can see.
+func _show_duel(delta: float) -> void:
+	_rival.show_at(_duel_time)
+	var mine: float = minf(bike.rear_wheel.global_position.x, bike.front_wheel.global_position.x)
+	var lead: float = mine - _rival.rear_x()
+	var length: float = level.finish_x - level.start_x
+	hud.update_duel((mine - level.start_x) / length, (_rival.rear_x() - level.start_x) / length,
+			lead, delta)
+	if is_finished or not _has_started:
+		return
+	if not _is_rival_home and _duel_time >= opponent_ride.finish_time:
+		_is_rival_home = true
+		hud.show_passing("%s is at the finish" % opponent.title)
+	elif not _is_rival_home and absf(lead) > CLEAR_LEAD and int(signf(lead)) != _leader:
+		# The first gap after the start is not an overtaking.
+		if _leader != 0 and not bike.is_crashed:
+			hud.show_passing("You pass %s" % opponent.title if lead > 0.0
+					else "%s passes you" % opponent.title)
+			haptics.checkpoint()
+		_leader = int(signf(lead))
 
 
 ## Each tip shows once, just before the place it is about.
@@ -207,6 +262,9 @@ func restart() -> void:
 	is_finished = false
 	is_clean = true
 	_has_started = false
+	_duel_time = 0.0
+	_leader = 0
+	_is_rival_home = false
 	recording.clear()
 	tricks.reset()
 	_farthest = level.start_x
@@ -368,9 +426,10 @@ func _end_run(reason: String) -> void:
 
 ## Seconds ahead of the ghost at this distance, or not a number without one.
 func _lead_at(x: float) -> float:
-	if rival == null or not settings.ghost:
+	var track: GhostTrack = opponent_ride if opponent else (rival if settings.ghost else null)
+	if track == null:
 		return NAN
-	var ghost_time: float = rival.time_at(x)
+	var ghost_time: float = track.time_at(x)
 	return ghost_time - elapsed if ghost_time >= 0.0 else NAN
 
 
@@ -419,5 +478,11 @@ func _on_finish_reached() -> void:
 	_update_controls()
 	tricks.finish(bike)
 	recording.finish_time = elapsed
+	if opponent:
+		# Whole hundredths, because that is what the player sees.
+		var margin: float = (roundi(opponent_ride.finish_time * 100.0) - roundi(elapsed * 100.0)) / 100.0
+		hud.show_duel_over(opponent, elapsed, margin)
+		duel_ended.emit(margin)
+		return
 	hud.show_finished(elapsed, is_clean, level, tricks.score)
 	finished.emit(elapsed, is_clean)

@@ -1,0 +1,151 @@
+[gd_resource type="Resource" script_class="RivalList" format=3]
+
+[ext_resource type="Script" path="res://scripts/duel/rival_list.gd" id="list"]
+[ext_resource type="Script" path="res://scripts/duel/rival.gd" id="rival"]
+[ext_resource type="Script" path="res://scripts/garage/bike_paint.gd" id="paint"]
+[ext_resource type="Resource" path="res://resources/skies/dawn.tres" id="dawn"]
+[ext_resource type="Resource" path="res://resources/skies/day.tres" id="day"]
+[ext_resource type="Resource" path="res://resources/skies/overcast.tres" id="overcast"]
+[ext_resource type="Resource" path="res://resources/skies/ember.tres" id="ember"]
+[ext_resource type="Resource" path="res://resources/skies/midnight.tres" id="midnight"]
+[ext_resource type="Resource" path="res://resources/skies/dusk.tres" id="dusk"]
+
+[sub_resource type="Resource" id="mira_paint"]
+script = ExtResource("paint")
+id = &"mira"
+title = "Mira"
+main = Color(0.165, 0.616, 0.561, 1)
+shade = Color(0.114, 0.435, 0.400, 1)
+
+[sub_resource type="Resource" id="mira"]
+script = ExtResource("rival")
+id = &"mira"
+title = "Mira"
+idea = "Careful, never stops"
+hello = "Slow is smooth. Smooth is enough."
+after_losing = "You ride like you mean it."
+after_winning = "See? No rush at all."
+bike = &"trail"
+paint = SubResource("mira_paint")
+length = 30000.0
+hardness = 0.0
+has_volcano = false
+sky = ExtResource("dawn")
+
+[sub_resource type="Resource" id="otto_paint"]
+script = ExtResource("paint")
+id = &"otto"
+title = "Otto"
+main = Color(0.231, 0.431, 0.659, 1)
+shade = Color(0.153, 0.298, 0.471, 1)
+
+[sub_resource type="Resource" id="otto"]
+script = ExtResource("rival")
+id = &"otto"
+title = "Otto"
+idea = "Heavy bike, steady hand"
+hello = "My bike climbs what yours cannot."
+after_losing = "Hm. Lighter is faster, then."
+after_winning = "Weight wins. Always has."
+bike = &"hauler"
+paint = SubResource("otto_paint")
+length = 34000.0
+hardness = 0.15
+has_volcano = false
+sky = ExtResource("day")
+
+[sub_resource type="Resource" id="wren_paint"]
+script = ExtResource("paint")
+id = &"wren"
+title = "Wren"
+main = Color(0.878, 0.631, 0.000, 1)
+shade = Color(0.690, 0.486, 0.000, 1)
+
+[sub_resource type="Resource" id="wren"]
+script = ExtResource("rival")
+id = &"wren"
+title = "Wren"
+idea = "Light bike, quick on climbs"
+hello = "Try to stay on my wheel."
+after_losing = "Nobody stays with me. You did."
+after_winning = "Too slow! Again?"
+bike = &"hopper"
+paint = SubResource("wren_paint")
+length = 38000.0
+hardness = 0.3
+is_dense = true
+has_volcano = false
+sky = ExtResource("overcast")
+
+[sub_resource type="Resource" id="cinder_paint"]
+script = ExtResource("paint")
+id = &"cinder"
+title = "Cinder"
+main = Color(0.761, 0.255, 0.420, 1)
+shade = Color(0.557, 0.169, 0.302, 1)
+
+[sub_resource type="Resource" id="cinder"]
+script = ExtResource("rival")
+id = &"cinder"
+title = "Cinder"
+idea = "At home beside lava"
+hello = "Mind the lava. I never do."
+after_losing = "You were not even afraid."
+after_winning = "The fire likes me better."
+bike = &"trail"
+paint = SubResource("cinder_paint")
+length = 42000.0
+hardness = 0.45
+is_dense = true
+has_volcano = true
+sky = ExtResource("ember")
+
+[sub_resource type="Resource" id="sable_paint"]
+script = ExtResource("paint")
+id = &"sable"
+title = "Sable"
+main = Color(0.541, 0.388, 0.824, 1)
+shade = Color(0.384, 0.263, 0.612, 1)
+
+[sub_resource type="Resource" id="sable"]
+script = ExtResource("rival")
+id = &"sable"
+title = "Sable"
+idea = "Rides best in the dark"
+hello = "I know this road without light."
+after_losing = "You see well at night."
+after_winning = "The dark was on my side."
+bike = &"hauler"
+paint = SubResource("sable_paint")
+length = 46000.0
+hardness = 0.65
+is_dense = true
+has_volcano = false
+sky = ExtResource("midnight")
+
+[sub_resource type="Resource" id="vale_paint"]
+script = ExtResource("paint")
+id = &"vale"
+title = "Vale"
+main = Color(0.910, 0.894, 0.855, 1)
+shade = Color(0.188, 0.271, 0.302, 1)
+
+[sub_resource type="Resource" id="vale"]
+script = ExtResource("rival")
+id = &"vale"
+title = "Vale"
+idea = "The one to beat"
+hello = "Everyone before me was practice."
+after_losing = "So it is your road now."
+after_winning = "Come back when you are ready."
+bike = &"trail"
+paint = SubResource("vale_paint")
+length = 52000.0
+hardness = 0.9
+is_dense = true
+has_volcano = true
+sky = ExtResource("dusk")
+
+[resource]
+script = ExtResource("list")
+rivals = Array[ExtResource("rival")]([SubResource("mira"), SubResource("otto"), SubResource("wren"), SubResource("cinder"), SubResource("sable"), SubResource("vale")])

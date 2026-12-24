@@ -16,6 +16,9 @@ func _initialize() -> void:
 	_out = FileAccess.open(OS.get_cmdline_user_args()[0], FileAccess.WRITE)
 	for folder: String in FOLDERS:
 		_write_folder(folder)
+	# Rides are plain files, so an export filter could lose them without a word.
+	for rival: Rival in (load("res://resources/rivals.tres") as RivalList).rivals:
+		_out.store_line("%s %s" % [rival.ride_path(), FileAccess.get_md5(rival.ride_path())])
 	_out.store_line("END")
 	_out.close()
 	quit()

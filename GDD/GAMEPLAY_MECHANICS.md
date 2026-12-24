@@ -27,8 +27,9 @@ Status: everything in this table is built.
 | Trick rules | Points come 0.35 s after a landing without a crash. Tricks within 4 s multiply, up to five times. Points since a checkpoint are lost on returning to it. | P7 |
 | Ghost | The fastest recorded ride of each level rides along. Checkpoints show the time ahead or behind. It can be turned off in the pause menu. | P7 |
 | Long Road | A long track with checkpoints that runs from day through the night to dawn. The headlight comes on by itself. | P10 |
+| Duel | A rival rides a recorded ride on their own track. The first across the finish wins. Riders pass through each other, and the rival does not wait after a crash. | P14 |
 | Last Light | A daily track ridden against fading light. No checkpoints to return to. | P8 |
-| Garage | Three bikes and ten paints, opened with points from medals and goals | P8, P12 |
+| Garage | Three bikes and ten paints, opened with points from medals, goals, and beaten rivals | P8, P12, P14 |
 | Vent | Throws the bike up at a fixed speed. Keeps its forward speed. | P12 |
 | Lava | Ends the ride on touch, like water | P12 |
 | Lava flow | Breaks out 640 px behind the bike and follows at a steady pace. Touching it ends the ride. It cools at the end of its stretch. | P13 |

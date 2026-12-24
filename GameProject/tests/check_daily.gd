@@ -5,7 +5,8 @@ extends SceneTree
 ##   godot --headless --fixed-fps 60 --path GameProject \
 ##       --script res://tests/check_daily.gd -- <first day of January 2027> <days> [length]
 ##
-## With "road" as the length, the numbers are those of long roads.
+## With "road" as the length, the numbers are those of long roads. With "duel" as
+## the first word, the second is the place of a rival in the list, from 0.
 
 const TICKS: int = 240
 const SPEEDS: Array[float] = [720.0, 820.0, 920.0, 620.0, 1020.0, 520.0]
@@ -18,6 +19,12 @@ func _initialize() -> void:
 	var is_road: bool = arguments.size() > 2 and arguments[2] == "road"
 	var length: float = float(arguments[2]) if arguments.size() > 2 and not is_road else INF
 	var failures: int = 0
+	if arguments[0] == "duel":
+		var rivals: Array[Rival] = load("res://resources/rivals.tres").rivals
+		var rival: Rival = rivals[int(arguments[1])]
+		failures += await _check_track("duel %s" % rival.id, DailyCourse.build_duel(rival), INF)
+		quit(1 if failures else 0)
+		return
 	for i: int in int(arguments[1]):
 		var number: int = int(arguments[0]) + i
 		if is_road:

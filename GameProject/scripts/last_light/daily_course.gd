@@ -53,6 +53,9 @@ var _gates: PackedFloat32Array = []
 var _bridges: PackedVector3Array = []
 var _signs: PackedVector2Array = []
 var _road: int = 0
+var _has_volcano: bool = true
+## How hard the speed pieces of a duel become, or -1 outside a duel.
+var _top_hardness: float = -1.0
 var _vents: PackedVector2Array = []
 var _is_volcanic: bool = false
 var _volcano := Vector2.ZERO
@@ -86,6 +89,19 @@ static func build_road(number: int) -> LevelData:
 	level.gold_time = snappedf(distance / 690.0, 0.5)
 	level.silver_time = snappedf(distance / 560.0, 0.5)
 	level.bronze_time = snappedf(distance / 410.0, 0.5)
+	return level
+
+
+## The track of one rival. Shorter than a road, and only some have a volcano.
+static func build_duel(rival: Rival) -> LevelData:
+	var course := DailyCourse.new()
+	course._road = ALWAYS_HARD if rival.is_dense else 1
+	course._top_hardness = rival.hardness
+	course._has_volcano = rival.has_volcano
+	var level: LevelData = course._build("duel %s" % rival.id, rival.length)
+	level.id = rival.level_id()
+	level.title = "%s" % rival.title
+	level.sky = rival.sky
 	return level
 
 
@@ -168,6 +184,8 @@ func _wants_speed_test() -> bool:
 
 ## 0 is the mildest speed piece, 1 the hardest.
 func _hardness() -> float:
+	if _top_hardness >= 0.0:
+		return _top_hardness * (0.5 + 0.5 * _challenge)
 	if _road == 0:
 		return 0.8 * _challenge
 	return 0.2 + 0.45 * minf((_road - 1) / 9.0, 1.0) + 0.35 * _challenge
@@ -175,7 +193,7 @@ func _hardness() -> float:
 
 ## Swaps the ground at the edges of the volcanic stretch.
 func _follow_volcano() -> void:
-	var is_inside: bool = _challenge >= VOLCANO_FROM and _challenge < VOLCANO_TO
+	var is_inside: bool = _has_volcano and _challenge >= VOLCANO_FROM and _challenge < VOLCANO_TO
 	if is_inside == _is_volcanic:
 		return
 	_is_volcanic = is_inside

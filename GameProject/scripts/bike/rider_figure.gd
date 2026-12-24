@@ -40,7 +40,7 @@ static func draw_body(canvas: CanvasItem, joints: PackedVector2Array, head_angle
 
 	limb(canvas, hip, shoulder, 7.0, 9.0, paint.main)
 	limb(canvas, hip, hip.lerp(shoulder, 0.12), 7.0, 7.0, DARK)
-	_draw_helmet(canvas, Transform2D(head_angle, joints[RiderPose.Joint.HEAD]), paint)
+	draw_helmet(canvas, Transform2D(head_angle, joints[RiderPose.Joint.HEAD]), paint)
 	limb(canvas, shoulder, elbow, 5.5, 4.5, paint.shade)
 	limb(canvas, elbow, hand, 4.5, 3.5, paint.shade)
 	canvas.draw_circle(hand, 4.5, DARK, true, -1.0, true)
@@ -58,7 +58,7 @@ static func limb(canvas: CanvasItem, from: Vector2, to: Vector2,
 			to - side * to_radius, from - side * from_radius], color)
 
 
-static func _draw_helmet(canvas: CanvasItem, place: Transform2D, paint: BikePaint) -> void:
+static func draw_helmet(canvas: CanvasItem, place: Transform2D, paint: BikePaint) -> void:
 	canvas.draw_circle(place.origin, 11.0, paint.main, true, -1.0, true)
 	canvas.draw_colored_polygon(place * _CHIN, PALE)
 	limb(canvas, place * Vector2(4, -2), place * Vector2(10, -1), 4.0, 3.5, DARK)

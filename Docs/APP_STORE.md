@@ -19,6 +19,7 @@ One thumb balances. The other rides.
 Lean back to lift the front wheel. Lean forward to hold a climb. Every crash is yours, and every clean landing too.
 
 - Fifteen hand-made levels, each with one new idea
+- Duels: six rivals with their own tracks. Be first at the finish.
 - Last Light: a new track every day. Ride as far as you can before night falls.
 - Long Road: ride out by day, through a moonlit night, and into the dawn.
 - Three bikes with their own handling, and ten paints

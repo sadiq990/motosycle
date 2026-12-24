@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.0 (2026-12-24)
+
+### Added
+- Duels: six rivals, each with a name, a bike, colors, and a track of their own. They ride beside the player, and the first one across the finish wins.
+- A bar that shows both riders on the track and the distance between them, and short messages when one passes the other.
+- A page for the rivals in the level list. The first rival opens after three levels, and each one beaten opens the next and gives two points for the garage. After five lost duels the next one opens too.
+- The engine of the rival, heard from where they are.
+- 6 more tests, and a tool that records the rides of the rivals.
+
 ## 0.13.0 (2026-12-24)
 
 ### Added

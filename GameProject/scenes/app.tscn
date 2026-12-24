@@ -1,16 +1,18 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/app/app.gd" id="1"]
 [ext_resource type="Resource" path="res://levels/catalog.tres" id="2"]
 [ext_resource type="Resource" path="res://resources/bike/garage.tres" id="3"]
 [ext_resource type="AudioStream" path="res://assets/audio/music.wav" id="4"]
 [ext_resource type="Resource" path="res://resources/goals.tres" id="5"]
+[ext_resource type="Resource" path="res://resources/rivals.tres" id="6"]
 
 [node name="App" type="Node"]
 script = ExtResource("1")
 catalog = ExtResource("2")
 garage = ExtResource("3")
 goals = ExtResource("5")
+rivals = ExtResource("6")
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
 process_mode = 3

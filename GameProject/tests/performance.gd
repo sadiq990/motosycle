@@ -18,12 +18,18 @@ func _initialize() -> void:
 	var levels: Array[LevelData] = catalog.levels.duplicate()
 	levels.append(DailyCourse.build("2027-05-01"))
 	levels.append(DailyCourse.build_road(9))
+	var rival: Rival = (load("res://resources/rivals.tres") as RivalList).rivals[4]
+	levels.append(DailyCourse.build_duel(rival))
 	for level: LevelData in levels:
 		var session: GameSession = load("res://scenes/main.tscn").instantiate()
 		session.level = level
 		if level.id == DailyCourse.ID:
 			session.daylight = Daylight.new()
 		session.is_journey = level.id == DailyCourse.road_id(9)
+		if level.id == rival.level_id():
+			session.opponent = rival
+			session.opponent_ride = rival.load_ride()
+			session.opponent_model = BikeModel.new()
 		session.settings_path = "user://performance.cfg"
 		var before: int = Time.get_ticks_usec()
 		root.add_child(session)

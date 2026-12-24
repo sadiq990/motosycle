@@ -6,9 +6,15 @@ signal level_chosen(index: int)
 signal last_light_chosen
 signal road_chosen
 signal garage_chosen
+signal duel_chosen(index: int)
+
+enum Page { FIRST, FIRE, DUELS }
+
+var _catalog: LevelCatalog
 
 @onready var _grid: GridContainer = %Grid
 @onready var _fire_grid: GridContainer = %FireGrid
+@onready var _duel_grid: GridContainer = %DuelGrid
 @onready var _count: Label = %Count
 @onready var _credits: Credits = %Credits
 @onready var _goals: GoalsPage = %GoalsPage
@@ -19,8 +25,9 @@ func _ready() -> void:
 	(%Title as Label).text = ProjectSettings.get_setting("application/config/name")
 	(%OpenGoals as Button).pressed.connect(_goals.show)
 	_goals.credits_requested.connect(_credits.open)
-	(%ToFire as Button).pressed.connect(show_chapter.bind(true))
-	(%ToFirst as Button).pressed.connect(show_chapter.bind(false))
+	(%ToFire as Button).pressed.connect(show_page.bind(Page.FIRE))
+	(%ToFirst as Button).pressed.connect(show_page.bind(Page.FIRST))
+	(%ToDuels as Button).pressed.connect(show_page.bind(Page.DUELS))
 	(%LastLight as Button).pressed.connect(last_light_chosen.emit)
 	(%LongRoad as Button).pressed.connect(road_chosen.emit)
 	(%OpenGarage as Button).pressed.connect(garage_chosen.emit)
@@ -28,6 +35,7 @@ func _ready() -> void:
 
 func setup(catalog: LevelCatalog, progress: PlayerProgress, goals: GoalList,
 		unlock_all: bool = false, ridden: int = -1) -> void:
+	_catalog = catalog
 	_goals.setup(goals, progress, catalog)
 	(%OpenGoals as Button).text = "Goals %d/%d" % [
 			goals.reached(progress, catalog).size(), goals.goals.size()]
@@ -46,17 +54,43 @@ func setup(catalog: LevelCatalog, progress: PlayerProgress, goals: GoalList,
 			else "Opens after %d levels" % catalog.fire_needs)
 	# The list opens where the player just was.
 	var shown: int = ridden if ridden >= 0 else maxi(next, 0)
-	show_chapter(shown >= catalog.first_chapter)
+	show_page(Page.FIRE if shown >= catalog.first_chapter else Page.FIRST)
 	# Ready for the arrow keys, without a frame until one is used.
 	if next >= 0 and (next >= catalog.first_chapter) == _fire_grid.visible:
 		_card(next).grab_focus(true)
 
 
-func show_chapter(is_fire: bool) -> void:
-	_grid.visible = not is_fire
-	_fire_grid.visible = is_fire
-	(%ToFire as Button).visible = not is_fire
-	(%ToFirst as Button).visible = is_fire
+## One card for each rival. `is_shown` opens the page at once.
+func setup_duels(list: RivalList, progress: PlayerProgress, unlock_all: bool,
+		is_shown: bool) -> void:
+	var passed: int = _catalog.passed_count(progress)
+	var next: int = list.next_to_meet(progress, passed)
+	for i: int in list.rivals.size():
+		var rival: Rival = list.rivals[i]
+		var is_open: bool = unlock_all or list.is_open(i, progress, passed)
+		var status: String = "Race"
+		if not is_open:
+			status = ("Pass %d levels first" % list.needs if i == 0
+					else "Beat %s first" % list.rivals[i - 1].title)
+		elif progress.has_won(rival.level_id()):
+			status = "Beaten in %s" % Hud.format_time(progress.best_time(rival.level_id()))
+		var card := DuelCard.new()
+		_duel_grid.add_child(card)
+		card.setup(rival, status, is_open, i == next)
+		card.pressed.connect(duel_chosen.emit.bind(i))
+	if is_shown:
+		show_page(Page.DUELS)
+		if next >= 0:
+			(_duel_grid.get_child(next) as Control).grab_focus(true)
+
+
+func show_page(page: Page) -> void:
+	_grid.visible = page == Page.FIRST
+	_fire_grid.visible = page == Page.FIRE
+	_duel_grid.visible = page == Page.DUELS
+	(%Left as Control).visible = page != Page.FIRST
+	(%ToFire as Button).visible = page == Page.FIRST
+	(%Right as Control).visible = page != Page.DUELS
 
 
 func _card(index: int) -> LevelCard:

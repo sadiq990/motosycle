@@ -88,5 +88,11 @@
 - [x] Walls that a person can ride
 - [ ] Adjust the medal times of the chapter after people have played
 
+## Phase 14: Rivals (built, awaiting playtest)
+- [x] Six rivals with their own tracks, bikes, colors, and words
+- [x] Live distance, overtaking, and a result against the rival
+- [x] A page for duels in the level list
+- [ ] Adjust the pace of the rivals after people have played
+
 ## Maintenance
 - [ ] Move to Godot 4.8 once 4.8.1 is out, and rerun every test

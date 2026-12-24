@@ -43,6 +43,8 @@ The bike is the only strong color on screen, whatever its paint. Orange in the i
 
 Birds are flat silhouettes in the ridge or ground color, never orange. Sky flocks move slowly in a loose V, beat a few times, and glide. Birds on the ground are a small surprise, not a hazard, so they stay clear of checkpoints and obstacles.
 
+A rival is a full bike and rider in their own colors, because in a duel both riders matter. No rival is orange, and a name stands over their head. On the bar at the top the player is a circle and the rival a diamond, so color is not the only sign.
+
 The ghost is one pale shape with a ridge-colored outline, so it reads on sky and hills and is never mistaken for the player.
 
 ## Shape

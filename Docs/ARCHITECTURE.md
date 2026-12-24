@@ -44,7 +44,10 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 | `ride/ghost_rider.gd` | Draws a recorded ride |
 | `level/bird_figure.gd` | Draws one bird |
 | `level/sky_birds.gd`, `ground_birds.gd` | Flocks in the sky, and birds that flee from the bike |
-| `last_light/daily_course.gd` | Lays out the track of one day, or a long road, from ready-made pieces |
+| `last_light/daily_course.gd` | Lays out the track of one day, a long road, or a duel, from ready-made pieces |
+| `duel/rival.gd`, `rival_list.gd` | Who a rival is, their track, and what opens them (`resources/rivals.tres`) |
+| `duel/rival_rider.gd` | Draws the rival from a recorded ride, with engine sound |
+| `ui/duel_bar.gd`, `duel_card.gd` | Both riders on one line, and a rival in the list |
 | `road/falling_bridge.gd` | A bridge whose planks drop behind the rider |
 | `road/speed_sign.gd` | Board with the speed the next piece needs |
 | `volcano/vent.gd` | A crack that erupts and throws the bike up |
@@ -105,6 +108,10 @@ When a level changes so much that old times cannot be compared, raise its `revis
 ## Last Light
 
 A Last Light ride is a normal `GameSession` with a `Daylight` set. The session spends the light, and ends the ride when it is gone or the bike crashes. `App` supplies the track and saves the distance. A piece of track starts and ends on level ground, so pieces fit in any order. After changing one, run `tests/check_daily.gd`.
+
+Ask for redraws in `_process`, never in a physics tick. The first version of the rival did the latter, was drawn four times per frame, and slowed a duel from 7 to 50 ms per frame.
+
+The rides of the rivals are files in `assets/rivals`, made by `tests/record_rivals.gd`. They fit only the exact track and bike they were made with. After a change to `DailyCourse`, `rivals.tres`, or the handling of a bike, record them again. The test `rival_rides_fit_their_tracks` fails if one no longer fits. They are plain files, so the export preset lists them by name.
 
 Changing `DailyCourse` changes the track of the current day, and every long road, for everyone who updates. Saved road times and ghosts then belong to the old shape. Do it only in a release.
 

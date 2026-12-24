@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/game_session.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/level/terrain.gd" id="2"]
@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://scripts/level/ground_birds.gd" id="11"]
 [ext_resource type="AudioStream" path="res://assets/audio/trick.wav" id="12"]
 [ext_resource type="Script" path="res://scripts/effects/slow_motion.gd" id="13"]
+[ext_resource type="Script" path="res://scripts/duel/rival_rider.gd" id="14"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
@@ -42,6 +43,10 @@ script = ExtResource("11")
 
 [node name="GhostRider" type="Node2D" parent="."]
 script = ExtResource("10")
+
+[node name="RivalRider" type="Node2D" parent="."]
+visible = false
+script = ExtResource("14")
 
 [node name="FollowCamera" type="Camera2D" parent="."]
 script = ExtResource("4")
