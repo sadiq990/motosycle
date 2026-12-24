@@ -145,6 +145,29 @@ func throw_up(speed: float) -> void:
 	chassis.angular_velocity *= 0.2
 
 
+## Throws the bike up from a trampoline. `along` is the forward speed that reaches
+## the next one, or zero to keep the speed there is. The jump before is over.
+func bounce(speed: float, along: float) -> void:
+	throw_up(speed)
+	chassis.angular_velocity = 0.0
+	if along > 0.0:
+		for body: RigidBody2D in [chassis, rear_wheel, front_wheel]:
+			body.linear_velocity.x = along
+	air_time = 0.0
+	_tuck_time = 0.0
+	_is_catching = false
+	_is_rescuing = false
+
+
+## Speeds up the whole bike along the ground by this much.
+func push(speed: float) -> void:
+	var way: Vector2 = rear_wheel.contact_normal.orthogonal()
+	if way.x < 0.0:
+		way = -way
+	for body: RigidBody2D in [chassis, rear_wheel, front_wheel]:
+		body.linear_velocity += way * speed
+
+
 ## Forward speed in pixels per second, measured along the bike.
 func forward_speed() -> float:
 	return chassis.linear_velocity.dot(chassis.global_transform.x)

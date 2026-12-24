@@ -48,6 +48,10 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 | `duel/rival.gd`, `rival_list.gd` | Who a rival is, their track, and what opens them (`resources/rivals.tres`) |
 | `duel/rival_rider.gd` | Draws the rival from a recorded ride, with engine sound |
 | `ui/duel_bar.gd`, `duel_card.gd` | Both riders on one line, and a rival in the list |
+| `stunt/stunt_park.gd`, `stunt_list.gd` | One park with its medals, and what opens it (`resources/stunts.tres`) |
+| `stunt/stunt_course.gd` | Lays out a park from the names of its pieces |
+| `stunt/trampoline.gd`, `boost_pad.gd`, `air_ring.gd` | What throws the bike, speeds it up, and gives points in the air |
+| `ui/stunt_card.gd` | A park in the list |
 | `road/falling_bridge.gd` | A bridge whose planks drop behind the rider |
 | `road/speed_sign.gd` | Board with the speed the next piece needs |
 | `volcano/vent.gd` | A crack that erupts and throws the bike up |

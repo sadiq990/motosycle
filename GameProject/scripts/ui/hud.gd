@@ -137,6 +137,59 @@ func update_duel(mine: float, theirs: float, lead: float, delta: float) -> void:
 	_duel_bar.update(mine, theirs, lead / PIXELS_PER_METRE, delta)
 
 
+## A stunt park counts points and falls instead of seconds. Points that are not
+## safe yet stand behind the score.
+func update_stunt(points: int, pending: int, falls_left: int, speed: float) -> void:
+	_time.text = format_points(points)
+	if pending > 0:
+		_time.text += "  +%s" % format_points(pending)
+	_speed.text = "%d km/h" % roundi(speed / PIXELS_PER_METRE * 3.6)
+	_style.text = "Falls left: %d" % falls_left
+	_style.show()
+
+
+func show_ring() -> void:
+	_show_toast("Ring", TOAST_TIME * 0.5)
+
+
+func show_fallen(falls_left: int) -> void:
+	_show_panel("You fell", "%d %s left. Points since the last gate are lost." % [
+			falls_left, "fall" if falls_left == 1 else "falls"], "Go on", true)
+
+
+## The end of a stunt run. Only one that reached the finish earns a medal.
+func show_stunt_over(park: StuntPark, points: int, is_complete: bool, best: int) -> void:
+	var medal: LevelData.Medal = park.medal_for(points) if is_complete else LevelData.Medal.NONE
+	var lines: PackedStringArray = []
+	if is_complete:
+		lines.append("New best" if points > best else "Best %s" % format_points(best))
+		if medal < LevelData.Medal.GOLD:
+			var next := (medal + 1) as LevelData.Medal
+			lines.append("%s at %s" % [LevelData.MEDAL_TITLES[next], format_points(park.points_for(next))])
+	else:
+		lines.append("No falls left. Reach the finish to keep your points.")
+	_show_panel("%s points" % format_points(points), "\n".join(lines), "Ride again", false)
+	_medal.medal = medal
+	_medal.visible = medal != LevelData.Medal.NONE
+	_levels.show()
+
+
+## Offers the park after this one.
+func offer_next_park() -> void:
+	_primary.text = "Next park"
+	_primary_signal = next_requested
+	_secondary.text = "Ride again"
+	_secondary.show()
+
+
+## 12500 becomes 12,500.
+static func format_points(points: int) -> String:
+	var text: String = str(points)
+	for i: int in range(text.length() - 3, 0, -3):
+		text = text.insert(i, ",")
+	return text
+
+
 func show_passing(text: String) -> void:
 	_show_toast(text, TOAST_TIME)
 

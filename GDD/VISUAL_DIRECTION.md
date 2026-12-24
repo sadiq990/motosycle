@@ -47,6 +47,8 @@ A rival is a full bike and rider in their own colors, because in a duel both rid
 
 The ghost is one pale shape with a ridge-colored outline, so it reads on sky and hills and is never mistaken for the player.
 
+Trampolines and boost strips are ink with pale arrows that show what they do. Rings are the gold of the medals, with an ink edge for every sky.
+
 ## Shape
 
 - Flat fills and confident silhouettes. No outlines, gradients on objects, or fake 3D.

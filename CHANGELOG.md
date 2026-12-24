@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.15.0 (2026-12-24)
+
+### Added
+- Stunt parks: six tracks that are ridden for points instead of time, with medals of their own. The first opens after three levels.
+- Trampolines that throw the bike from one to the next, strips that speed it up, and rings in the air worth 200 points.
+- Three falls for each run. A fall takes the points since the last gate, and only a run that reaches the finish counts.
+- Points that are landed but not safe yet stand behind the score.
+- On the high jumps of a park the view opens until the ground shows.
+- A sound for trampolines, and 11 more tests.
+
 ## 0.14.0 (2026-12-24)
 
 ### Added

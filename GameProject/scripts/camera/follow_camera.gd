@@ -13,12 +13,19 @@ extends Camera2D
 ## Speed in pixels per second at which the camera reaches far_zoom.
 @export var far_zoom_speed: float = 950.0
 @export var zoom_rate: float = 1.6
+## Zoom, and share of the height that the view sinks, on a very high jump.
+@export var high_zoom: float = 0.6
+@export var high_sink: float = 0.36
+@export var full_height: float = 800.0
 
 ## Largest shake in pixels, at full strength.
 @export var max_shake: float = 14.0
 @export var shake_fade: float = 2.4
 
 var target: RigidBody2D
+## Height of the target above its landing. Where it is set, the view opens until
+## the ground shows, so the rider can judge when to stop turning.
+var height: float = 0.0
 
 var _look_ahead: Vector2 = Vector2.ZERO
 var _shake: float = 0.0
@@ -46,11 +53,16 @@ func _process(delta: float) -> void:
 	var wanted: Vector2 = (velocity * look_ahead_time).clamp(-max_look_ahead, max_look_ahead)
 	_look_ahead = _look_ahead.lerp(wanted, _weight(look_ahead_rate, delta))
 	global_position = global_position.lerp(
-			target.global_position + base_offset + _look_ahead, _weight(follow_rate, delta))
+			target.global_position + base_offset + _look_ahead + Vector2(0, _capped_height() * high_sink), _weight(follow_rate, delta))
 	var speed_ratio: float = clampf(velocity.length() / far_zoom_speed, 0.0, 1.0)
 	var wanted_zoom: float = lerpf(near_zoom, far_zoom, speed_ratio)
+	wanted_zoom = minf(wanted_zoom, lerpf(near_zoom, high_zoom, _capped_height() / full_height))
 	zoom = Vector2.ONE * lerpf(zoom.x, wanted_zoom, _weight(zoom_rate, delta))
 	_update_shake(delta)
+
+
+func _capped_height() -> float:
+	return clampf(height, 0.0, full_height)
 
 
 func _update_shake(delta: float) -> void:

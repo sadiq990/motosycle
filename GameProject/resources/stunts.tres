@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="StuntList" format=3]
+
+[ext_resource type="Script" path="res://scripts/stunt/stunt_list.gd" id="list"]
+[ext_resource type="Script" path="res://scripts/stunt/stunt_park.gd" id="park"]
+[ext_resource type="Resource" path="res://resources/skies/day.tres" id="day"]
+[ext_resource type="Resource" path="res://resources/skies/dawn.tres" id="dawn"]
+[ext_resource type="Resource" path="res://resources/skies/late.tres" id="late"]
+[ext_resource type="Resource" path="res://resources/skies/overcast.tres" id="overcast"]
+[ext_resource type="Resource" path="res://resources/skies/midnight.tres" id="midnight"]
+[ext_resource type="Resource" path="res://resources/skies/dusk.tres" id="dusk"]
+
+[sub_resource type="Resource" id="park_first_air"]
+script = ExtResource("park")
+id = &"park_first_air"
+title = "First Air"
+idea = "Your first flips"
+sky = ExtResource("day")
+pieces = PackedStringArray("kicker", "|", "row2", "kicker", "|", "mega", "|", "kicker", "row2")
+gold = 13000
+silver = 8000
+bronze = 5000
+
+[sub_resource type="Resource" id="park_springs"]
+script = ExtResource("park")
+id = &"park_springs"
+title = "Springs"
+idea = "Trampolines in a row"
+sky = ExtResource("dawn")
+pieces = PackedStringArray("row3", "|", "mega", "kicker", "|", "row3", "|", "climb", "row2", "mega")
+gold = 17000
+silver = 11000
+bronze = 6500
+
+[sub_resource type="Resource" id="park_canyon"]
+script = ExtResource("park")
+id = &"park_canyon"
+title = "Canyon"
+idea = "No ground between them"
+sky = ExtResource("late")
+pieces = PackedStringArray("kicker", "|", "canyon3", "|", "mega", "wheelie", "|", "canyon3", "row2")
+gold = 17000
+silver = 9000
+bronze = 5500
+
+[sub_resource type="Resource" id="park_high_drop"]
+script = ExtResource("park")
+id = &"park_high_drop"
+title = "High Drop"
+idea = "Room for many turns"
+sky = ExtResource("overcast")
+pieces = PackedStringArray("mega", "|", "giga", "|", "row3", "climb", "|", "giga", "kicker")
+gold = 16000
+silver = 8000
+bronze = 4000
+
+[sub_resource type="Resource" id="park_moon"]
+script = ExtResource("park")
+id = &"park_moon"
+title = "Moonlight"
+idea = "Chain it in the dark"
+sky = ExtResource("midnight")
+pieces = PackedStringArray("row4", "|", "waves", "mega", "|", "canyon4", "|", "wheelie", "giga")
+gold = 28000
+silver = 14000
+bronze = 7000
+
+[sub_resource type="Resource" id="park_summit"]
+script = ExtResource("park")
+id = &"park_summit"
+title = "The Summit"
+idea = "Everything, higher"
+sky = ExtResource("dusk")
+pieces = PackedStringArray("giga", "|", "canyon4", "|", "row4", "mega", "|", "waves", "climb", "|", "canyon4", "giga")
+gold = 36000
+silver = 18000
+bronze = 9000
+
+[resource]
+script = ExtResource("list")
+parks = Array[ExtResource("park")]([SubResource("park_first_air"), SubResource("park_springs"), SubResource("park_canyon"), SubResource("park_high_drop"), SubResource("park_moon"), SubResource("park_summit")])

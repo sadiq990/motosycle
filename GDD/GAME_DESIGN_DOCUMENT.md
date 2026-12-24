@@ -136,6 +136,25 @@ A rival rides the same recorded ride each time. That is fair, because nobody spe
 
 The first rival opens after three levels. A win opens the next and is worth two garage points. Five losses also open the next, so nobody is stuck behind one rider. In tests, a slow and clumsy rider beats the first two, and a rider without mistakes beats the last one by about five seconds.
 
+### Stunt parks
+
+Everywhere else flips are a bonus. Here they are the whole game: no clock, only points. Six parks open one after the other, the first after three levels.
+
+| Park | Idea | Bronze | Silver | Gold |
+|---|---|---|---|---|
+| First Air | One trampoline row and one big ramp | 5,000 | 8,000 | 13,000 |
+| Springs | Rows of three | 6,500 | 11,000 | 17,000 |
+| Canyon | Trampolines on pillars above water | 5,500 | 9,000 | 17,000 |
+| High Drop | Long falls | 4,000 | 8,000 | 16,000 |
+| Moonlight | Rows of four, at night | 7,000 | 14,000 | 28,000 |
+| The Summit | All of it | 9,000 | 18,000 | 36,000 |
+
+The danger is greed. More turns are worth far more, points wait until the bike has landed, and a fall takes everything since the last gate. The third fall ends the run without a result. Without that limit, trying each jump until it works would be the best way to score, and without the rule that ground scores once, turning back to the best ramp would be.
+
+The limits come from test riders. Holding the gas earns no medal in any park. One who tries up to two flips in each jump gets at least silver, and one who tries up to three gets gold, both letting go up to 0.14 s early or late. A clumsy rider who never flips still reaches every finish, so the next park always opens. Five failed runs open it too. Medals give one to three garage points, as in the levels. The style goal does not count parks, because they would give it away.
+
+On high jumps the view opens until the ground shows. Judging when to stop turning is the skill, so the landing must be visible.
+
 ### Speed pieces
 
 The first long roads could be ridden at any speed, so nothing was at stake. Now a piece that only speed can pass comes after every second gate, and from road 4 after every gate except beside a mega ramp. They get harder along the road and from road to road.

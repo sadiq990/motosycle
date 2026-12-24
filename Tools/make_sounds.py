@@ -148,6 +148,15 @@ def music():
     return np.fft.irfft(spectrum / (1 + (freq / 8000) ** 12), count)[::2]
 
 
+def bounce():
+    """A springy bed: a low tone that jumps up and quivers."""
+    t = times(0.5)
+    freq = 95 + 150 * (1 - np.exp(-t * 16)) + 16 * np.sin(2 * np.pi * 17 * t) * np.exp(-t * 7)
+    phase = 2 * np.pi * np.cumsum(freq) / RATE
+    wave = np.sin(phase) + 0.35 * np.sin(2 * phase) + 0.12 * np.sin(3 * phase)
+    return wave * (1 - np.exp(-t / 0.003)) * np.exp(-t * 8) * np.minimum(1, (0.5 - t) / 0.08)
+
+
 OUT.mkdir(parents=True, exist_ok=True)
 save("engine_loop", engine(), 0.7, loop=True)
 save("skid_loop", band_noise(RATE * 2, 700, 3000), 0.6, loop=True)
@@ -162,3 +171,4 @@ save("music", music(), 0.6, loop=True, rate=RATE // 2)
 save("plank", plank(), 0.5)
 save("eruption", eruption(), 0.75)
 save("rumble_loop", band_noise(RATE * 2, 38, 190) * (0.7 + 0.3 * np.abs(band_noise(RATE * 2, 3, 9))), 0.7, loop=True)
+save("bounce", bounce(), 0.6)

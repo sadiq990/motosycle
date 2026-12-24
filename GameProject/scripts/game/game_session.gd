@@ -12,6 +12,8 @@ signal skip_requested
 signal run_ended(metres: int)
 ## A duel is over, this many seconds ahead of the rival, or behind below zero.
 signal duel_ended(margin: float)
+## A stunt run is over, at the finish or because no fall was left.
+signal stunt_ended(points: int, is_complete: bool)
 
 const BIKE_SCENE: PackedScene = preload("res://scenes/bike/motorcycle.tscn")
 ## Height of the bike's centre of mass above the ground at spawn.
@@ -24,6 +26,9 @@ const VOLCANO_FADE: float = 3000.0
 ## Pixels past the other rider that count as overtaking, so two riders side by
 ## side do not swap places all the time.
 const CLEAR_LEAD: float = 130.0
+## Falls that end a stunt run. Without a limit, trying each jump until it works
+## would be the best way to score.
+const STUNT_FALLS: int = 3
 const FINISH_BRAKE: float = 0.5
 ## Landing speed, along the ground normal, that shakes the camera fully.
 const FULL_IMPACT: float = 900.0
@@ -58,6 +63,11 @@ var rival: GhostTrack
 var opponent: Rival
 var opponent_ride: GhostTrack
 var opponent_model: BikeModel
+## The stunt park being ridden, or null, and the best score in it. Set both
+## before adding the scene.
+var park: StuntPark
+var best_points: int = 0
+var falls_left: int = STUNT_FALLS
 ## This attempt, for whoever wants to keep it.
 var recording := GhostTrack.new()
 var tricks := TrickTracker.new()
@@ -97,6 +107,7 @@ func _ready() -> void:
 	course.build(level, terrain)
 	course.checkpoint_reached.connect(_on_checkpoint_reached)
 	course.finish_reached.connect(_on_finish_reached)
+	course.ring_taken.connect(_on_ring_taken)
 	_backdrop.camera = _camera
 	if level.sky:
 		_backdrop.palette = level.sky
@@ -183,13 +194,17 @@ func _process(delta: float) -> void:
 	if daylight:
 		_backdrop.palette = _sky.advance(daylight, delta)
 		hud.update_run(daylight.left, metres(), speed)
+	elif park:
+		hud.update_stunt(tricks.score, tricks.pending(), falls_left, speed)
+		var at: Vector2 = bike.chassis.global_position
+		_camera.height = terrain.height_at(at.x) - at.y - StuntCourse.RIDE_HEIGHT
 	else:
 		hud.update_ride(elapsed, speed)
 	if is_journey:
 		_backdrop.palette = JourneySky.at(_along(delta))
 	_backdrop.volcano = _volcano_strength()
 	_show_tips()
-	if daylight or is_journey or opponent or level.volcano.y > level.volcano.x:
+	if daylight or is_journey or opponent or park or level.volcano.y > level.volcano.x:
 		var darkness: float = _backdrop.palette.darkness()
 		_rival.headlight = darkness
 		_rival.name_color = Hud.PALE if darkness > 0.0 else Hud.INK
@@ -198,7 +213,8 @@ func _process(delta: float) -> void:
 		bike.set_headlight(darkness)
 	if opponent:
 		_show_duel(delta)
-	hud.show_style(tricks.score)
+	if park == null:
+		hud.show_style(tricks.score)
 	if settings.ghost:
 		_ghost.show_at(elapsed)
 	else:
@@ -265,6 +281,7 @@ func restart() -> void:
 	_duel_time = 0.0
 	_leader = 0
 	_is_rival_home = false
+	falls_left = STUNT_FALLS
 	recording.clear()
 	tricks.reset()
 	_farthest = level.start_x
@@ -280,6 +297,12 @@ func retry() -> void:
 	if is_finished or not can_return():
 		restart()
 		return
+	if park and not bike.is_crashed and _has_started:
+		# Going back by choice costs a fall too.
+		falls_left -= 1
+		if falls_left <= 0:
+			_end_stunt(false)
+			return
 	is_clean = false
 	tricks.return_to_checkpoint()
 	_spawn()
@@ -287,7 +310,7 @@ func retry() -> void:
 
 ## Last Light has no way back: one ride, as far as it goes.
 func can_return() -> bool:
-	return daylight == null and course.has_checkpoint()
+	return daylight == null and (course.has_checkpoint() or park != null)
 
 
 ## Distance ridden so far, in whole metres.
@@ -384,6 +407,7 @@ func _spawn() -> void:
 	course.reset_obstacles()
 	var x: float = course.respawn_x()
 	bike = BIKE_SCENE.instantiate()
+	tricks.only_forward = park != null
 	if model:
 		bike.wear(model, paint)
 	bike.position = Vector2(x, terrain.height_at(x) - SPAWN_CLEARANCE)
@@ -422,6 +446,22 @@ func _end_run(reason: String) -> void:
 	recording.finish_time = elapsed
 	hud.show_run_over(metres(), reason, tricks.score)
 	run_ended.emit(metres())
+
+
+func _end_stunt(is_complete: bool) -> void:
+	is_finished = true
+	_update_controls()
+	if is_complete:
+		tricks.finish(bike)
+	hud.show_stunt_over(park, tricks.score, is_complete, best_points)
+	stunt_ended.emit(tricks.score, is_complete)
+
+
+func _on_ring_taken() -> void:
+	tricks.take_ring()
+	haptics.checkpoint()
+	_trick_sound.pitch_scale = 1.6
+	_trick_sound.play()
 
 
 ## Seconds ahead of the ghost at this distance, or not a number without one.
@@ -464,6 +504,12 @@ func _on_bike_crashed() -> void:
 		_slow_motion.start()
 	if daylight:
 		_end_run("You crashed")
+	elif park:
+		falls_left -= 1
+		if falls_left > 0:
+			hud.show_fallen(falls_left)
+		else:
+			_end_stunt(false)
 	else:
 		hud.show_crashed(can_return())
 		crashed.emit()
@@ -473,6 +519,9 @@ func _on_finish_reached() -> void:
 	_finish_sound.play()
 	if daylight:
 		_end_run("You outran the night")
+		return
+	if park:
+		_end_stunt(true)
 		return
 	is_finished = true
 	_update_controls()

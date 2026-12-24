@@ -116,12 +116,13 @@ func _draw() -> void:
 			HORIZONTAL_ALIGNMENT_LEFT, width, get_theme_font_size(&"font_size"), ink)
 	draw_string(regular, Vector2(PADDING, 116.0), _level.idea,
 			HORIZONTAL_ALIGNMENT_LEFT, width, SMALL_TEXT, ink)
-	var status: String = "Ride"
-	if disabled:
-		status = "Locked"
-	elif _best > 0.0:
-		status = Hud.format_time(_best)
-	elif _is_new_shape:
-		status = "New track"
-	draw_string(strong, Vector2(PADDING, size.y - PADDING), status, HORIZONTAL_ALIGNMENT_LEFT,
+	draw_string(strong, Vector2(PADDING, size.y - PADDING), _status(), HORIZONTAL_ALIGNMENT_LEFT,
 			width, get_theme_font_size(&"font_size"), INK if _is_next else PALE)
+
+
+func _status() -> String:
+	if disabled:
+		return "Locked"
+	if _best > 0.0:
+		return Hud.format_time(_best)
+	return "New track" if _is_new_shape else "Ride"

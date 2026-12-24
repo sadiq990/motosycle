@@ -20,6 +20,7 @@ Lean back to lift the front wheel. Lean forward to hold a climb. Every crash is 
 
 - Fifteen hand-made levels, each with one new idea
 - Duels: six rivals with their own tracks. Be first at the finish.
+- Stunt parks: trampolines, huge ramps, and rings. Flip for points, but land it.
 - Last Light: a new track every day. Ride as far as you can before night falls.
 - Long Road: ride out by day, through a moonlit night, and into the dawn.
 - Three bikes with their own handling, and ten paints

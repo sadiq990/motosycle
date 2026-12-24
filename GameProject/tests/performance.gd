@@ -20,11 +20,15 @@ func _initialize() -> void:
 	levels.append(DailyCourse.build_road(9))
 	var rival: Rival = (load("res://resources/rivals.tres") as RivalList).rivals[4]
 	levels.append(DailyCourse.build_duel(rival))
+	var park: StuntPark = (load("res://resources/stunts.tres") as StuntList).parks[5]
+	levels.append(StuntCourse.build_park(park))
 	for level: LevelData in levels:
 		var session: GameSession = load("res://scenes/main.tscn").instantiate()
 		session.level = level
 		if level.id == DailyCourse.ID:
 			session.daylight = Daylight.new()
+		if level.id == park.id:
+			session.park = park
 		session.is_journey = level.id == DailyCourse.road_id(9)
 		if level.id == rival.level_id():
 			session.opponent = rival

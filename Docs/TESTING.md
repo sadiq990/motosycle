@@ -62,6 +62,10 @@ It imports the project, checks that every script compiles, and runs each physics
 | `rivals_open_one_by_one`, `duel_is_won_and_lost` | What opens a rival, and what a win, a loss, and a tie do |
 | `clumsy_rider_beats_the_first_rivals`, `fast_rider_beats_the_last_rivals` | The first rivals are for everyone, and the last are within reach |
 | `duels_fit_screens` | The page, the bar, and the result fit every screen |
+| `trampoline_throws_to_the_next`, `boost_pad_has_a_limit`, `rings_need_a_safe_landing` | Each stunt part does the same thing at every speed |
+| `park_jump_counts_once`, `third_fall_ends_a_stunt_run` | Points cannot be collected by turning back or by endless tries |
+| `stunt_medals_*` | Gas alone earns nothing, a clumsy rider arrives, and more flips earn better medals |
+| `parks_open_one_by_one`, `stunts_fit_screens` | What opens a park, what a medal is worth, and the layout of the page and the result |
 | `fire_opens_after_five_levels` | The second chapter opens and can be reached |
 | `new_shape_keeps_the_medal` | A changed level never costs the player a finish or a medal |
 | `stalled_bike_can_go_back` | A bike without speed is not trapped |

@@ -5,6 +5,7 @@ extends Node2D
 
 signal checkpoint_reached(number: int, total: int)
 signal finish_reached
+signal ring_taken
 
 var _level: LevelData
 var _terrain: Terrain
@@ -13,6 +14,9 @@ var _loose: Array[Node2D] = []
 var _bridges: Array[FallingBridge] = []
 var _flows: Array[LavaFlow] = []
 var _bombs: Array[LavaBomb] = []
+var _trampolines: Array[Trampoline] = []
+var _boosts: Array[BoostPad] = []
+var _rings: Array[AirRing] = []
 var _reached: int = 0
 var _is_finished: bool = false
 
@@ -40,6 +44,7 @@ func build(level: LevelData, terrain: Terrain) -> void:
 		vent.position = Vector2(place.x, terrain.height_at(place.x))
 		add_child(vent)
 	_add_hazards()
+	_add_stunts()
 	for place: Vector2 in level.signs:
 		var board := SpeedSign.new()
 		board.speed = place.y
@@ -70,12 +75,40 @@ func _add_hazards() -> void:
 		add_child(bomb)
 
 
-## Moves whatever hunts the bike.
+func _add_stunts() -> void:
+	for place: Vector3 in _level.trampolines:
+		var trampoline := Trampoline.new()
+		trampoline.strength = place.y
+		trampoline.reach = place.z
+		trampoline.position = Vector2(place.x, _terrain.height_at(place.x))
+		_trampolines.append(trampoline)
+		add_child(trampoline)
+	for place: Vector2 in _level.boosts:
+		var pad := BoostPad.new()
+		pad.length = place.y
+		pad.position = Vector2(place.x, _terrain.height_at(place.x))
+		_boosts.append(pad)
+		add_child(pad)
+	for place: Vector2 in _level.rings:
+		var ring := AirRing.new()
+		ring.position = place
+		ring.taken.connect(ring_taken.emit)
+		_rings.append(ring)
+		add_child(ring)
+
+
+## Moves whatever hunts or carries the bike.
 func advance_hazards(bike: Motorcycle, delta: float) -> void:
 	for flow: LavaFlow in _flows:
 		flow.advance(bike, delta)
 	for bomb: LavaBomb in _bombs:
 		bomb.advance(bike, delta)
+	for trampoline: Trampoline in _trampolines:
+		trampoline.advance(bike, delta)
+	for pad: BoostPad in _boosts:
+		pad.advance(bike, delta)
+	for ring: AirRing in _rings:
+		ring.advance(bike)
 
 
 ## Takes the position of the rearmost wheel.
@@ -104,6 +137,10 @@ func reset_obstacles() -> void:
 		flow.reset()
 	for bomb: LavaBomb in _bombs:
 		bomb.reset()
+	for trampoline: Trampoline in _trampolines:
+		trampoline.reset()
+	for ring: AirRing in _rings:
+		ring.reset()
 	for obstacle: Node2D in _loose:
 		remove_child(obstacle)
 		obstacle.queue_free()

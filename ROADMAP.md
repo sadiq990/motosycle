@@ -94,5 +94,12 @@
 - [x] A page for duels in the level list
 - [ ] Adjust the pace of the rivals after people have played
 
+## Phase 15: Stunts (built, awaiting playtest)
+- [x] Trampolines, boost strips, and rings
+- [x] Six parks with medals for points
+- [x] Three falls for each run, and ground that scores once
+- [x] A view that opens on high jumps
+- [ ] Adjust the medal limits after people have played
+
 ## Maintenance
 - [ ] Move to Godot 4.8 once 4.8.1 is out, and rerun every test

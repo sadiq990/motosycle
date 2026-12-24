@@ -7,14 +7,16 @@ signal last_light_chosen
 signal road_chosen
 signal garage_chosen
 signal duel_chosen(index: int)
+signal stunt_chosen(index: int)
 
-enum Page { FIRST, FIRE, DUELS }
+enum Page { FIRST, FIRE, DUELS, STUNTS }
 
 var _catalog: LevelCatalog
 
 @onready var _grid: GridContainer = %Grid
 @onready var _fire_grid: GridContainer = %FireGrid
 @onready var _duel_grid: GridContainer = %DuelGrid
+@onready var _stunt_grid: GridContainer = %StuntGrid
 @onready var _count: Label = %Count
 @onready var _credits: Credits = %Credits
 @onready var _goals: GoalsPage = %GoalsPage
@@ -28,6 +30,7 @@ func _ready() -> void:
 	(%ToFire as Button).pressed.connect(show_page.bind(Page.FIRE))
 	(%ToFirst as Button).pressed.connect(show_page.bind(Page.FIRST))
 	(%ToDuels as Button).pressed.connect(show_page.bind(Page.DUELS))
+	(%ToStunts as Button).pressed.connect(show_page.bind(Page.STUNTS))
 	(%LastLight as Button).pressed.connect(last_light_chosen.emit)
 	(%LongRoad as Button).pressed.connect(road_chosen.emit)
 	(%OpenGarage as Button).pressed.connect(garage_chosen.emit)
@@ -84,13 +87,33 @@ func setup_duels(list: RivalList, progress: PlayerProgress, unlock_all: bool,
 			(_duel_grid.get_child(next) as Control).grab_focus(true)
 
 
+## One card for each stunt park. `is_shown` opens the page at once.
+func setup_stunts(list: StuntList, progress: PlayerProgress, unlock_all: bool,
+		is_shown: bool) -> void:
+	var passed: int = _catalog.passed_count(progress)
+	var next: int = list.next_to_ride(progress, passed)
+	for i: int in list.parks.size():
+		var card := StuntCard.new()
+		_stunt_grid.add_child(card)
+		card.setup_park(i + 1, list.parks[i], progress,
+				unlock_all or list.is_open(i, progress, passed), i == next,
+				"Pass %d levels first" % list.needs if i == 0
+				else "Finish %s first" % list.parks[i - 1].title)
+		card.pressed.connect(stunt_chosen.emit.bind(i))
+	if is_shown:
+		show_page(Page.STUNTS)
+		if next >= 0:
+			(_stunt_grid.get_child(next) as Control).grab_focus(true)
+
+
 func show_page(page: Page) -> void:
 	_grid.visible = page == Page.FIRST
 	_fire_grid.visible = page == Page.FIRE
 	_duel_grid.visible = page == Page.DUELS
+	_stunt_grid.visible = page == Page.STUNTS
 	(%Left as Control).visible = page != Page.FIRST
 	(%ToFire as Button).visible = page == Page.FIRST
-	(%Right as Control).visible = page != Page.DUELS
+	(%Right as Control).visible = page == Page.FIRST or page == Page.FIRE
 
 
 func _card(index: int) -> LevelCard:

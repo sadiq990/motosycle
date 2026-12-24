@@ -10,11 +10,13 @@ const LEVELS_SCENE: PackedScene = preload("res://scenes/ui/level_select.tscn")
 const LAST_LIGHT: int = -1
 const LONG_ROAD: int = -2
 const DUEL: int = -3
+const STUNT: int = -4
 
 @export var catalog: LevelCatalog
 @export var garage: GarageCatalog
 @export var goals: GoalList
 @export var rivals: RivalList
+@export var stunts: StuntList
 
 ## Replaceable before adding to the tree, so tests never touch real results.
 var progress_path: String = "user://progress.cfg"
@@ -25,12 +27,15 @@ var session: GameSession
 var level_select: LevelSelect
 var garage_screen: GarageScreen
 
-## The level being ridden, LAST_LIGHT, LONG_ROAD, or DUEL.
+## The level being ridden, LAST_LIGHT, LONG_ROAD, DUEL, or
+## STUNT.
 var _index: int = 0
 var _road: int = 1
 ## The place of the rival in the list.
 var _duel: int = 0
-## The last level ridden from the list, DUEL after a duel, or -1.
+var _park: int = 0
+## The last level ridden from the list, DUEL or STUNT after one of those,
+## or -1.
 var _last_level: int = -1
 ## Points before the last result, to name what new ones opened.
 var _points_shown: int = 0
@@ -54,11 +59,13 @@ func show_levels() -> void:
 	level_select.last_light_chosen.connect(ride_last_light)
 	level_select.road_chosen.connect(func() -> void: ride_road(progress.next_road()))
 	level_select.duel_chosen.connect(ride_duel)
+	level_select.stunt_chosen.connect(ride_stunt)
 	level_select.garage_chosen.connect(show_garage)
 	add_child(level_select)
 	# "--unlock" opens every level for playtests, without changing the results.
 	level_select.setup(catalog, progress, goals, _is_unlocked_for_playtest(), _last_level)
 	level_select.setup_duels(rivals, progress, _is_unlocked_for_playtest(), _last_level == DUEL)
+	level_select.setup_stunts(stunts, progress, _is_unlocked_for_playtest(), _last_level == STUNT)
 
 
 func show_garage() -> void:
@@ -107,6 +114,21 @@ func ride_duel(index: int) -> void:
 	session.opponent_ride = rival.load_ride()
 	session.opponent_model = garage.model_named(rival.bike)
 	session.duel_ended.connect(_on_duel_ended)
+	session.next_requested.connect(_ride_next)
+	_start_session()
+
+
+## A park that is ridden for points.
+func ride_stunt(index: int) -> void:
+	_clear()
+	_index = STUNT
+	_park = index
+	_last_level = STUNT
+	session = RIDE_SCENE.instantiate()
+	session.park = stunts.parks[index]
+	session.level = StuntCourse.build_park(session.park)
+	session.best_points = progress.best_style(session.park.id)
+	session.stunt_ended.connect(_on_stunt_ended)
 	session.next_requested.connect(_ride_next)
 	_start_session()
 
@@ -162,6 +184,8 @@ func _ride_next() -> void:
 		ride_road(_road + 1)
 	elif _index == DUEL:
 		ride_duel(_duel + 1)
+	elif _index == STUNT:
+		ride_stunt(_park + 1)
 	else:
 		ride(_index + 1)
 
@@ -180,7 +204,7 @@ func _on_finished(seconds: float, is_clean: bool) -> void:
 			progress.record_feat("clean_roads", 1)
 	_show_rewards(before)
 	if not had_rival and rivals.is_open(0, progress, catalog.passed_count(progress)):
-		session.hud.add_detail("New: duels. %s waits for you." % rivals.rivals[0].title)
+		session.hud.add_detail("New: stunt parks, and a duel with %s." % rivals.rivals[0].title)
 	_keep_ghost()
 
 
@@ -200,10 +224,24 @@ func _on_duel_ended(margin: float) -> void:
 	_show_rewards(before)
 
 
-## Medal points, one point for each goal, and the points for beaten rivals.
+func _on_stunt_ended(points_made: int, is_complete: bool) -> void:
+	var id: StringName = session.park.id
+	var before: Array[Goal] = goals.reached(progress, catalog)
+	if is_complete:
+		progress.record_finish(id, session.elapsed, session.is_clean)
+		progress.record_style(id, points_made)
+		session.best_points = progress.best_style(id)
+	else:
+		progress.record_loss(id)
+	if stunts.is_open(_park + 1, progress, catalog.passed_count(progress)):
+		session.hud.offer_next_park()
+	_show_rewards(before)
+
+
+## Points from medals, goals, beaten rivals, and stunt parks.
 func points() -> int:
 	return (catalog.medal_points(progress) + goals.reached(progress, catalog).size()
-			+ rivals.points(progress))
+			+ rivals.points(progress) + stunts.points(progress))
 
 
 ## Tricks count at once, so a goal is announced in the ride that reached it.
@@ -212,7 +250,9 @@ func _on_trick_landed(_title: String, _points: int) -> void:
 	progress.record_feat("flips", session.tricks.best_flips)
 	progress.record_feat("chain", session.tricks.best_chain)
 	progress.record_feat("wheelie", floori(session.tricks.best_wheelie))
-	progress.record_feat("style", session.tricks.score)
+	if _index != STUNT:
+		# A park is built for points, so it would give this goal away.
+		progress.record_feat("style", session.tricks.score)
 	_announce_goals(before)
 
 

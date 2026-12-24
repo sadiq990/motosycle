@@ -55,7 +55,12 @@ const TESTS: PackedStringArray = [
 	"clumsy_rider_finishes_late_levels", "clumsy_rider_finishes_fire_levels",
 	"rescue_brings_the_bike_level", "rival_rides_fit_their_tracks",
 	"rivals_open_one_by_one", "duel_is_won_and_lost", "clumsy_rider_beats_the_first_rivals",
-	"fast_rider_beats_the_last_rivals", "duels_fit_screens"]
+	"fast_rider_beats_the_last_rivals", "duels_fit_screens",
+	"trampoline_throws_to_the_next", "boost_pad_has_a_limit",
+	"rings_need_a_safe_landing", "park_jump_counts_once",
+	"stunt_medals_first_parks", "stunt_medals_middle_parks",
+	"stunt_medals_moonlight", "stunt_medals_summit", "third_fall_ends_a_stunt_run",
+	"parks_open_one_by_one", "stunts_fit_screens"]
 
 ## Speeds that ride each level well, as pairs of distance and target speed.
 const PLANS: Dictionary[String, PackedVector2Array] = {
@@ -628,7 +633,7 @@ func _test_camera_shake_settles() -> bool:
 
 func _test_sounds_loop_and_have_no_clipping() -> bool:
 	for title: String in ["engine_loop", "skid_loop", "roll_loop", "land", "crash",
-			"checkpoint", "finish", "trick"]:
+			"checkpoint", "finish", "trick", "bounce"]:
 		var sound: AudioStreamWAV = load("res://assets/audio/%s.wav" % title)
 		var data: PackedByteArray = sound.data
 		var loudest: int = 0
@@ -1179,7 +1184,7 @@ func _test_levels_unlock_in_order() -> bool:
 func _test_app_records_and_moves_on() -> bool:
 	var app: App = _start_app()
 	await process_frame
-	var cards: Array[Node] = app.level_select.find_children("*", "LevelCard", true, false)
+	var cards: Array[Node] = _level_cards(app.level_select)
 	_check("one card per level", cards.size() == app.catalog.levels.size())
 	_check("later levels are locked", (cards[1] as LevelCard).disabled
 			and not (cards[0] as LevelCard).disabled)
@@ -1201,7 +1206,7 @@ func _test_app_records_and_moves_on() -> bool:
 	await process_frame
 	_check("the pause menu leads back", app.session == null and app.level_select != null
 			and not paused)
-	cards = app.level_select.find_children("*", "LevelCard", true, false)
+	cards = _level_cards(app.level_select)
 	_check("the next level is open now", not (cards[1] as LevelCard).disabled)
 	app.ride(app.catalog.levels.size() - 1)
 	app.session.course.update_progress(app.session.level.finish_x)
@@ -1262,7 +1267,7 @@ func _test_level_list_fits_screens() -> bool:
 			if not (node as GoalCard).text_fits() or not safe.encloses((node as GoalCard).get_global_rect()):
 				_check("goal %d fits at %s" % [node.get_index() + 1, size], false)
 		page.hide()
-		for node: Node in app.level_select.find_children("*", "LevelCard", true, false):
+		for node: Node in _level_cards(app.level_select):
 			var card := node as LevelCard
 			if not card.text_fits():
 				_check("text fits on card %s at %s" % [card.get_index() + 1, size], false)
@@ -2344,6 +2349,284 @@ func _test_duels_fit_screens() -> bool:
 			for k: int in 15:
 				await process_frame
 			_check_layout(app.session, safe, "end of duel %d at %s" % [i + 1, size])
+		viewport.queue_free()
+		await process_frame
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+## However fast the bike comes, it lands on the next trampoline.
+func _test_trampoline_throws_to_the_next() -> bool:
+	_add_flat_ground()
+	for speed: float in [120.0, 500.0, 950.0]:
+		var bike: Motorcycle = _spawn(Vector2(-300, -84))
+		var trampoline := Trampoline.new()
+		trampoline.strength = 900.0
+		trampoline.reach = 790.0
+		_world.add_child(trampoline)
+		await _seconds(0.4)
+		for body: RigidBody2D in [bike.chassis, bike.rear_wheel, bike.front_wheel]:
+			body.linear_velocity = Vector2(speed, 0)
+		var highest: float = 0.0
+		var ticks: int = 0
+		while ticks < 6 * TICKS and not (highest < -300.0 and bike.air_time == 0.0):
+			await physics_frame
+			ticks += 1
+			bike.set_controls(0.3 if highest > -300.0 else 0.0, 0.0, 0.0)
+			trampoline.advance(bike, 1.0 / TICKS)
+			highest = minf(highest, bike.chassis.global_position.y)
+		_check_range("landing at %.0f px/s" % speed, bike.chassis.global_position.x,
+				790.0 - Trampoline.WIDTH * 0.5, 790.0 + Trampoline.WIDTH * 0.5)
+		# Without balance the bike tips back a little, but one flight is no crash.
+		var tilt: float = bike.chassis.rotation
+		await _seconds(0.5)
+		_check("the landing holds after a tilt of %.2f" % tilt, not bike.is_crashed)
+		bike.free()
+		trampoline.free()
+	return true
+
+
+func _test_boost_pad_has_a_limit() -> bool:
+	_add_flat_ground()
+	for speed: float in [200.0, 960.0]:
+		var bike: Motorcycle = _spawn(Vector2(-200, -84))
+		var pad := BoostPad.new()
+		pad.length = 420.0
+		_world.add_child(pad)
+		await _seconds(0.4)
+		for body: RigidBody2D in [bike.chassis, bike.rear_wheel, bike.front_wheel]:
+			body.linear_velocity = Vector2(speed, 0)
+		var fastest: float = 0.0
+		for i: int in 2 * TICKS:
+			await physics_frame
+			pad.advance(bike, 1.0 / TICKS)
+			fastest = maxf(fastest, bike.chassis.linear_velocity.x)
+		_check_range("speed after coming in at %.0f" % speed, fastest, 750.0,
+				BoostPad.TOP_SPEED + 30.0)
+		_check("upright", not bike.is_crashed)
+		bike.free()
+		pad.free()
+	return true
+
+
+## Cards of levels only. Park cards are built on the same class.
+func _level_cards(parent: Node) -> Array[Node]:
+	return parent.find_children("*", "LevelCard", true, false).filter(
+			func(card: Node) -> bool: return card is not StuntCard)
+
+
+func _start_park(index: int, rider: PlayerInput = null) -> GameSession:
+	var session: GameSession = load("res://scenes/main.tscn").instantiate()
+	session.park = (load("res://resources/stunts.tres") as StuntList).parks[index]
+	session.level = StuntCourse.build_park(session.park)
+	session.settings_path = _settings_path()
+	_world.add_child(session)
+	if rider:
+		session.rider = rider
+	return session
+
+
+func _test_rings_need_a_safe_landing() -> bool:
+	var session: GameSession = _start_park(0)
+	await _seconds(0.5)
+	var ring: AirRing = session.course.find_children("*", "AirRing", true, false)[0]
+	ring.position = session.bike.chassis.global_position
+	await _seconds(0.1)
+	_check("the ring waits for the landing", session.tricks.score == 0
+			and session.tricks.pending() == TrickTracker.RING_POINTS)
+	await _seconds(0.5)
+	_check("it counts once", session.tricks.score == TrickTracker.RING_POINTS)
+	session.restart()
+	await _seconds(0.1)
+	_check("a restart brings it back", session.tricks.pending() == TrickTracker.RING_POINTS)
+	session.bike.crash()
+	await _seconds(0.6)
+	_check("a crash takes it away", session.tricks.score == 0 and session.tricks.pending() == 0)
+	return true
+
+
+## Turning back to the same ramp must not beat a ride to the finish.
+func _test_park_jump_counts_once() -> bool:
+	var session: GameSession = _start_park(0)
+	var tricks: TrickTracker = session.tricks
+	_check("the first time", tricks.only_forward and tricks._is_new_ground(1000.0))
+	_check("not again", not tricks._is_new_ground(1000.0) and not tricks._is_new_ground(600.0))
+	tricks.save_checkpoint()
+	_check("farther on, yes", tricks._is_new_ground(3000.0))
+	tricks.return_to_checkpoint()
+	_check("after a fall only what was lost", not tricks._is_new_ground(900.0)
+			and tricks._is_new_ground(3000.0))
+	tricks.reset()
+	_check("a restart gives everything back", tricks._is_new_ground(1000.0))
+	tricks.only_forward = false
+	_check("levels do not care", tricks._is_new_ground(10.0) and tricks._is_new_ground(10.0))
+	return true
+
+
+func _test_stunt_medals_first_parks() -> bool:
+	return await _ride_parks(0, 2)
+
+
+func _test_stunt_medals_middle_parks() -> bool:
+	return await _ride_parks(2, 4)
+
+
+func _test_stunt_medals_moonlight() -> bool:
+	return await _ride_parks(4, 5)
+
+
+func _test_stunt_medals_summit() -> bool:
+	return await _ride_parks(5, 6)
+
+
+## Holding the gas earns nothing, a clumsy rider arrives, one more flip in each
+## jump is worth the next medal.
+func _ride_parks(first: int, end: int) -> bool:
+	for i: int in range(first, end):
+		for who: String in ["gas", "clumsy", "doubles", "triples"]:
+			var session: GameSession = _start_park(i)
+			var ticks: int = 0
+			while ticks < 120 * TICKS and not session.is_finished:
+				if ticks == 0 or session.bike.is_crashed or session.is_stalled():
+					if ticks > 0:
+						session.retry()
+					session.rider = _make_stunt_rider(who, session)
+				await physics_frame
+				ticks += 1
+				if session.rider is HumanRider:
+					(session.rider as HumanRider).advance()
+			var is_complete: bool = session.falls_left > 0 and session.is_finished
+			var medal: LevelData.Medal = (session.park.medal_for(session.tricks.score) if is_complete
+					else LevelData.Medal.NONE)
+			var title: String = "%s, %s: %d points" % [session.park.title, who, session.tricks.score]
+			match who:
+				"gas":
+					_check(title, medal == LevelData.Medal.NONE)
+				"clumsy":
+					_check(title, is_complete)
+				"doubles":
+					_check(title, medal >= LevelData.Medal.SILVER)
+				"triples":
+					_check(title, medal == LevelData.Medal.GOLD)
+			session.free()
+	return true
+
+
+func _make_stunt_rider(who: String, session: GameSession) -> PlayerInput:
+	if who == "gas":
+		return FullGas.new()
+	if who == "clumsy":
+		var clumsy := HumanRider.new(session)
+		clumsy.speed = 700.0
+		return clumsy
+	var rider := StuntRider.new(session)
+	rider.greed = 2 if who == "doubles" else 3
+	rider.error = 0.14
+	return rider
+
+
+func _test_third_fall_ends_a_stunt_run() -> bool:
+	var app: App = _start_app()
+	await process_frame
+	app.ride_stunt(0)
+	var session: GameSession = app.session
+	var primary := app.find_child("Primary", true, false) as Button
+	for left: int in [2, 1]:
+		session.tricks.score = 20000
+		session.bike.crash()
+		await _seconds(0.5)
+		_check("%d left" % left, session.falls_left == left and not session.is_finished)
+		session.retry()
+		_check("points since the gate are lost", session.tricks.score == 0)
+	session.tricks.score = 20000
+	session.bike.crash()
+	await _seconds(0.5)
+	_check("the third ends it", session.is_finished)
+	_check("without a medal or a best", app.progress.best_style(&"park_first_air") == 0
+			and not app.progress.is_finished(&"park_first_air")
+			and app.progress.losses(&"park_first_air") == 1)
+	_check("the button starts again", primary.is_visible_in_tree())
+	session.restart()
+	_check("with every fall", session.falls_left == GameSession.STUNT_FALLS
+			and not session.is_finished)
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+func _test_parks_open_one_by_one() -> bool:
+	var app: App = _start_app()
+	await process_frame
+	var list: StuntList = app.stunts
+	var ids: Dictionary = {}
+	for park: StuntPark in list.parks:
+		ids[park.id] = true
+		_check("medals of %s rise" % park.title, 0 < park.bronze and park.bronze < park.silver
+				and park.silver < park.gold)
+	_check("ids differ", ids.size() == list.parks.size())
+	_check("closed at first", list.next_to_ride(app.progress, 0) == -1)
+	_check("then only one is open", list.is_open(0, app.progress, 3)
+			and not list.is_open(1, app.progress, 3))
+	for i: int in list.patience:
+		app.progress.record_loss(list.parks[0].id)
+	_check("patience opens the next", list.is_open(1, app.progress, 3))
+	for i: int in 3:
+		app.progress.record_finish(app.catalog.levels[i].id, 90.0, true)
+	var before: int = app.points()
+	app.ride_stunt(0)
+	app.session.tricks.score = list.parks[0].silver
+	app.session.course.update_progress(app.session.level.finish_x)
+	app.progress = PlayerProgress.new(_progress_path())
+	_check("a medal is saved and worth points", list.points(app.progress) == 2
+			and app.points() == before + 2)
+	_check("the style goal does not count parks", app.progress.feat("style") == 0)
+	(app.find_child("Primary", true, false) as Button).pressed.emit()
+	_check("next park", app.session.park == list.parks[1])
+	app.show_levels()
+	_check("the list comes back to the parks",
+			(app.find_child("StuntGrid", true, false) as Control).visible)
+	var cards: Array[Node] = app.find_children("*", "StuntCard", true, false)
+	_check("a card for each", cards.size() == list.parks.size() and not (cards[1] as Button).disabled
+			and (cards[2] as Button).disabled)
+	(cards[0] as Button).pressed.emit()
+	_check("a card starts its park", app.session.park == list.parks[0])
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+func _test_stunts_fit_screens() -> bool:
+	var screens: Dictionary[Vector2i, Vector4] = {
+		Vector2i(1280, 720): Vector4.ZERO, Vector2i(1280, 960): Vector4.ZERO,
+		Vector2i(1560, 720): Vector4(108, 0, 108, 39)}
+	for size: Vector2i in screens:
+		var viewport := SubViewport.new()
+		viewport.size = size
+		_world.add_child(viewport)
+		var app: App = _start_app(viewport)
+		var margins: Vector4 = screens[size]
+		var safe := Rect2(margins.x, margins.y, size.x - margins.x - margins.z,
+				size.y - margins.y - margins.w)
+		(app.find_child("SafeArea", true, false) as SafeArea).apply(margins)
+		app.level_select.show_page(LevelSelect.Page.STUNTS)
+		await process_frame
+		await process_frame
+		_check_layout(app.level_select, safe, "parks at %s" % size)
+		for card: Node in app.find_children("*", "StuntCard", true, false):
+			if not (card as StuntCard).text_fits():
+				_check("text fits on park %d at %s" % [card.get_index() + 1, size], false)
+		for is_complete: bool in [false, true]:
+			app.ride_stunt(1)
+			(app.find_child("SafeArea", true, false) as SafeArea).apply(margins)
+			app.session.tricks.score = 11500
+			if is_complete:
+				app.session.course.update_progress(app.session.level.finish_x)
+			else:
+				app.session.falls_left = 1
+				app.session.bike.crash()
+			for k: int in 15:
+				await process_frame
+			_check_layout(app.session, safe, "end of a park at %s" % size)
 		viewport.queue_free()
 		await process_frame
 	DirAccess.remove_absolute(_progress_path())

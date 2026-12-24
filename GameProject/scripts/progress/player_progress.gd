@@ -86,7 +86,7 @@ func has_won(id: StringName) -> bool:
 	return _is_set(id, "won")
 
 
-## Duels lost to this rival, counted at the finish.
+## Duels lost to this rival, or runs in this park that ended in a fall.
 func losses(id: StringName) -> int:
 	var value: Variant = _file.get_value(id, "losses", 0)
 	return maxi(value, 0) if value is int else 0
@@ -95,8 +95,13 @@ func losses(id: StringName) -> int:
 func record_duel(id: StringName, has_won_now: bool) -> void:
 	if has_won_now:
 		_file.set_value(id, "won", true)
+		_save()
 	else:
-		_file.set_value(id, "losses", losses(id) + 1)
+		record_loss(id)
+
+
+func record_loss(id: StringName) -> void:
+	_file.set_value(id, "losses", losses(id) + 1)
 	_save()
 
 
