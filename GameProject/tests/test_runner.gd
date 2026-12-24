@@ -42,28 +42,44 @@ const TESTS: PackedStringArray = [
 	"music_loops_and_can_be_off",
 	"holding_longer_turns_more_flips", "flips_are_worth_more_each",
 	"long_road_passes_through_the_night", "long_road_opens_the_next",
-	"slow_riders_fail_speed_pieces", "signs_tell_the_truth"]
+	"slow_riders_fail_speed_pieces", "signs_tell_the_truth",
+	"early_levels_need_speed", "late_levels_need_speed", "new_shape_keeps_the_medal",
+	"stalled_bike_can_go_back"]
 
 ## Speeds that ride each level well, as pairs of distance and target speed.
 const PLANS: Dictionary[String, PackedVector2Array] = {
-	"first_light": [Vector2(0, 950)],
-	"long_shadow": [Vector2(0, 950)],
-	"open_air": [Vector2(0, 950)],
+	"first_light": [Vector2(0, 950), Vector2(9320, 950), Vector2(11270, 950)],
+	"long_shadow": [
+		Vector2(0, 950), Vector2(5400, 950), Vector2(6927, 950), Vector2(10287, 950),
+		Vector2(11840, 950)],
+	"open_air": [
+		Vector2(0, 950), Vector2(3400, 950), Vector2(5742, 950), Vector2(14932, 950),
+		Vector2(17324, 950)],
 	"loose_stone": [
-		Vector2(0, 900), Vector2(4500, 600), Vector2(7400, 900), Vector2(10900, 650)],
-	"washboard": [Vector2(0, 700)],
-	"steps": [Vector2(0, 950)],
+		Vector2(0, 900), Vector2(4500, 600), Vector2(7400, 900), Vector2(10900, 650),
+		Vector2(12840, 540), Vector2(14890, 650)],
+	"washboard": [
+		Vector2(0, 700), Vector2(3610, 530), Vector2(5610, 700), Vector2(14190, 735),
+		Vector2(16582, 700)],
+	"steps": [
+		Vector2(0, 950), Vector2(6348, 950), Vector2(8448, 950), Vector2(12996, 950),
+		Vector2(14556, 950)],
 	"the_gap": [
-		Vector2(0, 640), Vector2(3500, 700), Vector2(6400, 600), Vector2(6900, 900),
-		Vector2(8200, 900), Vector2(10700, 600), Vector2(11200, 800)],
+		Vector2(0, 640), Vector2(3500, 700), Vector2(5550, 772), Vector2(7982, 700),
+		Vector2(8892, 600), Vector2(9392, 900), Vector2(10692, 900), Vector2(13192, 600),
+		Vector2(13692, 800), Vector2(15042, 590), Vector2(17292, 800)],
 	"backbone": [
-		Vector2(0, 557), Vector2(2560, 579), Vector2(4950, 410), Vector2(6390, 586),
-		Vector2(8900, 497)],
+		Vector2(0, 557), Vector2(2560, 579), Vector2(4950, 410), Vector2(5040, 806),
+		Vector2(6613, 410), Vector2(8023, 586), Vector2(10533, 497), Vector2(12913, 781),
+		Vector2(15355, 497)],
 	"drop_line": [
 		Vector2(0, 689), Vector2(793, 709), Vector2(2169, 801), Vector2(3321, 856),
-		Vector2(4954, 497), Vector2(5720, 604), Vector2(6812, 591), Vector2(8932, 799),
-		Vector2(9876, 733), Vector2(10709, 592)],
-	"ridge_run": [Vector2(0, 800)],
+		Vector2(4290, 610), Vector2(6590, 856), Vector2(7314, 497), Vector2(8080, 604),
+		Vector2(9172, 591), Vector2(11292, 799), Vector2(12236, 733), Vector2(13069, 592),
+		Vector2(13313, 819), Vector2(15785, 592)],
+	"ridge_run": [
+		Vector2(0, 800), Vector2(3460, 834), Vector2(5047, 800), Vector2(9881, 650),
+		Vector2(12281, 800), Vector2(17182, 847), Vector2(19674, 800)],
 }
 var _failures: int = 0
 var _checks: int = 0
@@ -1322,7 +1338,7 @@ func _test_backflip_scores_in_a_real_jump() -> bool:
 			func(title: String, _points: int) -> void: titles.append(title))
 	var ticks: int = 0
 	while (ticks < 25 * TICKS and not session.bike.is_crashed
-			and session.bike.chassis.global_position.x < 11600.0):
+			and session.bike.chassis.global_position.x < 14000.0):
 		await physics_frame
 		ticks += 1
 	_check("landed the flip %s" % titles, not session.bike.is_crashed
@@ -1738,19 +1754,19 @@ func _test_long_road_passes_through_the_night() -> bool:
 
 ## A careful rider must not get past any wall, ravine, or bridge.
 func _test_slow_riders_fail_speed_pieces() -> bool:
-	await _ride_speed_pieces(func(_needed: float) -> float: return 390.0, false)
+	await _ride_speed_pieces(DailyCourse.build_road(4), func(_needed: float) -> float: return 390.0, false)
 	return true
 
 
 ## A little more than the speed on the board is enough.
 func _test_signs_tell_the_truth() -> bool:
-	await _ride_speed_pieces(func(needed: float) -> float: return needed + 15.0, true)
+	await _ride_speed_pieces(DailyCourse.build_road(4), func(needed: float) -> float: return needed + 15.0, true)
 	return true
 
 
-func _ride_speed_pieces(choose_speed: Callable, should_pass: bool) -> void:
+func _ride_speed_pieces(level: LevelData, choose_speed: Callable, should_pass: bool) -> void:
 	var session: GameSession = load("res://scenes/main.tscn").instantiate()
-	session.level = DailyCourse.build_road(4)
+	session.level = level
 	root.add_child(session)
 	for board: Vector2 in session.level.signs.slice(0, 6):
 		session.restart()
@@ -1772,6 +1788,69 @@ func _ride_speed_pieces(choose_speed: Callable, should_pass: bool) -> void:
 		var passed: bool = session.bike.chassis.global_position.x > goal
 		_check("board %.0f at %.0f: passed %s" % [board.y, board.x, passed], passed == should_pass)
 	session.free()
+
+
+func _test_early_levels_need_speed() -> bool:
+	await _check_levels_need_speed(0, 6)
+	return true
+
+
+func _test_late_levels_need_speed() -> bool:
+	await _check_levels_need_speed(6, 10)
+	return true
+
+
+func _check_levels_need_speed(from: int, to: int) -> void:
+	var catalog: LevelCatalog = load("res://levels/catalog.tres")
+	for level: LevelData in catalog.levels.slice(from, to):
+		_check("%s has speed pieces" % level.id, not level.signs.is_empty())
+		await _ride_speed_pieces(level, func(_needed: float) -> float: return 380.0, false)
+		await _ride_speed_pieces(level, func(needed: float) -> float: return needed + 40.0, true)
+
+
+func _test_new_shape_keeps_the_medal() -> bool:
+	var level := LevelData.new()
+	level.id = &"trial"
+	level.gold_time = 20.0
+	level.silver_time = 25.0
+	level.bronze_time = 30.0
+	level.former_medal_times = Vector3(10, 12, 15)
+	level.revision = 2
+	var progress := PlayerProgress.new(_progress_path())
+	progress.record_finish(level.id, 11.0, true)
+	progress.follow_revision(level)
+	_check("still finished", progress.is_finished(level.id) and progress.is_passed(level.id))
+	_check("the silver medal stays", progress.medal(level) == LevelData.Medal.SILVER)
+	_check("the old time is gone", progress.best_time(level.id) == 0.0)
+	_check("any finish is the best now", progress.record_finish(level.id, 28.0, false)
+			and progress.best_time(level.id) == 28.0)
+	_check("a slow finish takes nothing away", progress.medal(level) == LevelData.Medal.SILVER)
+	progress = PlayerProgress.new(_progress_path())
+	progress.follow_revision(level)
+	_check("it happens only once", progress.best_time(level.id) == 28.0)
+	progress.record_finish(level.id, 19.0, false)
+	_check("a better medal counts", progress.medal(level) == LevelData.Medal.GOLD)
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+func _test_stalled_bike_can_go_back() -> bool:
+	var session: GameSession = _start_session("long_shadow")
+	session.course.update_progress(5320.0)
+	session.retry()
+	Input.action_press(&"ride_accelerate")
+	await _seconds(0.3)
+	Input.action_release(&"ride_accelerate")
+	Input.action_press(&"ride_brake")
+	await _seconds(4.0)
+	Input.action_release(&"ride_brake")
+	var button: Button = _button(session, "Restart")
+	_check("the way back is offered", button.text == "Go back")
+	button.pressed.emit()
+	_check("one tap returns to the checkpoint", not session.is_clean
+			and absf(session.bike.position.x - 5320.0) < 1.0)
+	_check("then the button restarts again", button.text == "Restart")
+	return true
 
 
 func _test_long_road_opens_the_next() -> bool:
@@ -1861,7 +1940,7 @@ class Flipper:
 			_takeoff = bike.chassis.global_position.x
 			return super()
 		_turned += bike.chassis.angular_velocity / TICKS
-		if absf(_takeoff - 9738.0) < 60.0:
+		if absf(_takeoff - 12140.0) < 60.0:
 			# Then let go, and let the catch finish the flip.
 			return -1.0 if _turned > -3.8 else 0.0
 		return super()

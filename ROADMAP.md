@@ -72,7 +72,7 @@
 - [x] Long Road, from day through a moonlit night to dawn
 - [x] Moon, stars, and a headlight
 - [x] Walls, ravines, and falling bridges that need speed
-- [ ] Decide whether the ten levels need speed pieces too
+- [x] Speed pieces in the ten levels
 - [ ] Adjust the medal times of the roads after people have played
 
 ## Maintenance

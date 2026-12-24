@@ -18,6 +18,8 @@ const NUMBER_TEXT: int = 40
 var _number: int = 0
 var _level: LevelData
 var _best: float = 0.0
+## Finished before the track changed, so there is a medal but no time yet.
+var _is_new_shape: bool = false
 var _is_next: bool = false
 var _surface: PackedVector2Array = []
 var _ground: Array[PackedVector2Array] = []
@@ -43,8 +45,9 @@ func setup(number: int, level: LevelData, progress: PlayerProgress,
 	_surface = level.build_surface(80.0)
 	disabled = not is_unlocked
 	focus_mode = Control.FOCUS_ALL if is_unlocked else Control.FOCUS_NONE
-	_badge.visible = _best > 0.0
-	_badge.medal = level.medal_for(_best)
+	_is_new_shape = _best == 0.0 and progress.is_finished(level.id)
+	_badge.visible = progress.is_finished(level.id)
+	_badge.medal = progress.medal(level)
 	_fit()
 
 
@@ -118,5 +121,7 @@ func _draw() -> void:
 		status = "Locked"
 	elif _best > 0.0:
 		status = Hud.format_time(_best)
+	elif _is_new_shape:
+		status = "New track"
 	draw_string(strong, Vector2(PADDING, size.y - PADDING), status, HORIZONTAL_ALIGNMENT_LEFT,
 			width, get_theme_font_size(&"font_size"), INK if _is_next else PALE)

@@ -16,6 +16,8 @@ const BIKE_SCENE: PackedScene = preload("res://scenes/bike/motorcycle.tscn")
 const SPAWN_CLEARANCE: float = 82.0
 const FALL_MARGIN: float = 900.0
 const HINT_SPEED: float = 250.0
+const STALL_SPEED: float = 60.0
+const STALL_TIME: float = 2.0
 const FINISH_BRAKE: float = 0.5
 ## Landing speed, along the ground normal, that shakes the camera fully.
 const FULL_IMPACT: float = 900.0
@@ -55,6 +57,8 @@ var _has_started: bool = false
 var _is_away: bool = false
 var _farthest: float = 0.0
 var _shown_along: float = 0.0
+## Seconds without progress, for example at the foot of a wall.
+var _stalled: float = 0.0
 
 @onready var terrain: Terrain = $Terrain
 @onready var course: Course = $Course
@@ -92,8 +96,6 @@ func _ready() -> void:
 	hud.pause_menu.restart_requested.connect(func() -> void:
 		resume()
 		restart())
-	if is_journey:
-		hud.return_first()
 	hud.next_requested.connect(next_requested.emit)
 	hud.levels_requested.connect(levels_requested.emit)
 	hud.skip_requested.connect(skip_requested.emit)
@@ -267,6 +269,7 @@ func _ride(delta: float) -> void:
 			daylight.spend(delta)
 		recording.record(elapsed, bike)
 	tricks.advance(bike, delta)
+	_watch_for_stall(delta)
 	if not bike.is_crashed:
 		var rear: float = minf(
 				bike.rear_wheel.global_position.x, bike.front_wheel.global_position.x)
@@ -274,6 +277,16 @@ func _ride(delta: float) -> void:
 		course.update_progress(rear)
 	if daylight and daylight.is_out() and not is_finished:
 		_end_run("Night fell")
+
+
+## A bike that ran out of speed cannot reverse, so the way back is offered.
+func _watch_for_stall(delta: float) -> void:
+	if not _has_started or bike.is_crashed or not can_return():
+		return
+	var before: float = _stalled
+	_stalled = _stalled + delta if bike.chassis.linear_velocity.x < STALL_SPEED else 0.0
+	if before < STALL_TIME and _stalled >= STALL_TIME:
+		hud.show_stalled()
 
 
 ## Replaces the bike with a new one, so no physics state survives an attempt.
@@ -295,6 +308,8 @@ func _spawn() -> void:
 	_camera.target = bike.chassis
 	_camera.snap_to_target()
 	hud.show_riding()
+	hud.set_returns_first(is_journey)
+	_stalled = 0.0
 	_update_controls()
 
 

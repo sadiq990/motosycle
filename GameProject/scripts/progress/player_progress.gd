@@ -26,7 +26,33 @@ func best_time(id: StringName) -> float:
 
 
 func is_finished(id: StringName) -> bool:
-	return best_time(id) > 0.0
+	return best_time(id) > 0.0 or _is_set(id, "finished")
+
+
+## The best medal ever earned, also on an earlier shape of the level.
+func medal(level: LevelData) -> LevelData.Medal:
+	var kept: Variant = _file.get_value(level.id, "medal", 0)
+	var earned: int = clampi(kept, 0, LevelData.Medal.GOLD) if kept is int else 0
+	if best_time(level.id) > 0.0:
+		earned = maxi(earned, level.medal_for(best_time(level.id)))
+	return earned as LevelData.Medal
+
+
+## Call it for every level before showing results. When a level has a new shape,
+## the player keeps the finish and the medal, and the best time starts over:
+## nobody could beat a time from a shorter track.
+func follow_revision(level: LevelData) -> void:
+	var saved: Variant = _file.get_value(level.id, "revision", 1)
+	if saved is int and saved >= level.revision:
+		return
+	var seconds: float = best_time(level.id)
+	if seconds > 0.0:
+		_file.set_value(level.id, "medal", int(level.former_medal_for(seconds)))
+		_file.set_value(level.id, "finished", true)
+		_file.set_value(level.id, "former_time", seconds)
+		_file.erase_section_key(level.id, "best_time")
+	_file.set_value(level.id, "revision", level.revision)
+	_save()
 
 
 ## Finished or skipped. Either one opens the next level.
@@ -45,7 +71,7 @@ func can_skip(id: StringName) -> bool:
 
 ## Returns true if this is the best time so far.
 func record_finish(id: StringName, seconds: float, was_clean: bool) -> bool:
-	var is_best: bool = not is_finished(id) or seconds < best_time(id)
+	var is_best: bool = best_time(id) == 0.0 or seconds < best_time(id)
 	if is_best:
 		_file.set_value(id, "best_time", seconds)
 	if was_clean:

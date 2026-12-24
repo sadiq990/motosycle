@@ -53,6 +53,9 @@ It imports the project, checks that every script compiles, and runs each physics
 | `sky_darkens_with_the_light` | The ground stands out at every time of day |
 | `garage_*`, `hopper_*`, `hauler_*` | Medals open the garage, and every bike can finish every level |
 | `slow_riders_fail_speed_pieces`, `signs_tell_the_truth` | Every speed piece stops a careful rider, and the speed on its board is enough |
+| `early_levels_need_speed`, `late_levels_need_speed` | The same for the ten levels |
+| `new_shape_keeps_the_medal` | A changed level never costs the player a finish or a medal |
+| `stalled_bike_can_go_back` | A bike without speed is not trapped |
 | `long_road_passes_through_the_night`, `long_road_opens_the_next` | The sky changes without a jump, the headlight comes on, and a finish leads to the next road |
 | `holding_longer_turns_more_flips`, `flips_are_worth_more_each` | The catch lands every hold upright, and greed pays |
 | `slow_motion_ends`, `music_loops_and_can_be_off` | Time returns to normal, and the music switch works |

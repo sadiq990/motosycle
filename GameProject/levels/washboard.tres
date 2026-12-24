@@ -4,10 +4,31 @@
 [ext_resource type="Script" path="res://scripts/level/surface_zone.gd" id="zone"]
 [ext_resource type="Resource" path="res://resources/skies/dawn.tres" id="sky"]
 [ext_resource type="Resource" path="res://resources/surfaces/rock.tres" id="rock"]
+[ext_resource type="Resource" path="res://resources/surfaces/water.tres" id="water"]
 
 [sub_resource type="Resource" id="zone_0"]
 script = ExtResource("zone")
 start_x = -500.0
+surface = ExtResource("rock")
+
+[sub_resource type="Resource" id="zone_1"]
+script = ExtResource("zone")
+start_x = 4371.0
+surface = ExtResource("water")
+
+[sub_resource type="Resource" id="zone_2"]
+script = ExtResource("zone")
+start_x = 5249.0
+surface = ExtResource("rock")
+
+[sub_resource type="Resource" id="zone_3"]
+script = ExtResource("zone")
+start_x = 15351.0
+surface = ExtResource("water")
+
+[sub_resource type="Resource" id="zone_4"]
+script = ExtResource("zone")
+start_x = 15641.0
 surface = ExtResource("rock")
 
 [resource]
@@ -15,12 +36,16 @@ script = ExtResource("level")
 id = &"washboard"
 title = "Washboard"
 idea = "Find the rhythm"
-gold_time = 26.5
-silver_time = 33.0
-bronze_time = 45.0
+gold_time = 33.0
+silver_time = 41.0
+bronze_time = 56.0
+revision = 2
+former_medal_times = Vector3(26.5, 33, 45)
 sky = ExtResource("sky")
-points = PackedVector2Array(-500, 0, 600, 0, 730, -26, 860, 0, 990, -26, 1120, 0, 1250, -26, 1380, 0, 1510, -26, 1640, 0, 1770, -26, 1900, 0, 2250, 0, 2340, -26, 2430, 0, 2520, -26, 2610, 0, 2700, -26, 2790, 0, 2880, -26, 2970, 0, 3060, -26, 3150, 0, 3240, -26, 3330, 0, 3730, 0, 3830, -41, 3930, -34, 4030, -75, 4130, -68, 4230, -109, 4330, -102, 4430, -143, 4530, -136, 4630, -177, 4730, -170, 4830, -211, 4930, -204, 5030, -245, 5130, -238, 5430, -238, 5540, -244, 5650, -198, 5760, -204, 5870, -158, 5980, -164, 6090, -118, 6200, -124, 6310, -78, 6420, -84, 6530, -38, 6640, -44, 6750, 2, 7150, 2, 7300, -46, 7450, 2, 7600, -46, 7750, 2, 7900, -46, 8050, 2, 8200, -46, 8350, 2, 8500, 2, 8575, -22, 8650, 2, 8725, -22, 8800, 2, 8875, -22, 8950, 2, 9025, -22, 9100, 2, 9175, -22, 9250, 2, 9325, -22, 9400, 2, 9475, -22, 9550, 2, 9625, -22, 9700, 2, 9950, 2, 10070, -40, 10190, 2, 10310, -40, 10430, 2, 10550, -40, 10670, 2, 10790, 2, 10930, -50, 11070, 2, 11210, -50, 11350, 2, 11490, -50, 11630, 2, 11770, -50, 11910, 2, 12610, 2, 15010, 2)
-corners = PackedInt32Array()
-zones = Array[ExtResource("zone")]([SubResource("zone_0")])
-checkpoints = PackedFloat32Array(3530, 6950)
-finish_x = 12610.0
+points = PackedVector2Array(-500, 0, 600, 0, 730, -26, 860, 0, 990, -26, 1120, 0, 1250, -26, 1380, 0, 1510, -26, 1640, 0, 1770, -26, 1900, 0, 2250, 0, 2340, -26, 2430, 0, 2520, -26, 2610, 0, 2700, -26, 2790, 0, 2880, -26, 2970, 0, 3060, -26, 3150, 0, 3240, -26, 3330, 0, 3610, 0, 3670, 0, 3730, 0, 4110, 130, 4370, 130, 4371, 550, 5249, 550, 5250, 130, 5670, 130, 5790, 130, 5890, 89, 5990, 96, 6090, 55, 6190, 62, 6290, 21, 6390, 28, 6490, -13, 6590, -6, 6690, -47, 6790, -40, 6890, -81, 6990, -74, 7090, -115, 7190, -108, 7490, -108, 7600, -114, 7710, -68, 7820, -74, 7930, -28, 8040, -34, 8150, 12, 8260, 6, 8370, 52, 8480, 46, 8590, 92, 8700, 86, 8810, 132, 9210, 132, 9360, 84, 9510, 132, 9660, 84, 9810, 132, 9960, 84, 10110, 132, 10260, 84, 10410, 132, 10560, 132, 10635, 108, 10710, 132, 10785, 108, 10860, 132, 10935, 108, 11010, 132, 11085, 108, 11160, 132, 11235, 108, 11310, 132, 11385, 108, 11460, 132, 11535, 108, 11610, 132, 11685, 108, 11760, 132, 12010, 132, 12130, 90, 12250, 132, 12370, 90, 12490, 132, 12610, 90, 12730, 132, 12850, 132, 12990, 80, 13130, 132, 13270, 80, 13410, 132, 13550, 80, 13690, 132, 13830, 80, 13970, 132, 14190, 132, 14250, 132, 14310, 132, 14730, 302, 15030, 302, 15350, 212, 15351, 632, 15641, 632, 15642, 252, 15862, 252, 16222, 302, 16642, 302, 17122, 302, 19522, 302)
+corners = PackedInt32Array(29, 30, 31, 32, 109, 110, 111, 112)
+zones = Array[ExtResource("zone")]([SubResource("zone_0"), SubResource("zone_1"), SubResource("zone_2"), SubResource("zone_3"), SubResource("zone_4")])
+bridges = PackedVector3Array(4360, 900, 440)
+signs = PackedVector2Array(3670, 440, 14250, 645)
+checkpoints = PackedFloat32Array(3530, 5470, 9010, 14110)
+finish_x = 17122.0

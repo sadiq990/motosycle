@@ -27,7 +27,7 @@ func medal_points(progress: PlayerProgress) -> int:
 	var points: int = 0
 	for level: LevelData in levels:
 		if progress.is_finished(level.id):
-			points += level.medal_for(progress.best_time(level.id))
+			points += progress.medal(level)
 	return points
 
 

@@ -31,6 +31,8 @@ var _day: String = ""
 
 func _ready() -> void:
 	progress = PlayerProgress.new(progress_path)
+	for level: LevelData in catalog.levels:
+		progress.follow_revision(level)
 	GameSettings.new(settings_path).apply_sound()
 	($Music as AudioStreamPlayer).play()
 	show_levels()
@@ -163,7 +165,10 @@ func _keep_ghost() -> void:
 
 
 func _ghost_path() -> String:
-	return ghost_folder.path_join("%s.ghost" % session.level.id)
+	# A ghost from an earlier shape would ride through the ground.
+	var level: LevelData = session.level
+	var shape: String = "" if level.revision == 1 else "_%d" % level.revision
+	return ghost_folder.path_join("%s%s.ghost" % [level.id, shape])
 
 
 func _on_crashed() -> void:

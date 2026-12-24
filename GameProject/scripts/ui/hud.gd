@@ -28,7 +28,7 @@ var _toast_tween: Tween
 var _panel_tween: Tween
 var _trick_tween: Tween
 ## What the main button of the panel means right now.
-## True on long roads, where starting over would cost minutes.
+## True on long roads, where starting over would cost minutes, and for a stalled bike.
 var _returns_first: bool = false
 var _primary_signal: Signal = retry_requested
 
@@ -288,10 +288,16 @@ func _place_panel(offset: float) -> void:
 	_panel.offset_bottom = offset
 
 
-## Makes the button at the top return to the last gate instead of the start.
-func return_first() -> void:
-	_returns_first = true
-	(%Restart as Button).text = "Go back"
+## Chooses whether the button at the top returns to the last checkpoint or to
+## the start.
+func set_returns_first(returns_first: bool) -> void:
+	_returns_first = returns_first
+	(%Restart as Button).text = "Go back" if returns_first else "Restart"
+
+
+func show_stalled() -> void:
+	set_returns_first(true)
+	_show_toast("Too slow. Go back for a run-up.", TITLE_TIME)
 
 
 func _press_restart() -> void:

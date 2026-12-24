@@ -65,18 +65,18 @@ How the idea is enforced, and the medal times in seconds:
 
 | # | What goes wrong without the skill | Gold | Silver | Bronze |
 |---|---|---|---|---|
-| 1 | Nothing. Holding the gas finishes it. | 14.5 | 18 | 24.5 |
-| 2 | Full gas without leaning tips the bike over backwards | 15 | 19 | 25.5 |
-| 3 | Bad landings cost time, but rarely the ride | 20 | 25 | 34 |
-| 4 | Ice leaves no room to brake before sharp crests | 23 | 29 | 39 |
-| 5 | Bumps add up until the bike is thrown | 26.5 | 33 | 45 |
-| 6 | Steps up to 40 px throw a bike that hits them flat out | 26 | 32.5 | 44 |
-| 7 | Too slow falls short, too fast flies over the island | 22 | 27.5 | 37.5 |
-| 8 | Speed launches the bike off each crest into the next. Slow and steady wins. | 26.5 | 33 | 45 |
-| 9 | Every descent ends in something that punishes speed | 20.5 | 25.5 | 35 |
-| 10 | All of these | 24 | 30 | 41 |
+| 1 | Nothing. Holding the gas finishes it. | 16.5 | 20.5 | 28 |
+| 2 | Full gas without leaning tips the bike over backwards | 22.5 | 28 | 38 |
+| 3 | Bad landings cost time, but rarely the ride | 25.5 | 32 | 43.5 |
+| 4 | Ice leaves no room to brake before sharp crests | 27 | 34 | 46 |
+| 5 | Bumps add up until the bike is thrown | 33 | 41 | 56 |
+| 6 | Steps up to 40 px throw a bike that hits them flat out | 30 | 37.5 | 51 |
+| 7 | Too slow falls short, too fast flies over the island | 30 | 37.5 | 51 |
+| 8 | Speed launches the bike off each crest into the next. Slow and steady wins. | 34.5 | 43 | 58.5 |
+| 9 | Every descent ends in something that punishes speed | 27.5 | 34.5 | 47 |
+| 10 | All of these | 34.5 | 43 | 58.5 |
 
-Gold is 5 to 10 percent slower than the best ride the test autopilot found, and 16 percent slower on The Gap, where few speeds work. Silver allows 25 percent more than gold and bronze 70 percent more. These are starting values: people should ride the levels before the times are final.
+Gold is 7 percent slower than the ride of the test autopilot, and 12 percent slower on The Gap, where few speeds work. Silver allows 25 percent more than gold and bronze 70 percent more. These are starting values: people should ride the levels before the times are final.
 
 ## 6. Difficulty and progression
 
@@ -116,6 +116,8 @@ The first long roads could be ridden at any speed, so nothing was at stake. Now 
 - **Wall:** too steep for the tires, so the run-up has to carry the bike.
 - **Ravine:** a wide jump over water. Too slow falls in.
 - **Falling bridge:** the planks drop behind the rider.
+
+The ten levels have them too, one in First Light and up to three in Ridge Run. The last one stands just before the finish of each level.
 
 A board shows the speed in km/h, so a failure is never a surprise. A gate stands right before each piece, so a failure costs seconds. Holding the gas alone does not finish a road: a test rider who did that got to 31 percent of road 1, and one who also balanced finished it.
 

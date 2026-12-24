@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.0 (2026-12-24)
+
+### Added
+- Every one of the ten levels now has one to three walls, ravines, or falling bridges that need speed, with a checkpoint before each.
+- A bike that has run out of speed is offered the way back to the checkpoint with one tap.
+- 4 more tests.
+
+### Changed
+- The levels are longer, so their medal times are new. Finished levels stay finished and medals already earned stay, but best times and ghosts start over.
+
 ## 0.10.0 (2026-12-24)
 
 ### Added

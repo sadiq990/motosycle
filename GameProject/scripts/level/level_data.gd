@@ -11,12 +11,16 @@ const MEDAL_TITLES: PackedStringArray = ["No medal", "Bronze", "Silver", "Gold"]
 @export var title: String = ""
 ## The one thing this level teaches, in a few words.
 @export var idea: String = ""
+## Raise it when the shape changes so much that old times cannot be compared.
+@export var revision: int = 1
 @export var sky: SkyPalette
 @export_group("Medals")
 ## Slowest time in seconds that still earns each medal. Zero means no medal.
 @export var gold_time: float = 0.0
 @export var silver_time: float = 0.0
 @export var bronze_time: float = 0.0
+## Gold, silver, and bronze of the shape before, for results from that time.
+@export var former_medal_times: Vector3 = Vector3.ZERO
 @export_group("Track")
 ## Surface control points. Y points down, so hills have negative Y.
 @export var points: PackedVector2Array = []
@@ -71,11 +75,20 @@ func medal_time(medal: Medal) -> float:
 	return [0.0, bronze_time, silver_time, gold_time][medal]
 
 
-## Compares whole hundredths, because that is what the player sees.
 func medal_for(seconds: float) -> Medal:
-	for medal: Medal in [Medal.GOLD, Medal.SILVER, Medal.BRONZE]:
-		if roundi(seconds * 100.0) <= roundi(medal_time(medal) * 100.0):
-			return medal
+	return _medal_among(seconds, Vector3(gold_time, silver_time, bronze_time))
+
+
+## The medal that a time on the shape before was worth.
+func former_medal_for(seconds: float) -> Medal:
+	return _medal_among(seconds, former_medal_times)
+
+
+## Compares whole hundredths, because that is what the player sees.
+func _medal_among(seconds: float, times: Vector3) -> Medal:
+	for i: int in 3:
+		if roundi(seconds * 100.0) <= roundi(times[i] * 100.0):
+			return [Medal.GOLD, Medal.SILVER, Medal.BRONZE][i]
 	return Medal.NONE
 
 

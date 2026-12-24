@@ -90,6 +90,10 @@ Pausing uses `SceneTree.paused`. The pads keep running while paused, because a f
 
 Ghosts are kept in `user://ghosts`, one file per level, with 30 samples per second. A damaged file is ignored. `App` decides which ride to keep; `GameSession` only records and shows. Tests and capture scripts must set `App.ghost_folder`, or they would replace the player's ghosts.
 
+## Changing a level
+
+When a level changes so much that old times cannot be compared, raise its `revision` and copy its old medal times to `former_medal_times`. `PlayerProgress.follow_revision` then keeps the finish and the medal, and starts the best time over. The ghost gets a new file name.
+
 ## Last Light
 
 A Last Light ride is a normal `GameSession` with a `Daylight` set. The session spends the light, and ends the ride when it is gone or the bike crashes. `App` supplies the track and saves the distance. A piece of track starts and ends on level ground, so pieces fit in any order. After changing one, run `tests/check_daily.gd`.
