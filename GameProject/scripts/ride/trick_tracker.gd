@@ -4,6 +4,8 @@ extends RefCounted
 ## It only reads the bike. A trick counts once the rider has survived it.
 
 signal trick_landed(title: String, points: int)
+## Another full turn in this jump, with what the turns are worth once landed.
+signal flip_turned(count: int, points: int)
 
 const FLIP_POINTS: int = 500
 ## A flip counts from here on, because ramps and landings are not level.
@@ -26,6 +28,7 @@ var score: int = 0
 var _checkpoint_score: int = 0
 var _air: float = 0.0
 var _turned: float = 0.0
+var _flips: int = 0
 var _wheelie: float = 0.0
 var _wheelie_gap: float = 0.0
 var _titles: PackedStringArray = []
@@ -61,6 +64,7 @@ func return_to_checkpoint() -> void:
 func forget_ride() -> void:
 	_air = 0.0
 	_turned = 0.0
+	_flips = 0
 	_wheelie = 0.0
 	_wheelie_gap = 0.0
 	_titles.clear()
@@ -94,18 +98,34 @@ func _follow_air(bike: Motorcycle, delta: float) -> void:
 	if not (bike.rear_wheel.is_grounded or bike.front_wheel.is_grounded):
 		_air += delta
 		_turned += bike.chassis.angular_velocity * delta
+		var count: int = floori((absf(_turned) + TAU - FLIP_ANGLE) / TAU)
+		if count > _flips:
+			_flips = count
+			flip_turned.emit(count, flip_points(count))
 		return
 	if _air == 0.0:
 		return
 	var flips: int = floori((absf(_turned) + TAU - FLIP_ANGLE) / TAU)
 	if flips > 0:
-		var kind: String = "Backflip" if _turned < 0.0 else "Front flip"
-		var prefix: String = ["", "Double ", "Triple "][mini(flips, 3) - 1]
-		_add((prefix + kind.to_lower()).capitalize() if prefix else kind, FLIP_POINTS * flips * flips)
+		_add(flip_title(flips, _turned < 0.0), flip_points(flips))
 	if _air >= BIG_AIR_TIME:
-		_add("Big air %.1f s" % _air, roundi(_air * POINTS_PER_SECOND / 10.0) * 10)
+		# A flip already says that the jump was big, so only the points are added.
+		_add("" if flips > 0 else "Big air %.1f s" % _air, roundi(_air * POINTS_PER_SECOND / 10.0) * 10)
 	_air = 0.0
 	_turned = 0.0
+	_flips = 0
+
+
+## Each further turn is worth more than the one before: 500, 2000, 4500, 8000.
+static func flip_points(count: int) -> int:
+	return FLIP_POINTS * count * count
+
+
+static func flip_title(count: int, is_back: bool) -> String:
+	var kind: String = "backflip" if is_back else "front flip"
+	if count > 4:
+		return "%d turns %s" % [count, kind]
+	return (["", "double ", "triple ", "quadruple "][count - 1] + kind).capitalize()
 
 
 func _follow_wheelie(bike: Motorcycle, delta: float) -> void:
@@ -127,7 +147,8 @@ func _end_wheelie() -> void:
 
 
 func _add(title: String, points: int) -> void:
-	_titles.append(title)
+	if not title.is_empty():
+		_titles.append(title)
 	_points += points
 	_settle = SETTLE_TIME
 

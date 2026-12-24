@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.0 (2026-12-24)
+
+### Added
+- Mega ramps in Last Light, about every third gate, with 1.4 seconds or more in the air: room for one to three flips.
+- A live count of the flips in the air, with a tone that rises on each turn and the points they are worth.
+- Style points in Last Light, with their own best score.
+- 2 more tests.
+
+### Changed
+- A held lean spins about twice as fast. The first flip takes about 0.8 seconds, and each one after it about 0.3.
+- Letting go after a flip catches the bike and turns its wheels to the ground, which takes about 0.3 seconds. Holding on for too long is still a crash.
+- Every further flip in a jump is worth more: 500, 2000, 4500, 8000 points, and so on.
+- The tracks of Last Light changed.
+
+### Fixed
+- Grass far from the start of a long track could fail to draw.
+
 ## 0.8.0 (2026-12-24)
 
 ### Added

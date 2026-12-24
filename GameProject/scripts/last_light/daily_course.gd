@@ -15,6 +15,8 @@ const ICE: SurfaceType = preload("res://resources/surfaces/ice.tres")
 const WATER: SurfaceType = preload("res://resources/surfaces/water.tres")
 ## Pieces between two gates.
 const PIECES_PER_GATE: int = 2
+## A mega ramp comes after every third gate, starting with the second.
+const MEGA_EVERY: int = 3
 ## The track stays between these heights, so it never leaves the backdrop behind.
 const HIGHEST: float = -900.0
 const LOWEST: float = 900.0
@@ -45,6 +47,8 @@ func _build(day: String) -> LevelData:
 		_challenge = _at.x / LENGTH
 		for i: int in PIECES_PER_GATE:
 			last = _add_piece(last)
+		if _gates.size() % MEGA_EVERY == 1:
+			_mega_ramp()
 		_line(200.0)
 		_gates.append(_at.x)
 		_line(200.0)
@@ -164,6 +168,22 @@ func _long_jump() -> void:
 	_line(440.0, _between(320.0, 360.0))
 	_line(240.0, 36.0)
 	_line(260.0)
+
+
+## A run down, a tall ramp, and a long fall beside a slope: room for two or more
+## flips. The slope is as steep as the fall, so late landings stay soft.
+func _mega_ramp() -> void:
+	_line(200.0)
+	_line(520.0, 270.0)
+	_line(120.0)
+	_line(420.0, -_between(200.0, 230.0))
+	_corner()
+	# The deeper the drop, the longer the fall.
+	_line(260.0, _between(190.0, 260.0 + 260.0 * _challenge))
+	_line(620.0, 640.0)
+	_line(420.0, 250.0)
+	_line(500.0, 70.0)
+	_line(200.0)
 
 
 func _water_gap() -> void:

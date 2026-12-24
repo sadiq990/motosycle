@@ -39,7 +39,8 @@ const TESTS: PackedStringArray = [
 	"sky_darkens_with_the_light", "garage_opens_with_medals", "garage_fits_screens",
 	"hopper_rides_early_levels", "hopper_rides_late_levels",
 	"hauler_rides_early_levels", "hauler_rides_late_levels", "slow_motion_ends",
-	"music_loops_and_can_be_off"]
+	"music_loops_and_can_be_off",
+	"holding_longer_turns_more_flips", "flips_are_worth_more_each"]
 
 ## Speeds that ride each level well, as pairs of distance and target speed.
 const PLANS: Dictionary[String, PackedVector2Array] = {
@@ -153,7 +154,7 @@ func _test_leans_in_air() -> bool:
 		bike.set_controls(0.0, 0.0, direction)
 		await _seconds(0.5)
 		_check_range("rotation for lean %d" % int(direction),
-				bike.chassis.angular_velocity * direction, 4.0, 9.0)
+				bike.chassis.angular_velocity * direction, 6.0, 18.0)
 	return true
 
 
@@ -1710,6 +1711,44 @@ func _test_music_loops_and_can_be_off() -> bool:
 	return true
 
 
+## The catch must bring the wheels down from any point of a spin.
+func _test_holding_longer_turns_more_flips() -> bool:
+	_add_flat_ground()
+	var most: int = 0
+	for hold: float in [0.7, 0.85, 1.0, 1.15, 1.3, 1.45]:
+		var bike: Motorcycle = _spawn(Vector2(0, -2600))
+		var tricks := TrickTracker.new()
+		var turns: PackedInt32Array = [0]
+		tricks.flip_turned.connect(func(count: int, _points: int) -> void: turns[0] = count)
+		await _seconds(0.1)
+		bike.set_controls(0.0, 0.0, -1.0)
+		var ticks: int = 0
+		while not bike.rear_wheel.is_grounded and not bike.is_crashed and ticks < 4 * TICKS:
+			await physics_frame
+			ticks += 1
+			tricks.advance(bike, 1.0 / TICKS)
+			if ticks == roundi(hold * TICKS):
+				bike.set_controls(0.0, 0.0, 0.0)
+			if ticks == roundi((hold + 0.6) * TICKS):
+				_check_range("upright 0.6 s after a hold of %.2f s, deg" % hold,
+						absf(rad_to_deg(wrapf(bike.chassis.rotation, -PI, PI))), 0.0, 15.0)
+		_check("%.2f s turns %d" % [hold, turns[0]], turns[0] >= most)
+		most = turns[0]
+		bike.free()
+	_check("long holds reach three", most >= 3)
+	return true
+
+
+func _test_flips_are_worth_more_each() -> bool:
+	for count: int in range(2, 7):
+		var gain: int = TrickTracker.flip_points(count) - TrickTracker.flip_points(count - 1)
+		_check("flip %d adds %d" % [count, gain], gain > TrickTracker.flip_points(1))
+	_check("names", TrickTracker.flip_title(1, true) == "Backflip"
+			and TrickTracker.flip_title(2, true) == "Double Backflip"
+			and TrickTracker.flip_title(6, false) == "6 turns front flip")
+	return true
+
+
 ## Rides Open Air and turns one backflip in its longest jump.
 class Flipper:
 	extends Autopilot
@@ -1728,8 +1767,9 @@ class Flipper:
 			_takeoff = bike.chassis.global_position.x
 			return super()
 		_turned += bike.chassis.angular_velocity / TICKS
-		if absf(_takeoff - 9738.0) < 60.0 and _turned > -3.8:
-			return -1.0
+		if absf(_takeoff - 9738.0) < 60.0:
+			# Then let go, and let the catch finish the flip.
+			return -1.0 if _turned > -3.8 else 0.0
 		return super()
 
 

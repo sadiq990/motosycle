@@ -77,6 +77,7 @@ func _ready() -> void:
 	_ghost.track = rival
 	_ghost.outline = _backdrop.palette.ridges[2]
 	tricks.trick_landed.connect(_on_trick_landed)
+	tricks.flip_turned.connect(_on_flip_turned)
 	hud.restart_requested.connect(restart)
 	hud.retry_requested.connect(retry)
 	hud.pause_requested.connect(pause)
@@ -145,7 +146,7 @@ func _process(delta: float) -> void:
 		hud.use_pale_text(_sky.is_dark())
 	else:
 		hud.update_ride(elapsed, speed)
-		hud.show_style(tricks.score)
+	hud.show_style(tricks.score)
 	if settings.ghost:
 		_ghost.show_at(elapsed)
 	else:
@@ -298,7 +299,7 @@ func _end_run(reason: String) -> void:
 	_update_controls()
 	tricks.finish(bike)
 	recording.finish_time = elapsed
-	hud.show_run_over(metres(), reason)
+	hud.show_run_over(metres(), reason, tricks.score)
 	run_ended.emit(metres())
 
 
@@ -308,6 +309,13 @@ func _lead_at(x: float) -> float:
 		return NAN
 	var ghost_time: float = rival.time_at(x)
 	return ghost_time - elapsed if ghost_time >= 0.0 else NAN
+
+
+func _on_flip_turned(count: int, points: int) -> void:
+	haptics.checkpoint()
+	_trick_sound.pitch_scale = pow(2.0, (count - 4) / 6.0)
+	_trick_sound.play()
+	hud.show_flips(count, points)
 
 
 func _on_trick_landed(title: String, points: int) -> void:

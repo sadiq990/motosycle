@@ -57,13 +57,14 @@
 - [x] Birds in the sky and beside the track
 - [x] Style points and a ghost of the best ride
 - [ ] A person plays it and signs off on the new handling
-- [ ] More jumps long enough for a flip
+- [x] More jumps long enough for a flip
 
 ## Phase 8: Reasons to return (built, awaiting playtest)
 - [x] Last Light, a new track every day
 - [x] Garage with three bikes and six paints
 - [x] Slow motion, trick bursts, and music
 - [x] Draft of the App Store text
+- [x] Mega ramps, several flips in one jump, and a live count
 - [ ] A person listens to the music and signs off on it
 - [ ] Adjust the light and the medal points after people have played
 

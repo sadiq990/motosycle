@@ -51,9 +51,10 @@ A torque on the chassis, stronger in the air, fading to zero as rotation nears `
 
 The other bikes change mass, inertia, engine, and springs only. Their numbers are in `resources/bike/garage.tres`.
 
-Four rules make that control precise:
+Five rules make that control precise:
 
 - **Tuck.** A full lean held for `tuck_delay` in the air ramps up to `tuck_boost` times the torque and top rotation. Taps stay small and holds make flips.
+- **Catch.** Letting go of a tuck starts a critically damped turn to the nearest upright position, matched to the slope ahead. At three turns a second nobody could time a landing by hand, so the skill is when to let go, not at which angle.
 - **Letting go.** For `balance_time` after the last lean, `air_settle_drag` stops the rotation.
 - **Counter lean.** Leaning against the rotation gets up to `counter_lean_boost` times the torque.
 - **Wheelie limit.** On the rear wheel alone, lean and engine torque fade out near `wheelie_limit`, within `balance_time` of the last lean.
@@ -81,9 +82,10 @@ All in `GameProject/resources/bike/trail_bike.tres`, with defaults in `bike_tuni
 | `ground_lean_forward_torque` | 210000 | Press the front down harder. Too much lifts the driven wheel and costs speed. |
 | `air_lean_torque` | 600000 | Turn faster in the air |
 | `max_lean_rotation` | 7 rad/s | Allow faster rotation |
-| `tuck_delay`, `tuck_boost` | 0.2 s, 2.4 | Flip later, flip faster |
+| `tuck_delay`, `tuck_boost` | 0.15 s, 4 | Flip later, flip faster |
 | `counter_lean_boost` | 1.6 | Stop a rotation sooner by leaning against it |
 | `air_settle_drag` | 9 | Stop sooner after letting go |
+| `catch_rate` | 11 | Catch the bike faster after a flip |
 | `balance_time` | 0.8 s | Get help for longer after a lean |
 | `wheelie_limit`, `wheelie_damping` | 0.7 rad, 5 | Hold higher wheelies, move more slowly in them |
 | `air_rotation_drag` | 0.35 | Settle sooner in the air |
@@ -119,5 +121,5 @@ World gravity is 1100 px/s². Tire friction is 1.3. Godot uses the lower of tire
 
 ## Known limits
 
-- A full flip needs about 1.2 s in the air. Few jumps are that long; the two at the end of Open Air are.
+- A full flip with a safe catch needs about 1.1 s in the air. The mega ramps of Last Light and the two jumps at the end of Open Air are long enough. Most other jumps in the levels are not.
 - Handling was tuned against numbers and an autopilot. It still needs a human verdict.

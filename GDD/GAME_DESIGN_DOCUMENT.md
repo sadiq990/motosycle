@@ -99,7 +99,7 @@ Both wheels past the finish while not crashed completes the level. The score is 
 
 ### Last Light
 
-One long track, laid out from the date, so everyone rides the same one that day. The ride starts with 16 seconds of light. Gates bring light back, but less the farther the ride goes, and tricks bring one second for every 250 points. A crash or darkness ends the ride. The score is distance.
+One long track, laid out from the date, so everyone rides the same one that day. The ride starts with 16 seconds of light. Gates bring light back, but less the farther the ride goes, and tricks bring one second for every 250 points. A crash or darkness ends the ride. The score is distance, with style points beside it. Mega ramps give room for one to three flips, and a double flip is worth 8 seconds of light, so greed is the way to go far.
 
 The sky is the clock: it goes from day through dusk to night with the light that is left. The numbers were set with crash-free test riders, who lasted 60 to 110 seconds and got 400 to 900 m, farther when they rode faster.
 

@@ -174,7 +174,7 @@ func use_pale_text(is_pale: bool) -> void:
 	if is_pale == _is_pale:
 		return
 	_is_pale = is_pale
-	for label: Label in [_time, _speed, _toast, _trick]:
+	for label: Label in [_time, _speed, _style, _toast, _trick]:
 		label.add_theme_color_override(&"font_color", PALE if is_pale else INK)
 		label.add_theme_color_override(&"font_outline_color", Color(INK if is_pale else PALE, 0.8))
 
@@ -183,8 +183,8 @@ func show_light_gained(seconds: float) -> void:
 	_show_toast("+%.1f s of light" % seconds, TOAST_TIME)
 
 
-func show_run_over(metres: int, reason: String) -> void:
-	_show_panel("%d m" % metres, reason, "Ride again", false)
+func show_run_over(metres: int, reason: String, style: int) -> void:
+	_show_panel("%d m" % metres, reason + ("\nStyle %d" % style if style > 0 else ""), "Ride again", false)
 	_levels.show()
 
 
@@ -194,18 +194,29 @@ func show_run_result(today: int, best: int, is_best: bool) -> void:
 			"\nToday %d m. Best ever %d m" % [today, best])
 
 
+## Counts the turns while the bike is still in the air. The points are a promise:
+## they come only with a safe landing.
+func show_flips(count: int, points: int) -> void:
+	_pop_trick("%d %s  %d" % [count, "flip" if count == 1 else "flips", points],
+			1.0 + 0.12 * mini(count, 5))
+
+
 ## A landed trick, with a small jump so it is felt without being read.
 func show_trick(title: String, points: int, light: float = 0.0) -> void:
+	_pop_trick("%s  +%d" % [title, points] if light <= 0.0 else (
+			"%s  +%d, +%.1f s" % [title, points, light]), 1.0)
+
+
+func _pop_trick(text: String, scale: float) -> void:
 	if _trick_tween:
 		_trick_tween.kill()
-	_trick.text = "%s  +%d" % [title, points] if light <= 0.0 else (
-			"%s  +%.1f s" % [title, light])
+	_trick.text = text
 	_trick.modulate.a = 1.0
 	_trick.pivot_offset = _trick.size * 0.5
-	_trick.scale = Vector2.ONE * 0.8
+	_trick.scale = Vector2.ONE * scale * 0.75
 	_trick.show()
 	_trick_tween = create_tween()
-	_trick_tween.tween_property(_trick, "scale", Vector2.ONE, 0.25) \
+	_trick_tween.tween_property(_trick, "scale", Vector2.ONE * scale, 0.2) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_trick_tween.tween_property(_trick, "modulate:a", 0.0, FADE_TIME).set_delay(TRICK_TIME)
 	_trick_tween.tween_callback(_trick.hide)

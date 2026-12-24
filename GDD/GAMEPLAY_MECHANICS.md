@@ -8,7 +8,8 @@ Status: everything in this table is built.
 | Brake | Both wheels slow and then hold. Never reverses. | P1 |
 | Lean, on the ground | Shifts pitch balance. Lifts or plants the front wheel. | P1 |
 | Lean, in the air | Rotates the bike, up to a maximum speed | P1 |
-| Hold a lean in the air | After 0.2 s the rider tucks in and the bike spins faster, up to a full flip in about a second | P7 |
+| Hold a lean in the air | After 0.15 s the rider tucks in and the bike spins faster. The first flip takes about 0.8 s, each one after it about 0.3 s. | P9 |
+| Catch | Letting go after a tuck turns the wheels to the ground ahead in about 0.3 s, from any angle. The risk is holding on for too long. | P9 |
 | Let go of a lean | The rotation ends within about half a second | P7 |
 | Wheelie | Leaning back under gas holds the front at about 35 degrees. It never loops out by itself. | P7 |
 | Throttle in the air | Spinning up the rear wheel tips the nose up | P1 |
@@ -22,7 +23,7 @@ Status: everything in this table is built.
 | Checkpoint | Counts when both wheels pass it. Returns the bike upright and at rest. | P2 |
 | Finish | Both wheels past the line. The clock stops and the bike brakes. | P2 |
 | Surfaces | Rock grips, gravel slips, ice slides | P2 |
-| Tricks | Flips (500, double 2000), air over 0.9 s, and wheelies over 1 s (100 per second) earn style points | P7 |
+| Tricks | Flips (500 times the number of turns squared), air over 0.9 s, and wheelies over 1 s (100 per second) earn style points. Turns are counted live in the air. | P9 |
 | Trick rules | Points come 0.35 s after a landing without a crash. Tricks within 4 s multiply, up to five times. Points since a checkpoint are lost on returning to it. | P7 |
 | Ghost | The fastest recorded ride of each level rides along. Checkpoints show the time ahead or behind. It can be turned off in the pause menu. | P7 |
 | Last Light | A daily track ridden against fading light. No checkpoints to return to. | P8 |

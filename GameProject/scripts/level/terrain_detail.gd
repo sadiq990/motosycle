@@ -91,8 +91,9 @@ func _draw_grass(x: float, random: float) -> void:
 	var root := Vector2(x, _terrain.height_at(x) + 2.0)
 	for blade: float in [-1.0, 0.0, 1.0]:
 		var tip := Vector2(blade * 6.0 + random * 4.0, -7.0 - random * 9.0 + absf(blade) * 4.0)
-		draw_colored_polygon([root + Vector2(blade * 3.0 - 1.8, 0),
-				root + tip, root + Vector2(blade * 3.0 + 1.8, 0)], GRASS)
+		# One triangle needs no triangulation, which can fail on slivers.
+		draw_primitive([root + Vector2(blade * 3.0 - 1.8, 0),
+				root + tip, root + Vector2(blade * 3.0 + 1.8, 0)], [GRASS, GRASS, GRASS], [])
 
 
 func _noise(x: float) -> float:

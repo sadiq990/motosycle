@@ -125,6 +125,9 @@ func _on_run_ended(metres: int) -> void:
 	if progress.record_run(_day, metres) and session.recording.is_complete():
 		session.recording.save(_ghost_path())
 		session.adopt_rival(session.recording)
+	var style: int = session.tricks.score
+	session.hud.show_style_result(style, progress.best_style(DailyCourse.ID),
+			progress.record_style(DailyCourse.ID, style))
 	session.hud.show_run_result(progress.best_run(_day), progress.best_run(), is_farthest)
 
 

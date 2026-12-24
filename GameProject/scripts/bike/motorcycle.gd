@@ -18,6 +18,10 @@ const RESTING_SPEED: float = 60.0
 const WHEELIE_FADE: float = 0.35
 ## Seconds from the start of a tuck to its full effect.
 const TUCK_RISE: float = 0.1
+## How far ahead of the bike the rider looks for the landing, and the steepest
+## landing the catch prepares for, in radians.
+const CATCH_SIGHT: float = 1400.0
+const CATCH_SLOPE: float = 0.9
 
 @export var tuning: BikeTuning
 
@@ -39,6 +43,8 @@ var _engine_throttle: float = 0.0
 var _balance: float = 0.0
 ## Seconds of full lean in one direction since takeoff.
 var _tuck_time: float = 0.0
+## True from letting go of a tuck until a wheel touches or the rider leans again.
+var _is_catching: bool = false
 var _overturned_time: float = 0.0
 var _stranded_time: float = 0.0
 var _previous_velocity: Vector2 = Vector2.ZERO
@@ -128,6 +134,10 @@ func _update_rider(delta: float) -> void:
 	rider_lean = move_toward(rider_lean, lean, delta / tuning.lean_time)
 	chassis.pose_rider(rider_lean)
 	var is_tucking: bool = air_time > 0.0 and absf(rider_lean) > 0.95 and lean * rider_lean > 0.0
+	if absf(lean) > 0.1 or air_time == 0.0:
+		_is_catching = false
+	elif _tuck_time > tuning.tuck_delay:
+		_is_catching = true
 	_tuck_time = _tuck_time + delta if is_tucking else 0.0
 	_balance = tuning.balance_time if absf(lean) > 0.1 else maxf(_balance - delta, 0.0)
 
@@ -186,10 +196,34 @@ func _wheelie_headroom() -> float:
 	return clampf((tuning.wheelie_limit - nose_up()) / WHEELIE_FADE, 0.0, 1.0)
 
 
+## Brings the wheels under the bike after a flip, wherever the player let go.
+## Holding on for too long is still a crash, because the catch needs time.
+func _apply_catch() -> void:
+	var spin: float = chassis.angular_velocity
+	# Aim for the nearest upright from where the rotation would stop by itself.
+	var coast: float = chassis.global_rotation + spin / tuning.catch_rate
+	var turns_left: float = wrapf(_landing_slope() - coast, -PI, PI) + spin / tuning.catch_rate
+	chassis.apply_torque(tuning.chassis_inertia * tuning.catch_rate
+			* (turns_left * tuning.catch_rate - 2.0 * spin))
+
+
+## Slope of the ground the bike is falling towards, or level if none is near.
+func _landing_slope() -> float:
+	var from: Vector2 = chassis.global_position
+	var query := PhysicsRayQueryParameters2D.create(from,
+			from + chassis.linear_velocity.normalized() * CATCH_SIGHT, 1)
+	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return 0.0
+	return clampf((hit["normal"] as Vector2).angle() + PI * 0.5, -CATCH_SLOPE, CATCH_SLOPE)
+
+
 func _apply_drag() -> void:
 	var velocity: Vector2 = chassis.linear_velocity
 	chassis.apply_central_force(-velocity * velocity.length() * tuning.aero_drag)
-	if is_airborne:
+	if _is_catching:
+		_apply_catch()
+	elif is_airborne:
 		var drag: float = tuning.air_rotation_drag
 		if _balance > 0.0:
 			drag += tuning.air_settle_drag * (1.0 - absf(rider_lean))
