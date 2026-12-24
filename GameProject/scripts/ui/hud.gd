@@ -16,6 +16,7 @@ signal skip_requested
 const PIXELS_PER_METRE: float = 86.0
 const TOAST_TIME: float = 1.2
 const TITLE_TIME: float = 2.4
+const TIP_TIME: float = 3.6
 const FADE_TIME: float = 0.16
 const PANEL_RISE: float = 24.0
 const TRICK_TIME: float = 1.6
@@ -142,6 +143,18 @@ func show_opened(titles: PackedStringArray) -> void:
 		_detail.text += "\nNew in the garage: %s" % ", ".join(titles)
 
 
+## Shown in the ride, and kept on the panel if one is open.
+func show_goals(titles: PackedStringArray) -> void:
+	if titles.is_empty():
+		return
+	var text: String = "Goal reached: %s" % ", ".join(titles)
+	if _panel.visible:
+		_detail.text += "\n" + text
+		_detail.show()
+	else:
+		_show_toast(text, TITLE_TIME)
+
+
 ## Adds a way past a level that has stopped being fun.
 func offer_skip() -> void:
 	_skip.show()
@@ -226,6 +239,10 @@ func _pop_trick(text: String, scale: float) -> void:
 
 func show_title(title: String, idea: String) -> void:
 	_show_toast("%s: %s" % [title, idea.to_lower()], TITLE_TIME)
+
+
+func show_tip(text: String) -> void:
+	_show_toast(text, TIP_TIME)
 
 
 func _show_toast(text: String, duration: float) -> void:

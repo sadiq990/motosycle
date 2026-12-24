@@ -47,6 +47,10 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 | `last_light/daily_course.gd` | Lays out the track of one day, or a long road, from ready-made pieces |
 | `road/falling_bridge.gd` | A bridge whose planks drop behind the rider |
 | `road/speed_sign.gd` | Board with the speed the next piece needs |
+| `volcano/vent.gd` | A crack that erupts and throws the bike up |
+| `volcano/volcano_figure.gd` | Draws the volcano in the background |
+| `goals/goal.gd`, `goal_list.gd` | One goal and how far the player is, and all of them |
+| `ui/goals_page.gd`, `goal_card.gd` | The page of goals, and one goal on it |
 | `road/journey_sky.gd` | Turns the distance on a long road into a sky |
 | `last_light/daylight.gd` | Light left in a ride, and what brings it back |
 | `last_light/falling_sky.gd` | Turns the light left into a sky |

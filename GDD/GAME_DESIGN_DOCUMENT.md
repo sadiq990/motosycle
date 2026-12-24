@@ -121,6 +121,18 @@ The ten levels have them too, one in First Light and up to three in Ridge Run. T
 
 A board shows the speed in km/h, so a failure is never a surprise. A gate stands right before each piece, so a failure costs seconds. Holding the gas alone does not finish a road: a test rider who did that got to 31 percent of road 1, and one who also balanced finished it.
 
+### Volcano
+
+The second quarter of every road and of Last Light crosses a volcano. A vent throws the bike up at a fixed speed whatever its own speed is, so the throw can be learned. The first one is harmless and leaves room for flips. The next one stands before a lake of lava, where the forward speed decides whether the bike reaches the far side. Smoke marks each vent from a distance.
+
+### Goals
+
+Twelve goals ask for things the medals do not: flips, chains, a long wheelie, distance in Last Light, a clean road. Each is worth one garage point.
+
+### Tips
+
+A tip shows once, just before the place it is about, and only until the level has been finished.
+
 ## 9. Camera
 
 Side view that follows the bike, looks ahead in the direction of travel, and widens with speed. It never rotates. Shake is limited to hard landings and crashes. Time slows for about half a second after a crash. One setting turns both off.
@@ -129,6 +141,7 @@ Side view that follows the bike, looks ahead in the direction of travel, and wid
 
 - Engine: layered loops driven by rear wheel speed and throttle load.
 - Surface: tire rolling, skid, suspension bottoming, landing weighted by impact speed.
+- Track: planks that crack, and vents that erupt.
 - Music: one quiet loop in the key of the event sounds. It has its own switch.
 - The game must be fully playable muted.
 

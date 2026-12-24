@@ -21,6 +21,10 @@ const MEDAL_TITLES: PackedStringArray = ["No medal", "Bronze", "Silver", "Gold"]
 @export var bronze_time: float = 0.0
 ## Gold, silver, and bronze of the shape before, for results from that time.
 @export var former_medal_times: Vector3 = Vector3.ZERO
+@export_group("Tips")
+## Shown on the way until the level has been finished once.
+@export var tip_places: PackedFloat32Array = []
+@export var tip_texts: PackedStringArray = []
 @export_group("Track")
 ## Surface control points. Y points down, so hills have negative Y.
 @export var points: PackedVector2Array = []
@@ -34,6 +38,10 @@ const MEDAL_TITLES: PackedStringArray = ["No medal", "Bronze", "Silver", "Gold"]
 @export var bridges: PackedVector3Array = []
 ## Speed boards, as distance and speed in px/s.
 @export var signs: PackedVector2Array = []
+## Vents that throw the bike up, as distance and upward speed in px/s.
+@export var vents: PackedVector2Array = []
+## Start and end of the volcanic stretch. No stretch if both are the same.
+@export var volcano: Vector2 = Vector2.ZERO
 ## Place checkpoints on level ground: the bike returns upright.
 @export var checkpoints: PackedFloat32Array = []
 @export var finish_x: float = 0.0

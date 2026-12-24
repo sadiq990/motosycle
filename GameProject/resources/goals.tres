@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="GoalList" format=3]
+
+[ext_resource type="Script" path="res://scripts/goals/goal_list.gd" id="list"]
+[ext_resource type="Script" path="res://scripts/goals/goal.gd" id="goal"]
+
+[sub_resource type="Resource" id="goal_0"]
+script = ExtResource("goal")
+title = "First flip"
+task = "Land a flip"
+measure = 0
+amount = 1
+
+[sub_resource type="Resource" id="goal_1"]
+script = ExtResource("goal")
+title = "Double"
+task = "Land two flips in one jump"
+measure = 0
+amount = 2
+
+[sub_resource type="Resource" id="goal_2"]
+script = ExtResource("goal")
+title = "Triple"
+task = "Land three flips in one jump"
+measure = 0
+amount = 3
+
+[sub_resource type="Resource" id="goal_3"]
+script = ExtResource("goal")
+title = "Keep it going"
+task = "Land three tricks in a row"
+measure = 1
+amount = 3
+
+[sub_resource type="Resource" id="goal_4"]
+script = ExtResource("goal")
+title = "One wheel"
+task = "Hold a wheelie for 3 seconds"
+measure = 2
+amount = 3
+
+[sub_resource type="Resource" id="goal_5"]
+script = ExtResource("goal")
+title = "Show-off"
+task = "Earn 5000 style in one ride"
+measure = 3
+amount = 5000
+
+[sub_resource type="Resource" id="goal_6"]
+script = ExtResource("goal")
+title = "Before dusk"
+task = "Ride 300 m in Last Light"
+measure = 4
+amount = 300
+
+[sub_resource type="Resource" id="goal_7"]
+script = ExtResource("goal")
+title = "Into the night"
+task = "Ride 700 m in Last Light"
+measure = 4
+amount = 700
+
+[sub_resource type="Resource" id="goal_8"]
+script = ExtResource("goal")
+title = "Out to dawn"
+task = "Finish a long road"
+measure = 5
+amount = 1
+
+[sub_resource type="Resource" id="goal_9"]
+script = ExtResource("goal")
+title = "No turning back"
+task = "Finish a road without a retry"
+measure = 6
+amount = 1
+
+[sub_resource type="Resource" id="goal_10"]
+script = ExtResource("goal")
+title = "All ten"
+task = "Finish every level"
+measure = 7
+amount = 10
+
+[sub_resource type="Resource" id="goal_11"]
+script = ExtResource("goal")
+title = "Golden half"
+task = "Win five gold medals"
+measure = 8
+amount = 5
+
+[resource]
+script = ExtResource("list")
+goals = Array[ExtResource("goal")]([SubResource("goal_0"), SubResource("goal_1"), SubResource("goal_2"), SubResource("goal_3"), SubResource("goal_4"), SubResource("goal_5"), SubResource("goal_6"), SubResource("goal_7"), SubResource("goal_8"), SubResource("goal_9"), SubResource("goal_10"), SubResource("goal_11")])

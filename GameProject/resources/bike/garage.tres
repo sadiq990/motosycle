@@ -103,7 +103,31 @@ needed = 26
 main = Color(0.961, 0.941, 0.894, 1)
 shade = Color(0.812, 0.769, 0.682, 1)
 
+[sub_resource type="Resource" id="mint"]
+script = ExtResource("paint")
+id = &"mint"
+title = "Mint"
+needed = 31
+main = Color(0.184, 0.706, 0.541, 1)
+shade = Color(0.118, 0.525, 0.400, 1)
+
+[sub_resource type="Resource" id="rose"]
+script = ExtResource("paint")
+id = &"rose"
+title = "Rose"
+needed = 36
+main = Color(0.910, 0.380, 0.573, 1)
+shade = Color(0.733, 0.243, 0.427, 1)
+
+[sub_resource type="Resource" id="dawn"]
+script = ExtResource("paint")
+id = &"dawn"
+title = "Dawn"
+needed = 42
+main = Color(0.980, 0.600, 0.353, 1)
+shade = Color(0.510, 0.255, 0.557, 1)
+
 [resource]
 script = ExtResource("garage")
 models = Array[ExtResource("model")]([SubResource("trail"), SubResource("hopper"), SubResource("hauler")])
-paints = Array[ExtResource("paint")]([SubResource("ember"), SubResource("cobalt"), SubResource("signal"), SubResource("crimson"), SubResource("violet"), SubResource("chalk")])
+paints = Array[ExtResource("paint")]([SubResource("ember"), SubResource("cobalt"), SubResource("signal"), SubResource("crimson"), SubResource("violet"), SubResource("chalk"), SubResource("mint"), SubResource("rose"), SubResource("dawn")])

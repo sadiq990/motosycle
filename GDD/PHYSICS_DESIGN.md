@@ -51,13 +51,16 @@ A torque on the chassis, stronger in the air, fading to zero as rotation nears `
 
 The other bikes change mass, inertia, engine, and springs only. Their numbers are in `resources/bike/garage.tres`.
 
-Five rules make that control precise:
+Eight rules make that control precise:
 
 - **Tuck.** A full lean held for `tuck_delay` in the air ramps up to `tuck_boost` times the torque and top rotation. Taps stay small and holds make flips.
 - **Catch.** Letting go of a tuck starts a critically damped turn to the nearest upright position, matched to the slope ahead. At three turns a second nobody could time a landing by hand, so the skill is when to let go, not at which angle.
+- **Hop or jump.** The bike follows its own fall 0.75 s ahead. If the ground is nearer than that at takeoff, the jump is a hop: there is no tuck, and the lean chooses an angle up to `hop_angle` from the slope of the landing.
+- **Correction or flip.** Only a lean away from level can start a tuck. A lean that brings the bike back to level stays gentle however long it is held.
 - **Letting go.** For `balance_time` after the last lean, `air_settle_drag` stops the rotation.
 - **Counter lean.** Leaning against the rotation gets up to `counter_lean_boost` times the torque.
 - **Wheelie limit.** On the rear wheel alone, lean and engine torque fade out near `wheelie_limit`, within `balance_time` of the last lean.
+- **Stoppie limit.** On the front wheel alone, the front brake and a forward lean fade out near `stoppie_limit`.
 
 The help depends on the player leaning. An earlier version always steadied the bike, and then four levels could be finished by holding only the gas.
 
@@ -86,6 +89,8 @@ All in `GameProject/resources/bike/trail_bike.tres`, with defaults in `bike_tuni
 | `counter_lean_boost` | 1.6 | Stop a rotation sooner by leaning against it |
 | `air_settle_drag` | 9 | Stop sooner after letting go |
 | `catch_rate` | 11 | Catch the bike faster after a flip |
+| `hop_angle`, `hop_rate` | 0.4 rad, 9 | Tilt farther in a short hop, and sooner |
+| `stoppie_limit`, `stoppie_damping` | 0.35 rad, 8 | Raise the rear higher under braking, and lower it more slowly |
 | `balance_time` | 0.8 s | Get help for longer after a lean |
 | `wheelie_limit`, `wheelie_damping` | 0.7 rad, 5 | Hold higher wheelies, move more slowly in them |
 | `air_rotation_drag` | 0.35 | Settle sooner in the air |
@@ -117,6 +122,7 @@ World gravity is 1100 px/s². Tire friction is 1.3. Godot uses the lower of tire
 
 - **Trapped by props.** Riding at a steady speed never showed it, but starting from a checkpoint did: the bike pushed a log and crates across the ice until they wedged it on the next ramp. Tests now finish the track from every checkpoint and at low speed.
 - **Joint limits on the thrown rider.** The angle limits built into `PinJoint2D` added energy until limbs flew off. `RiderRagdoll` uses damped springs instead. 99 crashes across the track gave at most 1.6 px of limb stretch and no joint below the ground.
+- **Help that punished.** Faster flips turned every correction on a descent into a flip. Riders who balanced crashed more often than one who only held the gas. The test riders of that time reacted at once, so no test showed it. `HumanRider` sees late, presses fully, and holds too long.
 - **Obstacle shapes must be convex.** A ramp drawn with a hollow curve gave Godot invalid collision and tore an axle 141 px off its line. Build curved ramps from terrain points instead.
 
 ## Known limits

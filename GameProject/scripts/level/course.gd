@@ -34,6 +34,11 @@ func build(level: LevelData, terrain: Terrain) -> void:
 		bridge.position = Vector2(place.x, terrain.height_at(place.x))
 		_bridges.append(bridge)
 		add_child(bridge)
+	for place: Vector2 in level.vents:
+		var vent := Vent.new()
+		vent.strength = place.y
+		vent.position = Vector2(place.x, terrain.height_at(place.x))
+		add_child(vent)
 	for place: Vector2 in level.signs:
 		var board := SpeedSign.new()
 		board.speed = place.y

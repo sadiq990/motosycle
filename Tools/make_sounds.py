@@ -86,6 +86,21 @@ def chime(notes, gap, seconds):
     return out * np.minimum(1, (seconds - t) / 0.05)
 
 
+def plank():
+    """A wooden knock with a short crack."""
+    t = times(0.28)
+    knock = sum(level * np.sin(2 * np.pi * tone * t) * np.exp(-t * fade)
+                for tone, level, fade in ((185, 1.0, 26), (410, 0.6, 38), (760, 0.35, 55)))
+    return knock + 0.7 * band_noise(t.size, 700, 4200) * np.exp(-t * 60)
+
+
+def eruption():
+    """A deep thump that opens into a hiss."""
+    t = times(1.2)
+    thump = np.sin(2 * np.pi * (48 * t + 90 / 18 * (1 - np.exp(-18 * t)))) * np.exp(-t * 5)
+    return thump + 0.55 * band_noise(t.size, 120, 1500) * np.exp(-t * 3.2) * np.minimum(t * 40, 1)
+
+
 def music():
     """Eight quiet bars in D major, the key of the chimes, wrapped to loop.
 
@@ -144,3 +159,5 @@ save("checkpoint", chime((587.33, 880.0), 0.09, 0.6), 0.45)
 save("finish", chime((587.33, 739.99, 880.0, 1174.66), 0.11, 1.1), 0.5)
 save("trick", chime((880.0, 1174.66, 1479.98), 0.06, 0.55), 0.42)
 save("music", music(), 0.6, loop=True, rate=RATE // 2)
+save("plank", plank(), 0.5)
+save("eruption", eruption(), 0.75)

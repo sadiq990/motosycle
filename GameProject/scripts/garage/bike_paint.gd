@@ -4,7 +4,7 @@ extends Resource
 
 @export var id: StringName = &""
 @export var title: String = ""
-## Medal points that open it.
+## Points that open it.
 @export var needed: int = 0
 @export var main: Color = Color("f2541b")
 ## The same color in shade.

@@ -24,6 +24,10 @@ const MAX_CHAIN: int = 5
 const BUMP_TIME: float = 0.12
 
 var score: int = 0
+## The best of this ride. Only what was landed counts.
+var best_flips: int = 0
+var best_wheelie: float = 0.0
+var best_chain: int = 0
 
 var _checkpoint_score: int = 0
 var _air: float = 0.0
@@ -33,6 +37,8 @@ var _wheelie: float = 0.0
 var _wheelie_gap: float = 0.0
 var _titles: PackedStringArray = []
 var _points: int = 0
+var _pending_flips: int = 0
+var _pending_wheelie: float = 0.0
 var _settle: float = 0.0
 var _chain: int = 0
 var _since_trick: float = INF
@@ -42,6 +48,9 @@ var _since_trick: float = INF
 func reset() -> void:
 	score = 0
 	_checkpoint_score = 0
+	best_flips = 0
+	best_wheelie = 0.0
+	best_chain = 0
 	forget_ride()
 
 
@@ -69,6 +78,8 @@ func forget_ride() -> void:
 	_wheelie_gap = 0.0
 	_titles.clear()
 	_points = 0
+	_pending_flips = 0
+	_pending_wheelie = 0.0
 	_chain = 0
 	_since_trick = INF
 
@@ -107,6 +118,7 @@ func _follow_air(bike: Motorcycle, delta: float) -> void:
 		return
 	var flips: int = floori((absf(_turned) + TAU - FLIP_ANGLE) / TAU)
 	if flips > 0:
+		_pending_flips = maxi(_pending_flips, flips)
 		_add(flip_title(flips, _turned < 0.0), flip_points(flips))
 	if _air >= BIG_AIR_TIME:
 		# A flip already says that the jump was big, so only the points are added.
@@ -142,6 +154,7 @@ func _follow_wheelie(bike: Motorcycle, delta: float) -> void:
 
 
 func _end_wheelie() -> void:
+	_pending_wheelie = maxf(_pending_wheelie, _wheelie)
 	_add("Wheelie %.1f s" % _wheelie, roundi(_wheelie * POINTS_PER_SECOND / 10.0) * 10)
 	_wheelie = 0.0
 
@@ -161,6 +174,11 @@ func _award() -> void:
 		title += " x%d" % _chain
 	var points: int = _points * _chain
 	score += points
+	best_flips = maxi(best_flips, _pending_flips)
+	best_wheelie = maxf(best_wheelie, _pending_wheelie)
+	best_chain = maxi(best_chain, _chain)
+	_pending_flips = 0
+	_pending_wheelie = 0.0
 	_titles.clear()
 	_points = 0
 	trick_landed.emit(title, points)

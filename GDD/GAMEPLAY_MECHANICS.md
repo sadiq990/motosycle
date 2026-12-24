@@ -28,7 +28,10 @@ Status: everything in this table is built.
 | Ghost | The fastest recorded ride of each level rides along. Checkpoints show the time ahead or behind. It can be turned off in the pause menu. | P7 |
 | Long Road | A long track with checkpoints that runs from day through the night to dawn. The headlight comes on by itself. | P10 |
 | Last Light | A daily track ridden against fading light. No checkpoints to return to. | P8 |
-| Garage | Three bikes and six paints, opened with medal points | P8 |
+| Garage | Three bikes and nine paints, opened with points from medals and goals | P8, P12 |
+| Vent | Throws the bike up at a fixed speed. Keeps its forward speed. | P12 |
+| Lava | Ends the ride on touch, like water | P12 |
+| Goals | Twelve, worth one garage point each | P12 |
 | Slow motion | About half a second after a crash. A retry ends it at once, and it costs no time on the clock. | P8 |
 | Birds | Flocks cross the sky. Others feed beside the track and fly off when the bike comes near. They touch nothing. | P7 |
 | Loose props | Logs and crates move, never crash the rider, and clear away one second after the bike hits them. Every respawn puts them back. | P2 |

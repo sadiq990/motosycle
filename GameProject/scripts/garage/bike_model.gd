@@ -6,7 +6,7 @@ extends Resource
 @export var id: StringName = &""
 @export var title: String = ""
 @export var idea: String = ""
-## Medal points that open it.
+## Points that open it.
 @export var needed: int = 0
 @export var tuning: BikeTuning
 @export var engine_pitch: float = 1.0

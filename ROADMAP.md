@@ -75,5 +75,12 @@
 - [x] Speed pieces in the ten levels
 - [ ] Adjust the medal times of the roads after people have played
 
+## Phase 12: Volcano, balance, and goals (built, awaiting playtest)
+- [x] Manual balance on descents, measured with human-like riders
+- [x] Volcano with lava and vents on every road
+- [x] Twelve goals and three paints
+- [x] Tips on the first ride
+- [ ] A person rides down the hills and signs off on the balance
+
 ## Maintenance
 - [ ] Move to Godot 4.8 once 4.8.1 is out, and rerun every test

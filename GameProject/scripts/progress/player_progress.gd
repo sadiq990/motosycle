@@ -7,6 +7,7 @@ extends RefCounted
 const SKIP_AFTER: int = 10
 const RUNS: String = "last_light"
 const GARAGE: String = "garage"
+const FEATS: String = "feats"
 
 var _path: String
 var _file := ConfigFile.new()
@@ -113,6 +114,18 @@ func record_run(day: String, metres: int) -> bool:
 	_file.set_value(RUNS, "day_best", metres)
 	_save()
 	return true
+
+
+## The most the player ever managed of something, such as flips in one jump.
+func feat(kind: String) -> int:
+	var value: Variant = _file.get_value(FEATS, kind, 0)
+	return maxi(value, 0) if value is int else 0
+
+
+func record_feat(kind: String, amount: int) -> void:
+	if amount > feat(kind):
+		_file.set_value(FEATS, kind, amount)
+		_save()
 
 
 ## The first long road that is not behind the player yet, counted from 1.

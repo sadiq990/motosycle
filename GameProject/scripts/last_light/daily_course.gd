@@ -16,6 +16,14 @@ const ROCK: SurfaceType = preload("res://resources/surfaces/rock.tres")
 const GRAVEL: SurfaceType = preload("res://resources/surfaces/gravel.tres")
 const ICE: SurfaceType = preload("res://resources/surfaces/ice.tres")
 const WATER: SurfaceType = preload("res://resources/surfaces/water.tres")
+const BASALT: SurfaceType = preload("res://resources/surfaces/basalt.tres")
+const LAVA: SurfaceType = preload("res://resources/surfaces/lava.tres")
+## Share of the track where the volcano starts and ends.
+const VOLCANO_FROM: float = 0.24
+const VOLCANO_TO: float = 0.56
+## Upward speed of a vent beside safe ground, and of one before a lava lake.
+const SMALL_VENT: float = 700.0
+const BIG_VENT: float = 900.0
 ## Pieces between two gates.
 const PIECES_PER_GATE: int = 2
 ## A mega ramp comes after every third gate, starting with the second.
@@ -41,6 +49,9 @@ var _gates: PackedFloat32Array = []
 var _bridges: PackedVector3Array = []
 var _signs: PackedVector2Array = []
 var _road: int = 0
+var _vents: PackedVector2Array = []
+var _is_volcanic: bool = false
+var _volcano := Vector2.ZERO
 var _last_test: int = -1
 var _length: float = LENGTH
 var _at := Vector2(600, 0)
@@ -65,6 +76,8 @@ static func build_road(number: int) -> LevelData:
 	level.id = road_id(number)
 	level.title = "Road %d" % number
 	level.idea = "Ride through the night"
+	level.tip_places = [level.vents[0].x - 900.0] if not level.vents.is_empty() else []
+	level.tip_texts = ["A vent throws you up. Hold a lean to flip."] if not level.vents.is_empty() else []
 	var distance: float = level.finish_x - level.start_x
 	level.gold_time = snappedf(distance / 690.0, 0.5)
 	level.silver_time = snappedf(distance / 560.0, 0.5)
@@ -87,7 +100,16 @@ func _build(place: String, length: float) -> LevelData:
 	var last: int = -1
 	while _at.x < _length:
 		_challenge = _at.x / _length
-		if _wants_speed_test():
+		var was_volcanic: bool = _is_volcanic
+		_follow_volcano()
+		if _is_volcanic and not was_volcanic:
+			# Every volcano shows its two best pieces, the harmless one first.
+			_vent_hop()
+			_line(200.0)
+			_gates.append(_at.x)
+			_line(200.0)
+			_lava_lake()
+		elif _wants_speed_test():
 			_speed_test()
 		for i: int in PIECES_PER_GATE:
 			last = _add_piece(last)
@@ -104,6 +126,8 @@ func _build(place: String, length: float) -> LevelData:
 	level.zones = _zones
 	level.bridges = _bridges
 	level.signs = _signs
+	level.vents = _vents
+	level.volcano = _volcano
 	# The last gate would only double the finish.
 	level.checkpoints = _gates.slice(0, -1)
 	return level
@@ -115,7 +139,10 @@ func _add_piece(last: int) -> int:
 			_loose_ground, _twin_peaks, _long_jump]
 	if _challenge > 0.04:
 		pieces.append(_water_gap)
-	if _challenge > 0.12:
+	if _is_volcanic:
+		pieces.append(_vent_hop)
+		pieces.append(_vent_hop)
+	elif _challenge > 0.12:
 		pieces.append(_ice_flat)
 	var choice: int = _random.randi_range(0, pieces.size() - 1)
 	if choice == last:
@@ -142,9 +169,33 @@ func _hardness() -> float:
 	return 0.2 + 0.45 * minf((_road - 1) / 9.0, 1.0) + 0.35 * _challenge
 
 
+## Swaps the ground at the edges of the volcanic stretch.
+func _follow_volcano() -> void:
+	var is_inside: bool = _challenge >= VOLCANO_FROM and _challenge < VOLCANO_TO
+	if is_inside == _is_volcanic:
+		return
+	_is_volcanic = is_inside
+	_add_zone(_at.x, _ground())
+	if is_inside:
+		_volcano.x = _at.x
+	_volcano.y = _at.x
+
+
+func _ground() -> SurfaceType:
+	return BASALT if _is_volcanic else ROCK
+
+
+## What lies at the bottom of a gap.
+func _pool() -> SurfaceType:
+	return LAVA if _is_volcanic else WATER
+
+
 ## A piece that only speed can pass. A gate comes right before it, so a failure
 ## costs seconds. The kind always changes.
 func _speed_test() -> void:
+	if _is_volcanic and _random.randf() < 0.6:
+		_lava_lake()
+		return
 	_last_test = (_last_test + _random.randi_range(1, 2)) % 3 if _last_test >= 0 else (
 			_random.randi_range(0, 2))
 	[_wall, _ravine, _bridge][_last_test].call()
@@ -171,10 +222,10 @@ func _ravine() -> void:
 	_corner()
 	_line(1.0, RAVINE_DEPTH)
 	_corner()
-	_add_zone(_at.x, WATER)
+	_add_zone(_at.x, _pool())
 	_line(width)
 	_corner()
-	_add_zone(_at.x, ROCK)
+	_add_zone(_at.x, _ground())
 	_line(1.0, -(RAVINE_DEPTH - 40.0))
 	_corner()
 	_line(220.0)
@@ -193,13 +244,47 @@ func _bridge() -> void:
 	_bridges.append(Vector3(_at.x - 10.0, length, pace))
 	_line(1.0, RAVINE_DEPTH)
 	_corner()
-	_add_zone(_at.x, WATER)
+	_add_zone(_at.x, _pool())
 	_line(length - 22.0)
 	_corner()
-	_add_zone(_at.x, ROCK)
+	_add_zone(_at.x, _ground())
 	_line(1.0, -RAVINE_DEPTH)
 	_corner()
 	_line(420.0)
+
+
+## A vent throws the bike over a lake of lava. The throw is always as high, so
+## the speed decides how far it goes.
+func _lava_lake() -> void:
+	var width: float = lerpf(480.0, 860.0, _hardness())
+	_sign((width + 240.0) / 1.6)
+	_line(400.0, 150.0)
+	_line(320.0)
+	_vents.append(Vector2(_at.x, BIG_VENT))
+	_line(120.0)
+	_corner()
+	_line(1.0, 300.0)
+	_corner()
+	_add_zone(_at.x, LAVA)
+	_line(width)
+	_corner()
+	_add_zone(_at.x, _ground())
+	_line(1.0, -240.0)
+	_corner()
+	_line(200.0)
+	_line(620.0, 260.0)
+	_line(420.0, 60.0)
+	_line(200.0)
+
+
+## A vent beside a long slope: a free throw into the air, for flips.
+func _vent_hop() -> void:
+	_line(360.0)
+	_vents.append(Vector2(_at.x, SMALL_VENT))
+	_line(240.0)
+	_line(620.0, 250.0)
+	_line(420.0, 60.0)
+	_line(260.0)
 
 
 func _sign(speed: float) -> void:
@@ -271,14 +356,14 @@ func _loose_ground() -> void:
 	_line(200.0)
 	_line(420.0, height)
 	_line(160.0)
-	_add_zone(_at.x, ROCK)
+	_add_zone(_at.x, _ground())
 
 
 func _ice_flat() -> void:
 	_line(180.0)
 	_add_zone(_at.x, ICE)
 	_line(_between(260.0, 420.0))
-	_add_zone(_at.x, ROCK)
+	_add_zone(_at.x, _ground())
 	_line(260.0)
 
 
@@ -324,10 +409,10 @@ func _water_gap() -> void:
 	_corner()
 	_line(1.0, 250.0)
 	_corner()
-	_add_zone(_at.x, WATER)
+	_add_zone(_at.x, _pool())
 	_line(_between(190.0, 230.0 + 80.0 * _challenge))
 	_corner()
-	_add_zone(_at.x, ROCK)
+	_add_zone(_at.x, _ground())
 	_line(1.0, -(250.0 - 34.0))
 	_corner()
 	_line(260.0)

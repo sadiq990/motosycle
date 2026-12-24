@@ -22,6 +22,14 @@ const TUCK_RISE: float = 0.1
 ## landing the catch prepares for, in radians.
 const CATCH_SIGHT: float = 1400.0
 const CATCH_SLOPE: float = 0.9
+## A jump that lasts less than this from here on has no room for a flip.
+const FLIP_ROOM: float = 0.75
+const LOOK_STEP: float = 0.075
+## The wheels are this far below the centre of the bike.
+const AXLE_DROP: float = 60.0
+const STOPPIE_FADE: float = 0.25
+## Leaning back brings a raised rear wheel down this much harder.
+const STOPPIE_RESCUE: float = 2.0
 
 @export var tuning: BikeTuning
 
@@ -45,6 +53,10 @@ var _balance: float = 0.0
 var _tuck_time: float = 0.0
 ## True from letting go of a tuck until a wheel touches or the rider leans again.
 var _is_catching: bool = false
+## True once this jump was long enough for a flip. It stays so until the landing.
+var _has_flip_room: bool = false
+## Slope of the landing just ahead, or not a number while none is near.
+var _near_landing: float = NAN
 var _overturned_time: float = 0.0
 var _stranded_time: float = 0.0
 var _previous_velocity: Vector2 = Vector2.ZERO
@@ -64,6 +76,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_update_rider(delta)
 	_update_air_state(delta)
+	_look_for_landing()
 	_check_stuck(delta)
 	rear_wheel.apply_suspension()
 	front_wheel.apply_suspension()
@@ -71,7 +84,7 @@ func _physics_process(delta: float) -> void:
 		rear_wheel.apply_drive(_engine_throttle * _wheelie_headroom())
 	if brake > 0.0:
 		rear_wheel.apply_brake(tuning.rear_brake_torque * brake, delta)
-		front_wheel.apply_brake(tuning.front_brake_torque * brake, delta)
+		front_wheel.apply_brake(tuning.front_brake_torque * brake * _stoppie_headroom(), delta)
 	else:
 		rear_wheel.release_brake()
 		front_wheel.release_brake()
@@ -118,6 +131,14 @@ func crash() -> void:
 	crashed.emit()
 
 
+## Throws the whole bike up at this speed, as an eruption does. It keeps its
+## forward speed, and little of its rotation, so every throw feels the same.
+func throw_up(speed: float) -> void:
+	for body: RigidBody2D in [chassis, rear_wheel, front_wheel]:
+		body.linear_velocity.y = -speed
+	chassis.angular_velocity *= 0.2
+
+
 ## Forward speed in pixels per second, measured along the bike.
 func forward_speed() -> float:
 	return chassis.linear_velocity.dot(chassis.global_transform.x)
@@ -138,13 +159,31 @@ func _update_rider(delta: float) -> void:
 	_engine_throttle = move_toward(_engine_throttle, throttle, delta / tuning.throttle_rise_time)
 	rider_lean = move_toward(rider_lean, lean, delta / tuning.lean_time)
 	chassis.pose_rider(rider_lean)
-	var is_tucking: bool = air_time > 0.0 and absf(rider_lean) > 0.95 and lean * rider_lean > 0.0
-	if absf(lean) > 0.1 or air_time == 0.0:
+	var is_tucking: bool = (_has_flip_room and air_time > 0.0 and absf(rider_lean) > 0.95
+			and lean * rider_lean > 0.0 and (_tuck_time > 0.0 or _leans_away(rider_lean)))
+	if air_time == 0.0 or _starts_again():
 		_is_catching = false
-	elif _tuck_time > tuning.tuck_delay:
+	elif _tuck_time > tuning.tuck_delay and not is_tucking:
 		_is_catching = true
-	_tuck_time = _tuck_time + delta if is_tucking else 0.0
-	_balance = tuning.balance_time if absf(lean) > 0.1 else maxf(_balance - delta, 0.0)
+	_tuck_time = _tuck_time + delta if is_tucking and not _is_catching else 0.0
+	if absf(lean) > 0.1:
+		_balance = tuning.balance_time
+	elif air_time == 0.0:
+		_balance = maxf(_balance - delta, 0.0)
+
+
+## Only a lean away from level can grow into a flip. One that brings the bike back
+## to level is a correction, however long the player holds it.
+func _leans_away(direction: float) -> bool:
+	var level: float = 0.0 if is_nan(_near_landing) else _near_landing
+	return wrapf(chassis.global_rotation - level, -PI, PI) * direction > 0.0
+
+
+## While the rider catches a flip, leaning either way helps the catch. Once the
+## bike is steady, a lean means something new.
+func _starts_again() -> bool:
+	return (absf(lean) > 0.1 and absf(chassis.angular_velocity) < 2.0
+			and chassis.global_transform.y.y > 0.8)
 
 
 func _update_air_state(delta: float) -> void:
@@ -169,7 +208,50 @@ func _check_stuck(delta: float) -> void:
 		crash()
 
 
+## Follows the fall for a moment ahead, to tell a hop from a jump.
+func _look_for_landing() -> void:
+	_near_landing = NAN
+	if air_time == 0.0:
+		_has_flip_room = false
+		return
+	var gravity: float = chassis.get_gravity().y
+	var from: Vector2 = chassis.global_position + Vector2.DOWN * AXLE_DROP
+	var velocity: Vector2 = chassis.linear_velocity
+	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	for i: int in roundi(FLIP_ROOM / LOOK_STEP):
+		var to: Vector2 = from + velocity * LOOK_STEP + Vector2.DOWN * (
+				0.5 * gravity * LOOK_STEP * LOOK_STEP)
+		var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, 1))
+		if not hit.is_empty() and (hit["normal"] as Vector2).y < -0.3:
+			_near_landing = (hit["normal"] as Vector2).angle() + PI * 0.5
+			return
+		velocity.y += gravity * LOOK_STEP
+		from = to
+	_has_flip_room = true
+
+
+## In a hop, and at the end of a jump, a rider who balances sets the angle of the
+## bike. Someone who only holds the gas gets no such help.
+func _is_hopping() -> bool:
+	if _balance <= 0.0 or is_nan(_near_landing) or _is_catching:
+		return false
+	return not _has_flip_room or (_tuck_time == 0.0 and absf(chassis.angular_velocity) < 4.0
+			and absf(wrapf(chassis.global_rotation - _near_landing, -PI, PI)) < 1.2)
+
+
+func _apply_hop() -> void:
+	var wanted: float = _near_landing + rider_lean * tuning.hop_angle
+	var error: float = wrapf(wanted - chassis.global_rotation, -PI, PI)
+	chassis.apply_torque(tuning.chassis_inertia * tuning.hop_rate
+			* (error * tuning.hop_rate - 2.0 * chassis.angular_velocity))
+
+
 func _apply_lean() -> void:
+	if _is_catching:
+		return
+	if _is_hopping():
+		_apply_hop()
+		return
 	var grounded: bool = rear_wheel.is_grounded or front_wheel.is_grounded
 	# Blended after takeoff, so the bike does not jerk when a wheel leaves the ground.
 	var on_ground: float = (tuning.ground_lean_back_torque if rider_lean < 0.0
@@ -184,6 +266,10 @@ func _apply_lean() -> void:
 			0.0, tuning.counter_lean_boost)
 	if grounded and rider_lean < 0.0:
 		headroom *= _wheelie_headroom()
+	elif rider_lean > 0.0:
+		headroom *= _stoppie_headroom()
+	if rider_lean < 0.0 and front_wheel.is_grounded and not rear_wheel.is_grounded:
+		available *= STOPPIE_RESCUE
 	chassis.apply_torque(rider_lean * available * headroom)
 
 
@@ -199,6 +285,15 @@ func _wheelie_headroom() -> float:
 	if _balance <= 0.0 or front_wheel.is_grounded or not rear_wheel.is_grounded:
 		return 1.0
 	return clampf((tuning.wheelie_limit - nose_up()) / WHEELIE_FADE, 0.0, 1.0)
+
+
+## The same for the rear wheel: falls to 0 as the bike nears going over the bars.
+func _stoppie_headroom() -> float:
+	if rear_wheel.is_grounded or not front_wheel.is_grounded:
+		return 1.0
+	var ground: float = front_wheel.contact_normal.angle() + PI * 0.5
+	var nose_down: float = wrapf(chassis.global_rotation - ground, -PI, PI)
+	return clampf((tuning.stoppie_limit - nose_down) / STOPPIE_FADE, 0.0, 1.0)
 
 
 ## Brings the wheels under the bike after a flip, wherever the player let go.
@@ -236,3 +331,6 @@ func _apply_drag() -> void:
 	elif _balance > 0.0 and rear_wheel.is_grounded and not front_wheel.is_grounded:
 		chassis.apply_torque(
 				-chassis.angular_velocity * tuning.chassis_inertia * tuning.wheelie_damping)
+	elif (_balance > 0.0 or brake > 0.0) and front_wheel.is_grounded and not rear_wheel.is_grounded:
+		chassis.apply_torque(
+				-chassis.angular_velocity * tuning.chassis_inertia * tuning.stoppie_damping)

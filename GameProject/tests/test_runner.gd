@@ -44,7 +44,9 @@ const TESTS: PackedStringArray = [
 	"long_road_passes_through_the_night", "long_road_opens_the_next",
 	"slow_riders_fail_speed_pieces", "signs_tell_the_truth",
 	"early_levels_need_speed", "late_levels_need_speed", "new_shape_keeps_the_medal",
-	"stalled_bike_can_go_back"]
+	"stalled_bike_can_go_back", "balancing_rider_survives_descents",
+	"corrections_never_flip", "vent_throws_the_same_way", "every_road_has_a_volcano", "goals_count_and_open_paints",
+	"tips_stop_after_a_finish"]
 
 ## Speeds that ride each level well, as pairs of distance and target speed.
 const PLANS: Dictionary[String, PackedVector2Array] = {
@@ -1202,6 +1204,15 @@ func _test_level_list_fits_screens() -> bool:
 		var safe := Rect2(margins.x, margins.y, size.x - margins.x - margins.z,
 				size.y - margins.y - margins.w)
 		_check_layout(app.level_select, safe, "level list at %s" % size)
+		var page: GoalsPage = app.find_child("GoalsPage", true, false)
+		page.show()
+		await process_frame
+		await process_frame
+		_check_layout(page, safe, "goals at %s" % size)
+		for node: Node in page.find_children("*", "GoalCard", true, false):
+			if not (node as GoalCard).text_fits() or not safe.encloses((node as GoalCard).get_global_rect()):
+				_check("goal %d fits at %s" % [node.get_index() + 1, size], false)
+		page.hide()
 		for node: Node in app.level_select.find_children("*", "LevelCard", true, false):
 			var card := node as LevelCard
 			if not card.text_fits():
@@ -1252,6 +1263,7 @@ func _test_credits_show_every_license() -> bool:
 	await process_frame
 	var credits: Credits = app.find_child("Credits", true, false)
 	_check("closed at first", not credits.visible)
+	(app.find_child("OpenGoals", true, false) as Button).pressed.emit()
 	(app.find_child("OpenCredits", true, false) as Button).pressed.emit()
 	_check("opens", credits.visible)
 	var list: Node = credits.find_child("List", true, false)
@@ -1587,7 +1599,8 @@ func _test_garage_opens_with_medals() -> bool:
 			== app.garage.models.size() + app.garage.paints.size())
 	_check("only the first of each is open", cards.filter(func(card: Node) -> bool:
 			return not (card as Button).disabled).size() == 2)
-	var total: int = app.catalog.levels.size() * LevelData.Medal.GOLD
+	var total: int = (app.catalog.levels.size() * LevelData.Medal.GOLD
+			+ app.goals.goals.size())
 	for card: Node in cards:
 		_check("%s can be earned" % card.name, int((card as GarageCard).item.get("needed")) <= total)
 	for level: LevelData in app.catalog.levels.slice(0, 4):
@@ -1774,6 +1787,9 @@ func _ride_speed_pieces(level: LevelData, choose_speed: Callable, should_pass: b
 		session.bike.position = Vector2(from,
 				session.terrain.height_at(from) - GameSession.SPAWN_CLEARANCE)
 		var goal: float = board.x + 1700.0
+		for vent: Vector2 in session.level.vents:
+			if absf(vent.x - board.x - 780.0) < 10.0:
+				goal = board.x + 2200.0
 		for bridge: Vector3 in session.level.bridges:
 			if absf(bridge.x - board.x - 700.0) < 100.0:
 				goal = bridge.x + bridge.y + 200.0
@@ -1830,6 +1846,163 @@ func _test_new_shape_keeps_the_medal() -> bool:
 	_check("it happens only once", progress.best_time(level.id) == 28.0)
 	progress.record_finish(level.id, 19.0, false)
 	_check("a better medal counts", progress.medal(level) == LevelData.Medal.GOLD)
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+## Whoever balances must do better than whoever only holds the gas.
+func _test_balancing_rider_survives_descents() -> bool:
+	var crashes: int = 0
+	var rides: int = 0
+	for habit: HumanRider.Habit in HumanRider.Habit.values():
+		for slope: float in [0.5, 0.85]:
+			for speed: float in [500.0, 700.0, 900.0]:
+				var session: GameSession = load("res://scenes/main.tscn").instantiate()
+				session.level = _make_descent(slope)
+				_world.add_child(session)
+				session.bike.position.x += rides * 7.0
+				var rider := HumanRider.new(session)
+				rider.speed = speed
+				rider.habit = habit
+				session.rider = rider
+				for i: int in 12 * TICKS:
+					await physics_frame
+					rider.advance()
+					if session.bike.is_crashed or session.is_finished:
+						break
+				rides += 1
+				crashes += int(session.bike.is_crashed)
+				session.free()
+	_check_range("crashes in %d descents" % rides, crashes, 0.0, 3.0)
+	return true
+
+
+func _make_descent(slope: float) -> LevelData:
+	var zone := SurfaceZone.new()
+	zone.start_x = -500.0
+	zone.surface = load("res://resources/surfaces/rock.tres")
+	var level := LevelData.new()
+	level.zones = [zone]
+	var at := Vector2(900, 0)
+	var points: PackedVector2Array = [Vector2(-500, 0), at]
+	for i: int in 4:
+		for step: Vector2 in [Vector2(500, 500.0 * slope), Vector2(130, -36),
+				Vector2(130, 36.0 + 130.0 * slope), Vector2(260, 0)]:
+			at += step
+			points.append(at)
+	points.append(at + Vector2(3500, 0))
+	level.points = points
+	level.finish_x = at.x + 700.0
+	return level
+
+
+## Holding a lean that brings the bike back to level must not spin it past.
+func _test_corrections_never_flip() -> bool:
+	_add_flat_ground()
+	for tilt: float in [-0.9, -0.5, 0.5, 0.9]:
+		var bike: Motorcycle = _spawn(Vector2(0, -1500))
+		await _seconds(0.1)
+		for body: RigidBody2D in [bike.chassis, bike.rear_wheel, bike.front_wheel]:
+			var place: Vector2 = body.global_position - bike.chassis.global_position
+			PhysicsServer2D.body_set_state(body.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM,
+					Transform2D(tilt, bike.chassis.global_position + place.rotated(tilt)))
+		var most: float = 0.0
+		for i: int in roundi(0.45 * TICKS):
+			bike.set_controls(0.0, 0.0, -signf(tilt))
+			await physics_frame
+			most = maxf(most, absf(bike.chassis.angular_velocity))
+		_check_range("spin while correcting %.1f" % tilt, most, 0.5, 8.0)
+		bike.free()
+	return true
+
+
+func _test_vent_throws_the_same_way() -> bool:
+	_add_flat_ground()
+	var heights: PackedFloat32Array = []
+	for speed: float in [300.0, 600.0, 900.0]:
+		var bike: Motorcycle = _spawn(Vector2(-400, -84))
+		var vent := Vent.new()
+		vent.strength = 700.0
+		_world.add_child(vent)
+		await _seconds(0.4)
+		for body: RigidBody2D in [bike.chassis, bike.rear_wheel, bike.front_wheel]:
+			body.linear_velocity = Vector2(speed, 0)
+		var highest: float = 0.0
+		for i: int in 2 * TICKS:
+			await physics_frame
+			highest = minf(highest, bike.chassis.global_position.y)
+		heights.append(-highest)
+		_check("lands upright at %.0f" % speed, not bike.is_crashed)
+		bike.free()
+		vent.free()
+	_check("heights %s" % heights, heights[0] > 220.0 and absf(heights[0] - heights[2]) < 40.0)
+	return true
+
+
+func _test_every_road_has_a_volcano() -> bool:
+	for number: int in [1, 2, 3, 5, 8, 12, 20]:
+		var level: LevelData = DailyCourse.build_road(number)
+		var speeds: Array = []
+		for vent: Vector2 in level.vents:
+			speeds.append(vent.y)
+		_check("road %d has both kinds of vent" % number,
+				DailyCourse.SMALL_VENT in speeds and DailyCourse.BIG_VENT in speeds)
+		var is_hot: bool = true
+		for zone: SurfaceZone in level.zones:
+			if zone.start_x >= level.volcano.x and zone.start_x < level.volcano.y:
+				is_hot = is_hot and (zone.surface.is_hot or zone.surface.has_pebbles)
+		_check("road %d has no water in it" % number, is_hot)
+	return true
+
+
+func _test_goals_count_and_open_paints() -> bool:
+	var app: App = _start_app()
+	await process_frame
+	_check("nothing is reached at first", app.goals.reached(app.progress, app.catalog).is_empty()
+			and app.points() == 0)
+	app.ride(0)
+	app.session.tricks.best_flips = 2
+	app.session.tricks.trick_landed.emit("Double Backflip", 2000)
+	_check("a double counts for two goals", app.goals.reached(app.progress, app.catalog).size() == 2
+			and app.points() == 2)
+	_check("it is announced", "Double" in (app.session.find_child("Toast", true, false) as Label).text)
+	app.ride_road(1)
+	app.session.finished.emit(100.0, true)
+	_check("a clean road counts for two more", app.points() == 4)
+	_check("the paint it opens is named", "Cobalt" in (
+			app.session.find_child("PanelDetail", true, false) as Label).text)
+	app.progress = PlayerProgress.new(_progress_path())
+	_check("goals are saved", app.points() == 4)
+	app.progress.record_run("2001-01-01", 10000)
+	for level: LevelData in app.catalog.levels:
+		app.progress.record_finish(level.id, level.gold_time, true)
+	for kind: String in ["flips", "chain", "wheelie", "style"]:
+		app.progress.record_feat(kind, 5000)
+	_check("all goals can be reached", app.goals.reached(app.progress, app.catalog).size()
+			== app.goals.goals.size())
+	_check("and open everything", app.garage.opened_between(app.points(), 999).is_empty())
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	_clear_ghosts()
+	return true
+
+
+func _test_tips_stop_after_a_finish() -> bool:
+	var app: App = _start_app()
+	await process_frame
+	app.ride(0)
+	_check("tips on the first ride", app.session.teaches)
+	app.session.bike.position.x = app.session.level.tip_places[0] + 600.0
+	await _seconds(0.2)
+	_check("the tip shows", (app.session.find_child("Toast", true, false) as Label).text
+			== app.session.level.tip_texts[0])
+	for level: LevelData in app.catalog.levels:
+		_check("%s has a text for each place" % level.id,
+				level.tip_places.size() == level.tip_texts.size())
+	app.progress.record_finish(&"first_light", 20.0, true)
+	app.ride(0)
+	_check("none after a finish", not app.session.teaches)
+	app.free()
 	DirAccess.remove_absolute(_progress_path())
 	return true
 

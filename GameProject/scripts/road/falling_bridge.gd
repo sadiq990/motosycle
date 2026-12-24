@@ -11,6 +11,7 @@ const HEAD_START: float = 0.35
 const RATTLE_TIME: float = 0.18
 const FALL: float = 1500.0
 const GONE: float = 2.0
+const SOUND: AudioStream = preload("res://assets/audio/plank.wav")
 const BIKE_LAYER: int = 2
 const DARK := Color("14232a")
 const PALE := Color("8fa3a6")
@@ -22,6 +23,7 @@ var pace: float = 450.0
 var _planks: Array[CollisionShape2D] = []
 ## Seconds since the first touch, or less than zero before it.
 var _time: float = -1.0
+var _sound := AudioStreamPlayer.new()
 
 
 func _ready() -> void:
@@ -36,6 +38,10 @@ func _ready() -> void:
 	touch.collision_mask = BIKE_LAYER
 	touch.body_entered.connect(func(_body: Node2D) -> void: _start())
 	add_child(touch)
+	_sound.stream = SOUND
+	_sound.bus = &"Effects"
+	_sound.max_polyphony = 3
+	add_child(_sound)
 	var count: int = ceili(length / PLANK)
 	for i: int in count:
 		_planks.append(_add_box(deck, Vector2((i + 0.5) * PLANK, THICKNESS * 0.5),
@@ -50,6 +56,10 @@ func _physics_process(delta: float) -> void:
 	for i: int in _planks.size():
 		if not _planks[i].disabled and _fallen(i) > 0.0:
 			_planks[i].disabled = true
+			# Every second one is enough to hear the bridge coming closer.
+			if i % 2 == 0:
+				_sound.pitch_scale = 0.9 + 0.07 * (i % 5)
+				_sound.play()
 
 
 func _process(_delta: float) -> void:

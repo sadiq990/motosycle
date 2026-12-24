@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.12.0 (2026-12-24)
+
+### Added
+- A volcano on every long road and in Last Light: dark rock with glowing cracks, lava at the bottom of the gaps, and an erupting mountain in the background.
+- Vents that throw the bike up, one kind beside safe ground for flips and one before a lake of lava.
+- Twelve goals. Each one is worth a point for the garage, and three new paints wait at the end.
+- Short tips on the first ride of four levels and on road 1.
+- Sounds for falling planks and for eruptions.
+- 6 more tests.
+
+### Changed
+- Leaning is much safer on the way down a hill. In a short hop the lean sets the angle of the bike instead of spinning it, a lean back to level never grows into a flip, and the brake cannot throw the rider over the bars. In a test with slow and clumsy riders on four steep hills, crashes fell from 86 to 4 in 96 rides. Holding only the gas gets no more help than before.
+- The tracks of Last Light and the long roads changed.
+
 ## 0.11.0 (2026-12-24)
 
 ### Added

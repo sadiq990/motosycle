@@ -67,5 +67,15 @@ extends Resource
 ## How firmly the rider catches the bike after letting go of a tuck, in 1/s. The
 ## catch turns the wheels to the ground ahead and takes about 3 divided by this.
 @export var catch_rate: float = 11.0
+## In a jump too short for a flip the lean sets the angle instead of a spin: this
+## far from the slope of the landing, in radians, at full lean.
+@export var hop_angle: float = 0.4
+## How firmly the bike takes that angle, in 1/s.
+@export var hop_rate: float = 9.0
+## The brake and a forward lean stop lifting the rear once the bike is this far
+## nose-down from the ground, in radians. It keeps a descent from ending over the bars.
+@export var stoppie_limit: float = 0.35
+## Rotational drag, in 1/s, while only the front wheel touches the ground.
+@export var stoppie_damping: float = 8.0
 ## Quadratic aerodynamic drag.
 @export var aero_drag: float = 0.0012

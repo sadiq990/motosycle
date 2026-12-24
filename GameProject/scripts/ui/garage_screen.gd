@@ -31,7 +31,7 @@ func _ready() -> void:
 	_terrain.build(_make_stage())
 	($Backdrop as Backdrop).camera = $Camera2D
 	_back.pressed.connect(closed.emit)
-	(%Points as Label).text = "%d medal points" % _points
+	(%Points as Label).text = "%d points" % _points
 	for model: BikeModel in _garage.models:
 		_add_card(%Models, GarageCatalog.MODEL, model)
 	for paint: BikePaint in _garage.paints:

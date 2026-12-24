@@ -10,18 +10,24 @@ signal garage_chosen
 @onready var _grid: GridContainer = %Grid
 @onready var _count: Label = %Count
 @onready var _credits: Credits = %Credits
+@onready var _goals: GoalsPage = %GoalsPage
 
 
 func _ready() -> void:
 	# The name is set once, in the project settings.
 	(%Title as Label).text = ProjectSettings.get_setting("application/config/name")
-	(%OpenCredits as Button).pressed.connect(_credits.open)
+	(%OpenGoals as Button).pressed.connect(_goals.show)
+	_goals.credits_requested.connect(_credits.open)
 	(%LastLight as Button).pressed.connect(last_light_chosen.emit)
 	(%LongRoad as Button).pressed.connect(road_chosen.emit)
 	(%OpenGarage as Button).pressed.connect(garage_chosen.emit)
 
 
-func setup(catalog: LevelCatalog, progress: PlayerProgress, unlock_all: bool = false) -> void:
+func setup(catalog: LevelCatalog, progress: PlayerProgress, goals: GoalList,
+		unlock_all: bool = false) -> void:
+	_goals.setup(goals, progress, catalog)
+	(%OpenGoals as Button).text = "Goals %d/%d" % [
+			goals.reached(progress, catalog).size(), goals.goals.size()]
 	var next: int = catalog.next_to_ride(progress)
 	for i: int in catalog.levels.size():
 		var card := LevelCard.new()

@@ -6,6 +6,8 @@ extends Node2D
 const SOIL := Color("1c313a")
 const GRASS := Color("2f4a50")
 const WATER := Color("3d6470")
+const LAVA := Color("c8492a")
+const CRUST := Color("4a2622")
 const WATER_DEPTH: float = 76.0
 const SPACING: float = 26.0
 const SOIL_DEPTH: float = 58.0
@@ -23,7 +25,10 @@ func setup(terrain: Terrain, points: PackedVector2Array, type: SurfaceType) -> v
 
 func _draw() -> void:
 	if _type.is_deadly:
-		_draw_water()
+		if _type.is_hot:
+			_draw_lava()
+		else:
+			_draw_water()
 		return
 	_draw_soil()
 	var x: float = _points[0].x + SPACING
@@ -34,6 +39,8 @@ func _draw() -> void:
 			_draw_pebble(x, random)
 		elif _type.is_slick:
 			_draw_crack(x, random)
+		elif _type.is_hot:
+			_draw_ember(x, random)
 		elif random > 0.52:
 			_draw_grass(x, random)
 		x += SPACING
@@ -52,6 +59,34 @@ func _draw_water() -> void:
 			draw_polyline([left, left + Vector2(8, -4), left + Vector2(16, 0),
 					left + Vector2(24, -4)], Color(_type.edge_color, 0.6 - row * 0.15), 2.0, true)
 			x += 64.0
+
+
+## Dark crust with bright gaps, so lava differs from water in shape too.
+func _draw_lava() -> void:
+	var first: Vector2 = _points[0]
+	var width: float = _points[_points.size() - 1].x - first.x
+	draw_rect(Rect2(first + Vector2.DOWN * (_type.edge_width - 1.0),
+			Vector2(width, WATER_DEPTH)), LAVA)
+	var glow: PackedColorArray = [Color(LAVA, 0.32), Color(LAVA, 0.32), Color(LAVA, 0.0), Color(LAVA, 0.0)]
+	draw_polygon([first, first + Vector2(width, 0), first + Vector2(width, -170),
+			first + Vector2(0, -170)], glow)
+	for row: int in 3:
+		var x: float = 10.0 + row * 24.0
+		while x < width - 50.0:
+			var random: float = _noise(first.x + x + row * 7.0)
+			var left: Vector2 = first + Vector2(x, 20.0 + row * 20.0)
+			draw_colored_polygon([left, left + Vector2(10, -6), left + Vector2(26 + random * 14.0, -5),
+					left + Vector2(38 + random * 12.0, 1), left + Vector2(20, 7)], CRUST)
+			x += 62.0 + random * 16.0
+
+
+## A glowing crack below the surface.
+func _draw_ember(x: float, random: float) -> void:
+	if random < 0.55:
+		return
+	var top := Vector2(x, _terrain.height_at(x) + 12.0 + random * 10.0)
+	draw_polyline([top, top + Vector2(7, 5), top + Vector2(5, 13), top + Vector2(14, 19)],
+			Color(LAVA, 0.4 + 0.5 * random), 2.5, true)
 
 
 ## A lighter band under the surface, with an uneven lower edge.

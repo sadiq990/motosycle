@@ -12,6 +12,7 @@ const LONG_ROAD: int = -2
 
 @export var catalog: LevelCatalog
 @export var garage: GarageCatalog
+@export var goals: GoalList
 
 ## Replaceable before adding to the tree, so tests never touch real results.
 var progress_path: String = "user://progress.cfg"
@@ -25,6 +26,8 @@ var garage_screen: GarageScreen
 ## The level being ridden, LAST_LIGHT, or LONG_ROAD.
 var _index: int = 0
 var _road: int = 1
+## Points before the last result, to name what new ones opened.
+var _points_shown: int = 0
 ## The day of the Last Light track being ridden, even past midnight.
 var _day: String = ""
 
@@ -47,14 +50,14 @@ func show_levels() -> void:
 	level_select.garage_chosen.connect(show_garage)
 	add_child(level_select)
 	# "--unlock" opens every level for playtests, without changing the results.
-	level_select.setup(catalog, progress, _is_unlocked_for_playtest())
+	level_select.setup(catalog, progress, goals, _is_unlocked_for_playtest())
 
 
 func show_garage() -> void:
 	_clear()
 	garage_screen = GARAGE_SCENE.instantiate()
 	garage_screen.setup(garage, progress, 99 if _is_unlocked_for_playtest()
-			else catalog.medal_points(progress))
+			else points())
 	garage_screen.closed.connect(show_levels)
 	add_child(garage_screen)
 
@@ -83,6 +86,7 @@ func ride_road(number: int) -> void:
 
 
 func _connect_level() -> void:
+	session.teaches = not progress.is_finished(session.level.id) and (_index >= 0 or _road == 1)
 	session.rival = GhostTrack.load_from(_ghost_path())
 	session.finished.connect(_on_finished)
 	session.crashed.connect(_on_crashed)
@@ -112,6 +116,8 @@ func _start_session() -> void:
 	session.paint = garage.paint_for(progress)
 	session.levels_requested.connect(show_levels)
 	add_child(session)
+	session.tricks.trick_landed.connect(_on_trick_landed)
+	_points_shown = points()
 
 
 func _clear() -> void:
@@ -134,16 +140,51 @@ func _ride_next() -> void:
 
 func _on_finished(seconds: float, is_clean: bool) -> void:
 	var id: StringName = session.level.id
-	var points: int = catalog.medal_points(progress)
+	var before: Array[Goal] = goals.reached(progress, catalog)
 	var is_best: bool = progress.record_finish(id, seconds, is_clean)
 	session.hud.offer_levels(_has_next(), is_best)
 	session.hud.show_style_result(session.tricks.score, progress.best_style(id),
 			progress.record_style(id, session.tricks.score))
-	session.hud.show_opened(garage.opened_between(points, catalog.medal_points(progress)))
+	if _index == LONG_ROAD:
+		progress.record_feat("roads", _road)
+		if is_clean:
+			progress.record_feat("clean_roads", 1)
+	_show_rewards(before)
 	_keep_ghost()
 
 
+## Medal points and one point for each goal.
+func points() -> int:
+	return catalog.medal_points(progress) + goals.reached(progress, catalog).size()
+
+
+## Tricks count at once, so a goal is announced in the ride that reached it.
+func _on_trick_landed(_title: String, _points: int) -> void:
+	var before: Array[Goal] = goals.reached(progress, catalog)
+	progress.record_feat("flips", session.tricks.best_flips)
+	progress.record_feat("chain", session.tricks.best_chain)
+	progress.record_feat("wheelie", floori(session.tricks.best_wheelie))
+	progress.record_feat("style", session.tricks.score)
+	_announce_goals(before)
+
+
+func _announce_goals(before: Array[Goal]) -> void:
+	var titles: PackedStringArray = []
+	for goal: Goal in goals.reached(progress, catalog):
+		if goal not in before:
+			titles.append(goal.title)
+	session.hud.show_goals(titles)
+
+
+## New goals, and what the points of this ride opened in the garage.
+func _show_rewards(before: Array[Goal]) -> void:
+	_announce_goals(before)
+	session.hud.show_opened(garage.opened_between(_points_shown, points()))
+	_points_shown = points()
+
+
 func _on_run_ended(metres: int) -> void:
+	var before: Array[Goal] = goals.reached(progress, catalog)
 	var is_farthest: bool = metres > progress.best_run()
 	if progress.record_run(_day, metres) and session.recording.is_complete():
 		session.recording.save(_ghost_path())
@@ -152,6 +193,7 @@ func _on_run_ended(metres: int) -> void:
 	session.hud.show_style_result(style, progress.best_style(DailyCourse.ID),
 			progress.record_style(DailyCourse.ID, style))
 	session.hud.show_run_result(progress.best_run(_day), progress.best_run(), is_farthest)
+	_show_rewards(before)
 
 
 ## The fastest recorded ride becomes the ghost, also right away for "Ride again".

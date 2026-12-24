@@ -12,11 +12,17 @@ const TREE_SPACING: float = 34.0
 ## Pixels per second that the view moves by itself when there is no camera.
 const DRIFT: float = 60.0
 const STARS: int = 110
+const VOLCANO_ROCK := Color("3b2e2e")
 const MOON := Color("f2efe2")
 const MOON_SEA := Color("dcd9cc")
 
 var camera: Camera2D
 var palette: SkyPalette = preload("res://resources/skies/day.tres")
+
+## From 0, hidden, to 1.
+var volcano: float = 0.0
+## Where on the track the volcano is straight ahead.
+var volcano_x: float = 0.0
 
 var _drifted: float = 0.0
 
@@ -55,6 +61,8 @@ func _draw_backdrop() -> void:
 			x += STEP
 		ridge.append(Vector2(x - STEP, area.y + 1.0))
 		_canvas.draw_colored_polygon(ridge, palette.ridges[i])
+		if i == 0 and volcano > 0.0:
+			_draw_volcano(area, focus)
 		if i == palette.ridges.size() - 1:
 			_draw_trees(area, scroll, base, i)
 		else:
@@ -88,6 +96,13 @@ func _draw_moon(place: Vector2) -> void:
 			Vector3(14, -15, 5)]:
 		_canvas.draw_circle(place + Vector2(sea.x, sea.y), sea.z,
 				Color(MOON_SEA, palette.moonlight), true, -1.0, true)
+
+
+## Far away, so it hardly moves while the player rides past.
+func _draw_volcano(area: Vector2, focus: Vector2) -> void:
+	var foot := Vector2(area.x * 0.66 - (focus.x - volcano_x) * 0.012, area.y * 0.92)
+	VolcanoFigure.draw(_canvas, foot, volcano, _drifted / DRIFT,
+			palette.ridges[1].lerp(VOLCANO_ROCK, 0.5), palette.ridges[2])
 
 
 ## Mist settles in the valley in front of a ridge.

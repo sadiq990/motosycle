@@ -18,6 +18,7 @@ const FALL_MARGIN: float = 900.0
 const HINT_SPEED: float = 250.0
 const STALL_SPEED: float = 60.0
 const STALL_TIME: float = 2.0
+const VOLCANO_FADE: float = 3000.0
 const FINISH_BRAKE: float = 0.5
 ## Landing speed, along the ground normal, that shakes the camera fully.
 const FULL_IMPACT: float = 900.0
@@ -29,6 +30,8 @@ var daylight: Daylight
 ## True on a long road, where the sky changes with the distance. Set it before
 ## adding the scene.
 var is_journey: bool = false
+## Shows the tips of the level. Set it before adding the scene.
+var teaches: bool = false
 ## What the player rides. Set both before adding the scene.
 var model: BikeModel
 var paint: BikePaint
@@ -59,6 +62,7 @@ var _farthest: float = 0.0
 var _shown_along: float = 0.0
 ## Seconds without progress, for example at the foot of a wall.
 var _stalled: float = 0.0
+var _next_tip: int = 0
 
 @onready var terrain: Terrain = $Terrain
 @onready var course: Course = $Course
@@ -81,6 +85,7 @@ func _ready() -> void:
 	_backdrop.camera = _camera
 	if level.sky:
 		_backdrop.palette = level.sky
+	_backdrop.volcano_x = (level.volcano.x + level.volcano.y) * 0.5
 	_birds.build(level, terrain)
 	_ghost.track = rival
 	_ghost.outline = _backdrop.palette.ridges[2]
@@ -155,6 +160,8 @@ func _process(delta: float) -> void:
 		hud.update_ride(elapsed, speed)
 	if is_journey:
 		_backdrop.palette = JourneySky.at(_along(delta))
+	_backdrop.volcano = _volcano_strength()
+	_show_tips()
 	if daylight or is_journey:
 		var darkness: float = _backdrop.palette.darkness()
 		hud.use_pale_text(darkness > 0.0)
@@ -166,6 +173,22 @@ func _process(delta: float) -> void:
 		_ghost.hide()
 	if speed > HINT_SPEED:
 		hud.hide_hint()
+
+
+## Each tip shows once, just before the place it is about.
+func _show_tips() -> void:
+	if (teaches and _next_tip < level.tip_places.size()
+			and bike.chassis.global_position.x >= level.tip_places[_next_tip]):
+		hud.show_tip(level.tip_texts[_next_tip])
+		_next_tip += 1
+
+
+## The volcano rises before its stretch and sinks behind the ridges after it.
+func _volcano_strength() -> float:
+	var x: float = bike.chassis.global_position.x
+	return (smoothstep(level.volcano.x - VOLCANO_FADE, level.volcano.x, x)
+			* (1.0 - smoothstep(level.volcano.y, level.volcano.y + VOLCANO_FADE, x))
+			if level.volcano.y > level.volcano.x else 0.0)
 
 
 ## Share of the road behind the bike. It follows softly, so a return to a
