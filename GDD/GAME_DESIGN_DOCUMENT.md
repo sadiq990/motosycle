@@ -71,6 +71,16 @@ The fire chapter opens after five levels, so nobody has to beat Ridge Run to see
 | 14 | Fire Rain | Rocks fall on marked places | A steady middle speed is always hit | 50 | 62 | 84 |
 | 15 | The Crater | All of them | All of these | 60 | 74 | 100 |
 
+The winter chapter opens after eight levels. Fire punishes stopping. Winter takes away control: ice ignores gas and brake, wind changes every jump, and an avalanche moves with the slope.
+
+| # | Level | Idea | What goes wrong without the skill | Gold | Silver | Bronze |
+|---|---|---|---|---|---|---|
+| 16 | First Snow | Ice hills need speed from below | The bike slides back down | 48.5 | 60 | 82 |
+| 17 | Thin Ice | Ice on a lake breaks behind the rider | Too slow at the edge cannot be made good on the ice | 48 | 60 | 81 |
+| 18 | Headwind | Wind along the track, against or with the rider | The speed that was right in calm air falls short | 53 | 66 | 89 |
+| 19 | Avalanche | Snow that gains downhill and loses uphill | A careful descent is caught | 59.5 | 74 | 100 |
+| 20 | White Peak | All of them, under northern lights | All of these | 60 | 74 | 101 |
+
 How the idea is enforced in the first ten, and the medal times in seconds:
 
 | # | What goes wrong without the skill | Gold | Silver | Bronze |

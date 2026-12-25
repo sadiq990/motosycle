@@ -15,6 +15,8 @@ extends Resource
 @export var moonlight: float = 0.0
 @export var moon_place: Vector2 = Vector2(0.26, 0.92)
 @export var stars: float = 0.0
+## Northern lights, from 0 to 1.
+@export var aurora: float = 0.0
 
 ## Skies with a top darker than this need pale text, and a headlight.
 const DARK: float = 0.62
@@ -33,6 +35,7 @@ func blend(other: SkyPalette, weight: float) -> SkyPalette:
 	mixed.moonlight = lerpf(moonlight, other.moonlight, weight)
 	mixed.moon_place = moon_place.lerp(other.moon_place, weight)
 	mixed.stars = lerpf(stars, other.stars, weight)
+	mixed.aurora = lerpf(aurora, other.aurora, weight)
 	return mixed
 
 

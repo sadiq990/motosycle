@@ -41,6 +41,8 @@ func _draw() -> void:
 			_draw_crack(x, random)
 		elif _type.is_hot:
 			_draw_ember(x, random)
+		elif _type.is_snow:
+			_draw_drift(x, random)
 		elif random > 0.52:
 			_draw_grass(x, random)
 		x += SPACING
@@ -117,6 +119,15 @@ func _draw_crack(x: float, random: float) -> void:
 	var bend: Vector2 = top + Vector2((random - 0.8) * 30.0, 7.0)
 	draw_polyline([top, bend, bend + Vector2((0.8 - random) * 40.0, 6.0)],
 			Color("9dbcc1"), 1.5, true)
+
+
+## The lower edge of the snow hangs in uneven tongues.
+func _draw_drift(x: float, random: float) -> void:
+	var top := Vector2(x, _terrain.height_at(x) + _type.edge_width * 0.5)
+	var half: float = 12.0 + random * 10.0
+	draw_primitive([top + Vector2(-half, 0), top + Vector2(half, 0),
+			top + Vector2(random * 8.0 - 4.0, 12.0 + random * 12.0)],
+			[_type.edge_color, _type.edge_color, _type.edge_color], [])
 
 
 func _draw_grass(x: float, random: float) -> void:

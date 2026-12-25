@@ -22,6 +22,9 @@ const FALL_MARGIN: float = 900.0
 const HINT_SPEED: float = 250.0
 const STALL_SPEED: float = 60.0
 const STALL_TIME: float = 2.0
+## So is one that rocks at the foot of a climb and gets no farther for this long.
+const STUCK_TIME: float = 6.0
+const STUCK_STEP: float = 40.0
 const VOLCANO_FADE: float = 3000.0
 ## Pixels past the other rider that count as overtaking, so two riders side by
 ## side do not swap places all the time.
@@ -81,6 +84,9 @@ var _farthest: float = 0.0
 var _shown_along: float = 0.0
 ## Seconds without progress, for example at the foot of a wall.
 var _stalled: float = 0.0
+## Seconds without progress since this start, and the farthest place in it.
+var _stuck: float = 0.0
+var _reached_x: float = 0.0
 var _next_tip: int = 0
 ## The clock of the rival. Unlike the player's, it runs on after the finish.
 var _duel_time: float = 0.0
@@ -111,6 +117,7 @@ func _ready() -> void:
 	_backdrop.camera = _camera
 	if level.sky:
 		_backdrop.palette = level.sky
+	_backdrop.snow = level.snow
 	_backdrop.volcano_x = (level.volcano.x + level.volcano.y) * 0.5
 	_birds.build(level, terrain)
 	_ghost.track = rival
@@ -204,7 +211,7 @@ func _process(delta: float) -> void:
 		_backdrop.palette = JourneySky.at(_along(delta))
 	_backdrop.volcano = _volcano_strength()
 	_show_tips()
-	if daylight or is_journey or opponent or park or level.volcano.y > level.volcano.x:
+	if daylight or is_journey or opponent or park or level.snow > 0.0 or level.volcano.y > level.volcano.x:
 		var darkness: float = _backdrop.palette.darkness()
 		_rival.headlight = darkness
 		_rival.name_color = Hud.PALE if darkness > 0.0 else Hud.INK
@@ -390,6 +397,13 @@ func _watch_for_stall(delta: float) -> void:
 		return
 	var before: float = _stalled
 	_stalled = _stalled + delta if bike.chassis.linear_velocity.x < STALL_SPEED else 0.0
+	_stuck += delta
+	if bike.chassis.global_position.x > _reached_x + STUCK_STEP:
+		_reached_x = bike.chassis.global_position.x
+		_stuck = 0.0
+	if _stuck >= STUCK_TIME:
+		# Counts as standing still from now on, until there is progress again.
+		_stalled = maxf(_stalled, STALL_TIME)
 	if before < STALL_TIME and _stalled >= STALL_TIME:
 		hud.show_stalled()
 
@@ -420,6 +434,8 @@ func _spawn() -> void:
 	hud.show_riding()
 	hud.set_returns_first(is_journey)
 	_stalled = 0.0
+	_stuck = 0.0
+	_reached_x = bike.position.x
 	_update_controls()
 
 

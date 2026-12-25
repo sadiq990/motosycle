@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.16.0 (2026-12-24)
+
+### Added
+- Winter, a third chapter of five levels: First Snow, Thin Ice, Headwind, Avalanche, and White Peak. It opens after eight levels.
+- Ice on lakes that breaks behind the rider, avalanches that are fast downhill and slow uphill, and wind that changes every jump.
+- Falling snow, and northern lights over the last level.
+- 17 more tests.
+
+### Changed
+- The goal "All ten" is now called "Ten down", because there are twenty levels.
+
+### Fixed
+- A bike that rolled back and forth at the foot of a wall was never offered the way back to the checkpoint. Now it is, after 6 seconds without progress.
+
 ## 0.15.0 (2026-12-24)
 
 ### Added

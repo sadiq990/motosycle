@@ -24,6 +24,9 @@ var volcano: float = 0.0
 ## Where on the track the volcano is straight ahead.
 var volcano_x: float = 0.0
 
+## How much snow falls, from 0 to 1.
+var snow: float = 0.0
+
 var _drifted: float = 0.0
 
 @onready var _canvas: Control = $Canvas
@@ -46,6 +49,8 @@ func _draw_backdrop() -> void:
 	var focus: Vector2 = camera.global_position if camera else Vector2(_drifted, 0.0)
 	var sun: Vector2 = area * palette.sun_place - focus * 0.01
 	_draw_stars(area, focus)
+	if palette.aurora > 0.0:
+		Snowfall.draw_aurora(_canvas, area, focus, _drifted / DRIFT, palette.aurora)
 	_draw_moon(area * palette.moon_place - focus * 0.004)
 	_canvas.draw_circle(sun, 74.0, Color(palette.sun, 0.35), true, -1.0, true)
 	_canvas.draw_circle(sun, 46.0, palette.sun, true, -1.0, true)
@@ -67,6 +72,8 @@ func _draw_backdrop() -> void:
 			_draw_trees(area, scroll, base, i)
 		else:
 			_draw_mist(area, base)
+	if snow > 0.0:
+		Snowfall.draw(_canvas, area, focus, _drifted / DRIFT, snow)
 
 
 ## Stars turn on one after another and stay above the ridges.

@@ -31,6 +31,8 @@ Orange means "you". It is used for the bike and for the one primary action on a 
 
 The colors above are the "day" sky. Dawn, overcast, and late sun shift the sky, ridges, and sun in `resources/skies/`, so neighbouring levels feel different. All four stay pale and cool to neutral, and the ground never changes, so the rideable edge reads the same everywhere.
 
+Winter keeps the dark ground and lays a thick white edge on it, so the track is clearer than anywhere else. Ice is a thinner, blue edge with cracks. Snow falls behind the track and never in front of it. White Peak is ridden at night under northern lights, the only sky with color of its own; it stays above the ridges, far from the bike.
+
 The fire levels use two warm, dark skies, ember and ash, with pale text and the headlight on. Lava is a darker red than the orange of the bike, and always has crust or a bright edge, so it is known by shape too.
 
 Last Light blends day, late sun, dusk, and night. Long Road goes on to midnight and dawn. The moon rises on the left as the sun sets on the right, stars appear one after another, and the headlight is a soft warm beam. The nearest ridge stays lighter than the ground even at night, and ride text turns pale once the sky is dark.

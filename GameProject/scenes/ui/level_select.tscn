@@ -178,6 +178,34 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("9")
 
+[node name="WinterGrid" type="GridContainer" parent="Root/SafeArea/Column/Pages"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 16
+columns = 3
+
+[node name="Picture" type="Panel" parent="Root/SafeArea/Column/Pages/WinterGrid"]
+clip_children = 1
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("frame")
+
+[node name="WinterChapter" type="Control" parent="Root/SafeArea/Column/Pages/WinterGrid/Picture"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("9")
+is_winter = true
+
 [node name="DuelGrid" type="GridContainer" parent="Root/SafeArea/Column/Pages"]
 unique_name_in_owner = true
 visible = false
@@ -212,6 +240,16 @@ size_flags_vertical = 3
 theme_type_variation = &"Card"
 script = ExtResource("8")
 numbers = "11–15"
+points_left = false
+
+[node name="ToWinter" type="Button" parent="Root/SafeArea/Column/Pages/Right"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(82, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Card"
+script = ExtResource("8")
+numbers = "16–20"
 points_left = false
 
 [node name="ToDuels" type="Button" parent="Root/SafeArea/Column/Pages/Right"]

@@ -52,6 +52,12 @@ const MEDAL_TITLES: PackedStringArray = ["No medal", "Bronze", "Silver", "Gold"]
 @export var boosts: PackedVector2Array = []
 ## Rings in the air, worth points.
 @export var rings: PackedVector2Array = []
+## Wind along the track, as near end, width, and push in px/s². Negative blows
+## against the rider.
+@export var winds: PackedVector3Array = []
+## How much snow falls, from 0 to 1. In a snowy level the bridges are sheets of
+## ice, and what chases the rider is an avalanche.
+@export_range(0.0, 1.0) var snow: float = 0.0
 ## Start and end of the volcanic stretch. No stretch if both are the same.
 @export var volcano: Vector2 = Vector2.ZERO
 ## Place checkpoints on level ground: the bike returns upright.

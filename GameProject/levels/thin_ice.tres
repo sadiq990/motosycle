@@ -1,0 +1,114 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_data.gd" id="level"]
+[ext_resource type="Script" path="res://scripts/level/surface_zone.gd" id="zone"]
+[ext_resource type="Resource" path="res://resources/skies/overcast.tres" id="sky"]
+[ext_resource type="Resource" path="res://resources/surfaces/gravel.tres" id="gravel"]
+[ext_resource type="Resource" path="res://resources/surfaces/ice.tres" id="ice"]
+[ext_resource type="Resource" path="res://resources/surfaces/snow.tres" id="snow"]
+[ext_resource type="Resource" path="res://resources/surfaces/water.tres" id="water"]
+
+[sub_resource type="Resource" id="zone_0"]
+script = ExtResource("zone")
+start_x = -500.0
+surface = ExtResource("snow")
+
+[sub_resource type="Resource" id="zone_1"]
+script = ExtResource("zone")
+start_x = 3201.0
+surface = ExtResource("water")
+
+[sub_resource type="Resource" id="zone_2"]
+script = ExtResource("zone")
+start_x = 3979.0
+surface = ExtResource("snow")
+
+[sub_resource type="Resource" id="zone_3"]
+script = ExtResource("zone")
+start_x = 4960.0
+surface = ExtResource("ice")
+
+[sub_resource type="Resource" id="zone_4"]
+script = ExtResource("zone")
+start_x = 5560.0
+surface = ExtResource("snow")
+
+[sub_resource type="Resource" id="zone_5"]
+script = ExtResource("zone")
+start_x = 7021.0
+surface = ExtResource("water")
+
+[sub_resource type="Resource" id="zone_6"]
+script = ExtResource("zone")
+start_x = 7261.0
+surface = ExtResource("snow")
+
+[sub_resource type="Resource" id="zone_7"]
+script = ExtResource("zone")
+start_x = 10333.0
+surface = ExtResource("water")
+
+[sub_resource type="Resource" id="zone_8"]
+script = ExtResource("zone")
+start_x = 11611.0
+surface = ExtResource("snow")
+
+[sub_resource type="Resource" id="zone_9"]
+script = ExtResource("zone")
+start_x = 15495.0
+surface = ExtResource("gravel")
+
+[sub_resource type="Resource" id="zone_10"]
+script = ExtResource("zone")
+start_x = 15917.0
+surface = ExtResource("snow")
+
+[sub_resource type="Resource" id="zone_11"]
+script = ExtResource("zone")
+start_x = 19558.0
+surface = ExtResource("water")
+
+[sub_resource type="Resource" id="zone_12"]
+script = ExtResource("zone")
+start_x = 20636.0
+surface = ExtResource("snow")
+
+[sub_resource type="Resource" id="zone_13"]
+script = ExtResource("zone")
+start_x = 22618.0
+surface = ExtResource("water")
+
+[sub_resource type="Resource" id="zone_14"]
+script = ExtResource("zone")
+start_x = 22918.0
+surface = ExtResource("snow")
+
+[sub_resource type="Resource" id="zone_15"]
+script = ExtResource("zone")
+start_x = 24420.0
+surface = ExtResource("water")
+
+[sub_resource type="Resource" id="zone_16"]
+script = ExtResource("zone")
+start_x = 26098.0
+surface = ExtResource("snow")
+
+[resource]
+script = ExtResource("level")
+id = &"thin_ice"
+title = "Thin Ice"
+idea = "It breaks behind you"
+gold_time = 48
+silver_time = 60
+bronze_time = 81
+sky = ExtResource("sky")
+tip_places = PackedFloat32Array(2240)
+tip_texts = PackedStringArray("Thin ice breaks behind you. Come in fast.")
+points = PackedVector2Array(-500, 0, 600, 0, 800, 0, 955, -40, 1110, 0, 1265, -40, 1420, 0, 1575, -40, 1730, 0, 1885, -40, 2040, 0, 2240, 0, 2440, 0, 2500, 0, 2560, 0, 2940, 130, 3200, 130, 3201, 194, 3979, 194, 3980, 130, 4400, 130, 4600, 130, 4800, 130, 4960, 130, 5400, 250, 5560, 250, 6000, 130, 6220, 130, 6700, 130, 7020, 50, 7021, 300, 7261, 300, 7262, 84, 7522, 84, 7902, 130, 8022, 130, 8172, 130, 8552, 30, 8772, 30, 9172, 130, 9372, 130, 9572, 130, 9632, 130, 9692, 130, 10072, 260, 10332, 260, 10333, 324, 11611, 324, 11612, 260, 12032, 260, 12192, 260, 12812, -20, 13032, -20, 13232, -20, 13432, -20, 13652, -20, 13653, 38, 13973, 38, 13974, 96, 14294, 96, 14295, 154, 14615, 154, 14675, 154, 14735, 154, 15155, 344, 15495, 344, 15551, 338, 15605, 321, 15655, 294, 15698, 257, 15732, 212, 15815, 80, 15830, 61, 15848, 45, 15869, 34, 15893, 26, 15917, 24, 16337, 24, 16537, 24, 16737, 24, 16937, 24, 17083, -22, 17229, 24, 17375, -22, 17521, 24, 17667, -22, 17813, 24, 17959, -22, 18105, 24, 18251, -22, 18397, 24, 18597, 24, 18797, 24, 18857, 24, 18917, 24, 19297, 154, 19557, 154, 19558, 218, 20636, 218, 20637, 154, 21057, 154, 21257, 154, 21457, 154, 21517, 154, 21577, 154, 21997, 324, 22297, 324, 22617, 234, 22618, 654, 22918, 654, 22919, 274, 23139, 274, 23499, 324, 23659, 324, 23719, 324, 23779, 324, 24159, 454, 24419, 454, 24420, 518, 26098, 518, 26099, 454, 26519, 454, 27019, 454, 28619, 454, 31219, 454)
+corners = PackedInt32Array(16, 17, 18, 19, 29, 30, 31, 32, 45, 46, 47, 48, 55, 56, 57, 58, 59, 60, 96, 97, 98, 99, 107, 108, 109, 110, 117, 118, 119, 120)
+zones = Array[ExtResource("zone")]([SubResource("zone_0"), SubResource("zone_1"), SubResource("zone_2"), SubResource("zone_3"), SubResource("zone_4"), SubResource("zone_5"), SubResource("zone_6"), SubResource("zone_7"), SubResource("zone_8"), SubResource("zone_9"), SubResource("zone_10"), SubResource("zone_11"), SubResource("zone_12"), SubResource("zone_13"), SubResource("zone_14"), SubResource("zone_15"), SubResource("zone_16")])
+bridges = PackedVector3Array(3190, 800, 430, 10322, 1300, 500, 19547, 1100, 540, 24409, 1700, 560)
+signs = PackedVector2Array(2500, 430, 9632, 500, 14675, 570, 18857, 540, 21517, 654, 23719, 560)
+snow = 0.7
+checkpoints = PackedFloat32Array(2240, 4600, 9372, 13232, 16537, 18597, 21257)
+finish_x = 27019.0

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SkyPalette" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level/sky_palette.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+top = Color(0.086, 0.141, 0.208, 1)
+horizon = Color(0.267, 0.373, 0.443, 1)
+ridges = PackedColorArray(0.290, 0.384, 0.451, 1, 0.239, 0.325, 0.388, 1, 0.196, 0.275, 0.325, 1)
+mist = Color(0.361, 0.463, 0.529, 1)
+sun = Color(0.910, 0.769, 0.659, 1)
+sun_place = Vector2(0.86, 1.2)
+moonlight = 0.8
+moon_place = Vector2(0.8, 0.16)
+stars = 1.0
+aurora = 1.0

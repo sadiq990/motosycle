@@ -8,12 +8,17 @@ extends Resource
 ## The fire chapter opens after this many levels, finished or skipped, so nobody
 ## has to beat the hardest rock level to see it.
 @export var fire_needs: int = 5
+## Number of levels before the winter chapter, and how many open it.
+@export var winter_chapter: int = 15
+@export var winter_needs: int = 8
 
 
 ## The level is open from the start, or because the one before it is behind
 ## the player: finished or skipped.
 func is_unlocked(index: int, progress: PlayerProgress) -> bool:
 	if index == first_chapter and passed_count(progress) >= fire_needs:
+		return true
+	if index == winter_chapter and passed_count(progress) >= winter_needs:
 		return true
 	return index == 0 or progress.is_passed(levels[index - 1].id)
 

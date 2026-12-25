@@ -17,7 +17,12 @@
 [ext_resource type="Resource" path="res://levels/hot_air.tres" id="hot_air"]
 [ext_resource type="Resource" path="res://levels/fire_rain.tres" id="fire_rain"]
 [ext_resource type="Resource" path="res://levels/crater.tres" id="crater"]
+[ext_resource type="Resource" path="res://levels/first_snow.tres" id="first_snow"]
+[ext_resource type="Resource" path="res://levels/thin_ice.tres" id="thin_ice"]
+[ext_resource type="Resource" path="res://levels/headwind.tres" id="headwind"]
+[ext_resource type="Resource" path="res://levels/avalanche.tres" id="avalanche"]
+[ext_resource type="Resource" path="res://levels/white_peak.tres" id="white_peak"]
 
 [resource]
 script = ExtResource("catalog")
-levels = Array[ExtResource("level")]([ExtResource("first_light"), ExtResource("long_shadow"), ExtResource("open_air"), ExtResource("loose_stone"), ExtResource("washboard"), ExtResource("steps"), ExtResource("the_gap"), ExtResource("backbone"), ExtResource("drop_line"), ExtResource("ridge_run"), ExtResource("ember_field"), ExtResource("outrun"), ExtResource("hot_air"), ExtResource("fire_rain"), ExtResource("crater")])
+levels = Array[ExtResource("level")]([ExtResource("first_light"), ExtResource("long_shadow"), ExtResource("open_air"), ExtResource("loose_stone"), ExtResource("washboard"), ExtResource("steps"), ExtResource("the_gap"), ExtResource("backbone"), ExtResource("drop_line"), ExtResource("ridge_run"), ExtResource("ember_field"), ExtResource("outrun"), ExtResource("hot_air"), ExtResource("fire_rain"), ExtResource("crater"), ExtResource("first_snow"), ExtResource("thin_ice"), ExtResource("headwind"), ExtResource("avalanche"), ExtResource("white_peak")])

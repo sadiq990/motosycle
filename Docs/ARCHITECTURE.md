@@ -58,7 +58,11 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 | `volcano/lava_flow.gd` | Lava that chases the rider |
 | `volcano/hot_air.gd` | Area that carries part of the bike's weight |
 | `volcano/lava_bomb.gd` | A rock that falls on a marked place |
-| `ui/chapter_button.gd`, `chapter_picture.gd` | Turn to the other chapter, and the first tile of the fire chapter |
+| `winter/ice_sheet.gd` | A bridge of ice that breaks and gives no grip |
+| `winter/avalanche.gd` | Snow that chases the rider and follows the slope |
+| `winter/wind.gd` | Area that pushes the bike along the track |
+| `winter/snowfall.gd` | Snow and northern lights in the background |
+| `ui/chapter_button.gd`, `chapter_picture.gd` | Turn to another page, and the first tile of the fire and winter chapters |
 | `volcano/volcano_figure.gd` | Draws the volcano in the background |
 | `goals/goal.gd`, `goal_list.gd` | One goal and how far the player is, and all of them |
 | `ui/goals_page.gd`, `goal_card.gd` | The page of goals, and one goal on it |

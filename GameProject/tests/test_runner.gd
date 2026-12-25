@@ -60,7 +60,14 @@ const TESTS: PackedStringArray = [
 	"rings_need_a_safe_landing", "park_jump_counts_once",
 	"stunt_medals_first_parks", "stunt_medals_middle_parks",
 	"stunt_medals_moonlight", "stunt_medals_summit", "third_fall_ends_a_stunt_run",
-	"parks_open_one_by_one", "stunts_fit_screens"]
+	"parks_open_one_by_one", "stunts_fit_screens",
+	"level_first_snow", "level_thin_ice", "level_headwind", "level_avalanche", "level_white_peak",
+	"holding_gas_fails_first_winter_levels", "holding_gas_fails_last_winter_levels",
+	"winter_levels_need_speed",
+	"hopper_rides_winter_levels", "hauler_rides_winter_levels",
+	"clumsy_rider_finishes_first_winter_levels", "clumsy_rider_finishes_last_winter_levels",
+	"wind_moves_the_landing", "avalanche_follows_the_slope", "thin_ice_breaks_and_slides",
+	"winter_opens_after_eight_levels", "rocking_bike_can_go_back"]
 
 ## Speeds that ride each level well, as pairs of distance and target speed.
 const PLANS: Dictionary[String, PackedVector2Array] = {
@@ -103,6 +110,11 @@ const PLANS: Dictionary[String, PackedVector2Array] = {
 		Vector2(0, 950), Vector2(3350, 560), Vector2(7530, 950), Vector2(15574, 620),
 		Vector2(19387, 620), Vector2(22421, 560), Vector2(26061, 950)],
 	"crater": [Vector2(0, 950)],
+	"first_snow": [Vector2(0, 950)],
+	"thin_ice": [Vector2(0, 950)],
+	"headwind": [Vector2(0, 950)],
+	"avalanche": [Vector2(0, 950)],
+	"white_peak": [Vector2(0, 950)],
 }
 var _failures: int = 0
 var _checks: int = 0
@@ -1058,7 +1070,8 @@ func _ride_with_full_gas(id: String, offset: float) -> void:
 
 func _test_levels_are_well_formed() -> bool:
 	var catalog: LevelCatalog = load("res://levels/catalog.tres")
-	_check("ten levels and five of fire", catalog.levels.size() == 15 and catalog.first_chapter == 10)
+	_check("ten levels, five of fire, and five of winter", catalog.levels.size() == 20
+			and catalog.first_chapter == 10 and catalog.winter_chapter == 15)
 	var ids: Dictionary[StringName, bool] = {}
 	for level: LevelData in catalog.levels:
 		var problems: PackedStringArray = []
@@ -1258,6 +1271,12 @@ func _test_level_list_fits_screens() -> bool:
 		_check_layout(app.level_select, safe, "fire chapter at %s" % size)
 		_check("chapter text fits at %s" % size,
 				(app.find_child("Chapter", true, false) as ChapterPicture).text_fits())
+		app.level_select.show_page(LevelSelect.Page.WINTER)
+		await process_frame
+		await process_frame
+		_check_layout(app.level_select, safe, "winter chapter at %s" % size)
+		_check("winter text fits at %s" % size,
+				(app.find_child("WinterChapter", true, false) as ChapterPicture).text_fits())
 		var page: GoalsPage = app.find_child("GoalsPage", true, false)
 		page.show()
 		await process_frame
@@ -1852,6 +1871,9 @@ func _ride_speed_pieces(level: LevelData, choose_speed: Callable, should_pass: b
 		for vent: Vector2 in session.level.vents:
 			if absf(vent.x - board.x - 780.0) < 10.0:
 				goal = board.x + 2200.0
+		for wind: Vector3 in session.level.winds:
+			if absf(wind.x - board.x - 1050.0) < 10.0:
+				goal = wind.x + wind.y + 200.0
 		for air: Vector3 in session.level.hot_air:
 			if absf(air.x - board.x - 1120.0) < 10.0:
 				goal = air.x + air.y + 300.0
@@ -2745,6 +2767,172 @@ func _test_fire_opens_after_five_levels() -> bool:
 	_check("its first level rides", app.session.level.id == &"ember_field")
 	app.show_levels()
 	_check("the list comes back to the same chapter", _fire_page(app).visible)
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+## At the foot of a wall the bike rolls back and forth, so it never stands still.
+func _test_rocking_bike_can_go_back() -> bool:
+	var session: GameSession = _start_session("white_peak")
+	session.course.update_progress(session.level.checkpoints[4])
+	session.bike.position = Vector2(21000, session.terrain.height_at(21000) - 90.0)
+	var pilot := Autopilot.new(session)
+	pilot.target_speed = 550.0
+	session.rider = pilot
+	var ticks: int = 0
+	while ticks < 15 * TICKS and not session.is_stalled() and not session.bike.is_crashed:
+		await physics_frame
+		ticks += 1
+	_check("the way back is offered after %.1f s" % (float(ticks) / TICKS), session.is_stalled())
+	session.retry()
+	_check("and starts afresh", not session.is_stalled())
+	return true
+
+
+func _test_level_first_snow() -> bool:
+	return await _ride_level("first_snow")
+
+
+func _test_level_thin_ice() -> bool:
+	return await _ride_level("thin_ice")
+
+
+func _test_level_headwind() -> bool:
+	return await _ride_level("headwind")
+
+
+func _test_level_avalanche() -> bool:
+	return await _ride_level("avalanche")
+
+
+func _test_level_white_peak() -> bool:
+	return await _ride_level("white_peak")
+
+
+func _test_holding_gas_fails_first_winter_levels() -> bool:
+	for id: String in ["first_snow", "thin_ice", "headwind"]:
+		for offset: float in [0.0, 23.0, 46.0]:
+			await _ride_with_full_gas(id, offset)
+	return true
+
+
+func _test_holding_gas_fails_last_winter_levels() -> bool:
+	for id: String in ["avalanche", "white_peak"]:
+		for offset: float in [0.0, 23.0, 46.0]:
+			await _ride_with_full_gas(id, offset)
+	return true
+
+
+func _test_winter_levels_need_speed() -> bool:
+	await _check_levels_need_speed(15, 20)
+	return true
+
+
+func _test_hopper_rides_winter_levels() -> bool:
+	return await _bike_rides_levels(1, 15, 20)
+
+
+func _test_hauler_rides_winter_levels() -> bool:
+	return await _bike_rides_levels(2, 15, 20)
+
+
+func _test_clumsy_rider_finishes_first_winter_levels() -> bool:
+	return await _ride_clumsily(15, 18)
+
+
+func _test_clumsy_rider_finishes_last_winter_levels() -> bool:
+	return await _ride_clumsily(18, 20)
+
+
+func _test_wind_moves_the_landing() -> bool:
+	_add_flat_ground()
+	var landings: PackedFloat32Array = []
+	for push: float in [-300.0, 0.0, 300.0]:
+		var bike: Motorcycle = _spawn(Vector2(0, -600))
+		var wind := Wind.new()
+		wind.push = push
+		wind.width = 3000.0
+		wind.position = Vector2(-1000, 0)
+		_world.add_child(wind)
+		for body: RigidBody2D in [bike.chassis, bike.rear_wheel, bike.front_wheel]:
+			body.linear_velocity = Vector2(400, 0)
+		var ticks: int = 0
+		while ticks < 4 * TICKS and not bike.rear_wheel.is_grounded:
+			await physics_frame
+			ticks += 1
+		landings.append(bike.chassis.global_position.x)
+		bike.free()
+		wind.free()
+	_check("landings %s" % landings, landings[1] - landings[0] > 80.0
+			and landings[2] - landings[1] > 80.0)
+	return true
+
+
+func _test_avalanche_follows_the_slope() -> bool:
+	var session: GameSession = _start_session("avalanche")
+	await _seconds(0.2)
+	var snow: Avalanche = session.course.find_children("*", "Avalanche", true, false)[0]
+	var slowest: float = INF
+	var fastest: float = 0.0
+	for i: int in 60:
+		snow.front = lerpf(snow.start_x, snow.end_x, i / 60.0)
+		slowest = minf(slowest, snow._pace_now())
+		fastest = maxf(fastest, snow._pace_now())
+	_check_range("fastest", fastest / snow.pace, 1.15, 1.35)
+	_check_range("slowest", slowest / snow.pace, 0.65, 0.9)
+	session.restart()
+	session.course.update_progress(session.level.checkpoints[0])
+	session.retry()
+	var pilot := Autopilot.new(session)
+	session.rider = pilot
+	pilot.target_speed = 400.0
+	pilot.max_speed = 430.0
+	for i: int in 14 * TICKS:
+		await physics_frame
+		if session.bike.is_crashed:
+			break
+	_check("it catches a slow rider", session.bike.is_crashed and not is_nan(snow.front))
+	return true
+
+
+func _test_thin_ice_breaks_and_slides() -> bool:
+	var session: GameSession = _start_session("thin_ice")
+	var place: Vector3 = session.level.bridges[0]
+	_check("the bridge is ice", session.course.find_children("*", "IceSheet", true, false).size()
+			== session.level.bridges.size())
+	session.bike.position.x = place.x + 300.0
+	session.bike.position.y = session.terrain.height_at(place.x - 100.0) - GameSession.SPAWN_CLEARANCE
+	await _seconds(0.3)
+	session.rider = FullGas.new()
+	await _seconds(0.6)
+	_check_range("full gas on ice, px/s", session.bike.chassis.linear_velocity.x, 20.0, 260.0)
+	await _seconds(2.5)
+	_check("whoever stays goes under", session.bike.is_crashed)
+	return true
+
+
+func _test_winter_opens_after_eight_levels() -> bool:
+	var app: App = _start_app()
+	await process_frame
+	for i: int in 7:
+		app.progress.record_finish(app.catalog.levels[i].id, 40.0, true)
+	_check("closed after seven", not app.catalog.is_unlocked(15, app.progress))
+	app.progress.skip(app.catalog.levels[7].id)
+	_check("open after eight", app.catalog.is_unlocked(15, app.progress)
+			and not app.catalog.is_unlocked(16, app.progress))
+	app.show_levels()
+	(app.find_child("ToWinter", true, false) as Button).pressed.emit()
+	var page := app.find_child("WinterGrid", true, false) as Control
+	_check("one tap turns to winter", page.visible and not _fire_page(app).visible)
+	var cards: Array[Node] = page.find_children("*", "LevelCard", true, false)
+	_check("five levels", cards.size() == 5)
+	(cards[0] as LevelCard).pressed.emit()
+	await process_frame
+	_check("its first level rides", app.session.level.id == &"first_snow")
+	app.show_levels()
+	_check("the list comes back to the same chapter",
+			(app.find_child("WinterGrid", true, false) as Control).visible)
 	app.free()
 	DirAccess.remove_absolute(_progress_path())
 	return true

@@ -39,6 +39,10 @@ Status: everything in this table is built.
 | Lava flow | Breaks out 640 px behind the bike and follows at a steady pace. Touching it ends the ride. It cools at the end of its stretch. | P13 |
 | Hot air | Carries part of the weight of the bike, so flights are longer | P13 |
 | Falling rock | Lands on a marked place 1.5 s after the bike comes near. Speed up or hold back. | P13 |
+| Thin ice | Breaks behind the rider like a bridge, with the grip of ice. Falling through ends the ride. | P16 |
+| Avalanche | Breaks out 520 px behind the bike. It is up to a third faster on the way down and slower on the way up. | P16 |
+| Wind | A steady push of 180 to 520 px/s² along a stretch, against the rider or with them | P16 |
+| Stuck without falling | No progress for 6 s, even while rolling back and forth, offers the way back to the checkpoint | P16 |
 | Goals | Twelve, worth one garage point each | P12 |
 | Slow motion | About half a second after a crash. A retry ends it at once, and it costs no time on the clock. | P8 |
 | Birds | Flocks cross the sky. Others feed beside the track and fly off when the bike comes near. They touch nothing. | P7 |

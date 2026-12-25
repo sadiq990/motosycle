@@ -101,5 +101,11 @@
 - [x] A view that opens on high jumps
 - [ ] Adjust the medal limits after people have played
 
+## Phase 16: Winter (built, awaiting playtest)
+- [x] Thin ice, avalanches, wind, snow, and northern lights
+- [x] Five levels that open after eight others
+- [x] A way back for bikes that rock at the foot of a climb
+- [ ] Adjust speeds and medal times after people have played
+
 ## Maintenance
 - [ ] Move to Godot 4.8 once 4.8.1 is out, and rerun every test

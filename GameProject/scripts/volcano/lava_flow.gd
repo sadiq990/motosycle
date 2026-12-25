@@ -5,8 +5,6 @@ extends Node2D
 ## It cools at the end of its stretch.
 
 const SOUND: AudioStream = preload("res://assets/audio/rumble_loop.wav")
-## How far behind the bike it breaks out.
-const HEAD_START: float = 640.0
 ## The bike has to move before the chase begins.
 const WAKE_SPEED: float = 80.0
 ## How deep a wheel may sink into the front before the ride ends.
@@ -25,6 +23,8 @@ var start_x: float = 0.0
 var end_x: float = 0.0
 ## In px/s.
 var pace: float = 450.0
+## How far behind the bike it breaks out.
+var head_start: float = 640.0
 var terrain: Terrain
 
 ## Where the lava has got to, or not a number before the chase.
@@ -45,16 +45,21 @@ func advance(bike: Motorcycle, delta: float) -> void:
 	if is_nan(front):
 		if rear < start_x or rear > end_x or bike.chassis.linear_velocity.x < WAKE_SPEED:
 			return
-		front = rear - HEAD_START
+		front = rear - head_start
 		_sound.play()
 	_time += delta
-	front = minf(front + pace * delta, end_x)
+	front = minf(front + _pace_now() * delta, end_x)
 	if front >= end_x:
 		_sound.stop()
 	else:
 		_sound.volume_linear = clampf(1.0 - (rear - front) / EARSHOT, 0.05, 1.0)
 		if rear < front - REACH and not bike.is_crashed:
 			bike.crash()
+
+
+## In px/s, where the front is now.
+func _pace_now() -> float:
+	return pace
 
 
 func reset() -> void:

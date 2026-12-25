@@ -66,6 +66,10 @@ It imports the project, checks that every script compiles, and runs each physics
 | `park_jump_counts_once`, `third_fall_ends_a_stunt_run` | Points cannot be collected by turning back or by endless tries |
 | `stunt_medals_*` | Gas alone earns nothing, a clumsy rider arrives, and more flips earn better medals |
 | `parks_open_one_by_one`, `stunts_fit_screens` | What opens a park, what a medal is worth, and the layout of the page and the result |
+| `winter_levels_need_speed`, `holding_gas_fails_*_winter_levels` | The same for the winter chapter |
+| `wind_moves_the_landing`, `avalanche_follows_the_slope`, `thin_ice_breaks_and_slides` | Each winter hazard does what its level teaches |
+| `rocking_bike_can_go_back` | A bike that rolls back and forth at the foot of a climb is offered the way back |
+| `winter_opens_after_eight_levels` | The third chapter opens and can be reached |
 | `fire_opens_after_five_levels` | The second chapter opens and can be reached |
 | `new_shape_keeps_the_medal` | A changed level never costs the player a finish or a medal |
 | `stalled_bike_can_go_back` | A bike without speed is not trapped |

@@ -19,6 +19,7 @@ const PALE := Color("8fa3a6")
 var length: float = 800.0
 ## How fast the falling end follows the rider, in px/s.
 var pace: float = 450.0
+var friction: float = 1.2
 
 var _planks: Array[CollisionShape2D] = []
 ## Seconds since the first touch, or less than zero before it.
@@ -31,7 +32,7 @@ func _ready() -> void:
 	deck.collision_layer = 1
 	deck.collision_mask = 0
 	deck.physics_material_override = PhysicsMaterial.new()
-	deck.physics_material_override.friction = 1.2
+	deck.physics_material_override.friction = friction
 	add_child(deck)
 	var touch := Area2D.new()
 	touch.collision_layer = 0

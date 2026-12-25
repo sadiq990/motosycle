@@ -32,7 +32,7 @@ func build(level: LevelData, terrain: Terrain) -> void:
 		if obstacle is RigidBody2D:
 			_loose.append(obstacle)
 	for place: Vector3 in level.bridges:
-		var bridge := FallingBridge.new()
+		var bridge: FallingBridge = IceSheet.new() if level.snow > 0.0 else FallingBridge.new()
 		bridge.length = place.y
 		bridge.pace = place.z
 		bridge.position = Vector2(place.x, terrain.height_at(place.x))
@@ -59,8 +59,14 @@ func _add_hazards() -> void:
 		air.lift = place.z
 		air.position = Vector2(place.x, _terrain.height_at(place.x))
 		add_child(air)
+	for place: Vector3 in _level.winds:
+		var wind := Wind.new()
+		wind.width = place.y
+		wind.push = place.z
+		wind.position = Vector2(place.x, _terrain.height_at(place.x))
+		add_child(wind)
 	for place: Vector3 in _level.flows:
-		var flow := LavaFlow.new()
+		var flow: LavaFlow = Avalanche.new() if _level.snow > 0.0 else LavaFlow.new()
 		flow.start_x = place.x
 		flow.end_x = place.x + place.y
 		flow.pace = place.z
