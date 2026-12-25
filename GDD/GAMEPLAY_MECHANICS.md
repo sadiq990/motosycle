@@ -42,6 +42,7 @@ Status: everything in this table is built.
 | Thin ice | Breaks behind the rider like a bridge, with the grip of ice. Falling through ends the ride. | P16 |
 | Avalanche | Breaks out 520 px behind the bike. It is up to a third faster on the way down and slower on the way up. | P16 |
 | Wind | A steady push of 180 to 520 px/s² along a stretch, against the rider or with them | P16 |
+| Steady help | After five falls in one place the balance help works all the time, not only after a lean. With it, holding the gas passed every measured section. Never in duels, stunt parks, or Last Light. | P17 |
 | Stuck without falling | No progress for 6 s, even while rolling back and forth, offers the way back to the checkpoint | P16 |
 | Goals | Twelve, worth one garage point each | P12 |
 | Slow motion | About half a second after a crash. A retry ends it at once, and it costs no time on the clock. | P8 |

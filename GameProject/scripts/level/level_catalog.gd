@@ -23,6 +23,11 @@ func is_unlocked(index: int, progress: PlayerProgress) -> bool:
 	return index == 0 or progress.is_passed(levels[index - 1].id)
 
 
+## The first levels of the chapters that open early.
+func chapters() -> PackedInt32Array:
+	return [first_chapter, winter_chapter]
+
+
 func passed_count(progress: PlayerProgress) -> int:
 	return levels.filter(func(level: LevelData) -> bool:
 			return progress.is_passed(level.id)).size()

@@ -2,7 +2,7 @@
 
 A 2D motorcycle physics game for iPhone, built with Godot 4 and GDScript.
 
-**Status:** Phase 16. Twenty levels in three chapters, six stunt parks for flips, duels against six rivals, long roads through the night and past a volcano, a new Last Light track every day, and three bikes, with medals, saved progress, final art, sound, touch controls, tricks, a ghost of the best ride, goals, music, settings, and credits. Playable on Windows. The iOS export is prepared but has never been built or run on an iPhone.
+**Status:** Phase 17. Twenty levels in three chapters, six stunt parks for flips, duels against six rivals, long roads through the night and past a volcano, a new Last Light track every day, and three bikes, with medals, saved progress, final art, sound, touch controls, tricks, a ghost of the best ride, goals, music, settings, and credits. Playable on Windows. The iOS export is prepared but has never been built or run on an iPhone.
 
 ## Run it
 

@@ -18,6 +18,8 @@ const MARGIN: float = 28.0
 ## Touches above this share of the height belong to buttons, not pads.
 const TOP_LIMIT: float = 0.38
 const NO_PAD: int = -1
+const PULSE_TIME: float = 1.0
+const PULSE_REACH: float = 18.0
 
 const FILL := Color(0.078, 0.137, 0.165, 0.42)
 const FILL_PRESSED := Color(0.941, 0.914, 0.859, 0.92)
@@ -40,6 +42,14 @@ var is_active: bool = false:
 		is_active = value
 		_apply()
 
+## The control a lesson asks for. Its pad pulses until the player has used it.
+var lesson: StringName = &"":
+	set(value):
+		lesson = value
+		_pulse = 0.0
+		queue_redraw()
+
+var _pulse: float = 0.0
 ## Finger index to pad number, counted from the left of the screen.
 var _fingers: Dictionary[int, int] = {}
 var _pressed: Dictionary[StringName, bool] = {}
@@ -56,6 +66,12 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_EXIT_TREE:
 		_fingers.clear()
 		_apply()
+
+
+func _process(delta: float) -> void:
+	if visible and is_active and not lesson.is_empty():
+		_pulse += delta
+		queue_redraw()
 
 
 func _input(event: InputEvent) -> void:
@@ -133,10 +149,30 @@ func _draw() -> void:
 		box.border_color = OUTLINE
 		box.set_border_width_all(2)
 		draw_style_box(box, area)
+		if _is_asked_for(action) and not pressed:
+			_draw_pulse(area)
 		var ink: Color = INK_PRESSED if pressed else INK
 		_draw_icon(action, area.position + area.size * Vector2(0.5, 0.4), area.size.x * 0.2, ink)
 		draw_string(get_theme_default_font(), area.position + Vector2(0, area.size.y - 18.0),
 				LABELS[action], HORIZONTAL_ALIGNMENT_CENTER, area.size.x, 20, ink)
+
+
+func _is_asked_for(action: StringName) -> bool:
+	return action == lesson or (lesson == RidingLesson.LEAN and action in LEAN)
+
+
+## A frame that grows away from the pad and fades, over and over.
+func _draw_pulse(area: Rect2) -> void:
+	var share: float = fposmod(_pulse, PULSE_TIME) / PULSE_TIME
+	var frame := StyleBoxFlat.new()
+	frame.draw_center = false
+	frame.border_color = Color(INK, 1.0)
+	frame.set_border_width_all(5)
+	frame.set_corner_radius_all(28)
+	draw_style_box(frame, area)
+	frame.border_color = Color(INK, 1.0 - share)
+	frame.set_corner_radius_all(roundi(28.0 + share * PULSE_REACH))
+	draw_style_box(frame, area.grow(share * PULSE_REACH))
 
 
 func _draw_icon(action: StringName, centre: Vector2, radius: float, ink: Color) -> void:

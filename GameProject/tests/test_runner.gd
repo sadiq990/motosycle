@@ -67,7 +67,10 @@ const TESTS: PackedStringArray = [
 	"hopper_rides_winter_levels", "hauler_rides_winter_levels",
 	"clumsy_rider_finishes_first_winter_levels", "clumsy_rider_finishes_last_winter_levels",
 	"wind_moves_the_landing", "avalanche_follows_the_slope", "thin_ice_breaks_and_slides",
-	"winter_opens_after_eight_levels", "rocking_bike_can_go_back"]
+	"winter_opens_after_eight_levels", "rocking_bike_can_go_back",
+	"new_player_starts_riding", "lessons_wait_for_the_player", "lesson_lights_its_pad",
+	"crashes_are_explained", "help_comes_after_five_falls", "new_chapter_has_an_opening",
+	"chapter_opening_fits_screens"]
 
 ## Speeds that ride each level well, as pairs of distance and target speed.
 const PLANS: Dictionary[String, PackedVector2Array] = {
@@ -2084,13 +2087,15 @@ func _test_tips_stop_after_a_finish() -> bool:
 	await process_frame
 	app.ride(0)
 	_check("tips on the first ride", app.session.teaches)
-	app.session.bike.position.x = app.session.level.tip_places[0] + 600.0
+	app.ride(1)
+	app.session.bike.position.x = app.session.level.tip_places[1] + 100.0
 	await _seconds(0.2)
 	_check("the tip shows", (app.session.find_child("Toast", true, false) as Label).text
-			== app.session.level.tip_texts[0])
+			== app.session.level.tip_texts[1])
 	for level: LevelData in app.catalog.levels:
 		_check("%s has a text for each place" % level.id,
-				level.tip_places.size() == level.tip_texts.size())
+				level.tip_places.size() == level.tip_texts.size()
+				and level.tip_controls.size() <= level.tip_texts.size())
 	app.progress.record_finish(&"first_light", 20.0, true)
 	app.ride(0)
 	_check("none after a finish", not app.session.teaches)
@@ -2772,6 +2777,169 @@ func _test_fire_opens_after_five_levels() -> bool:
 	return true
 
 
+## A first start leads into the first level, and every later one to the list.
+func _test_new_player_starts_riding() -> bool:
+	for is_new: bool in [true, false]:
+		DirAccess.remove_absolute(_progress_path())
+		if not is_new:
+			PlayerProgress.new(_progress_path()).record_crash(&"first_light")
+		var app: App = load("res://scenes/app.tscn").instantiate()
+		app.progress_path = _progress_path()
+		app.settings_path = _settings_path()
+		app.ghost_folder = _ghost_folder()
+		_world.add_child(app)
+		await process_frame
+		_check("rides at once: %s" % is_new, (app.session != null) == is_new
+				and (app.level_select == null) == is_new)
+		if is_new:
+			_check("in the first level, with lessons",
+					app.session.level.id == &"first_light" and app.session.teaches)
+		app.free()
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+func _test_lessons_wait_for_the_player() -> bool:
+	var app: App = _start_app()
+	await process_frame
+	app.ride(0)
+	var text: Label = app.session.find_child("Toast", true, false)
+	await _seconds(Hud.TIP_TIME + 1.0)
+	_check("it still asks for gas: %s" % text.text,
+			text.visible and text.text.begins_with("Hold Gas"))
+	_check("without pads it names the key", text.text.ends_with("(Up)"))
+	app.session.bike.crash()
+	await process_frame
+	_check("it hides behind no panel", not text.visible)
+	app.session.retry()
+	_check("and comes back", text.visible and text.text.begins_with("Hold Gas"))
+	Input.action_press(&"ride_accelerate")
+	await _seconds(RidingLesson.HOLD_TIME + 0.2)
+	Input.action_release(&"ride_accelerate")
+	_check("it ends once the gas was used", text.text == "Good")
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+func _test_lesson_lights_its_pad() -> bool:
+	var app: App = _start_app()
+	await process_frame
+	app.ride(0)
+	app.session.hud.use_touch()
+	var pads: TouchControls = app.session.find_child("TouchControls", true, false)
+	app.session.hud.show_lesson("Lean", RidingLesson.LEAN)
+	for action: StringName in TouchControls.LEAN:
+		_check("%s lights up" % action, pads._is_asked_for(action))
+	_check("gas does not", not pads._is_asked_for(&"ride_accelerate"))
+	app.session.hud.end_lesson(true)
+	_check("nothing after the lesson", not pads._is_asked_for(&"ride_lean_back"))
+	for level: LevelData in app.catalog.levels:
+		for control: String in level.tip_controls:
+			_check("%s names a real control: %s" % [level.id, control], control.is_empty()
+					or not RidingLesson.key_name(control).is_empty())
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+func _test_crashes_are_explained() -> bool:
+	var session: GameSession = _start_session("long_shadow")
+	await _seconds(0.3)
+	var bike: Motorcycle = session.bike
+	var none := Vector2.ZERO
+	# Cause, rotation, seconds since a jump, board, speed there, and words to expect.
+	var cases: Array[Array] = [
+		[&"", -1.4, 5.0, none, 0.0, "front rose"], [&"", 1.2, 5.0, none, 0.0, "over the front"],
+		[&"", 0.9, 0.0, none, 0.0, "Lean back in the air"],
+		[&"", -0.9, 0.0, none, 0.0, "Lean forward in the air"],
+		[&"rock", 0.0, 5.0, none, 0.0, "rock"], [&"chase", 0.0, 5.0, none, 0.0, "lava"],
+		[&"liquid", 0.0, 0.0, none, 0.0, "fell short"],
+		[&"liquid", 0.0, 0.0, Vector2(bike.chassis.global_position.x - 500.0, 600), 400.0, "Too slow"],
+		[&"liquid", 0.0, 0.0, Vector2(bike.chassis.global_position.x - 500.0, 600), 650.0, "fell short"]]
+	for case: Array in cases:
+		bike.crash_cause = case[0]
+		bike.chassis.global_rotation = case[1]
+		var text: String = CrashAdvice.explain(bike, 0.0, case[2], case[3], case[4], false)
+		_check("%s: %s" % [case[5], text], text.contains(case[5]))
+	bike.crash_cause = &""
+	bike.chassis.global_rotation = 0.1
+	_check("silent when unsure", CrashAdvice.explain(bike, 0.0, 5.0, none, 0.0, false).is_empty())
+	return true
+
+
+func _test_help_comes_after_five_falls() -> bool:
+	var session: GameSession = _start_session("steps")
+	session.course.update_progress(session.level.checkpoints[0])
+	session.retry()
+	for i: int in GameSession.HELP_AFTER:
+		_check("no help after %d falls" % i, not session.bike.is_steadied)
+		session.bike.crash()
+		session.retry()
+	_check("help after five", session.bike.is_steadied and not session.is_clean)
+	session.restart()
+	_check("starting over keeps it, and is not a clean ride",
+			session.bike.is_steadied and not session.is_clean)
+	session.course.update_progress(session.level.checkpoints[0])
+	_check("it ends at the next checkpoint", not session.bike.is_steadied)
+	session.restart()
+	_check("a new start is clean again", session.is_clean and not session.bike.is_steadied)
+	return true
+
+
+func _test_new_chapter_has_an_opening() -> bool:
+	var app: App = _start_app()
+	await process_frame
+	for i: int in 4:
+		app.progress.record_finish(app.catalog.levels[i].id, 40.0, true)
+	app.ride(4)
+	app.session.elapsed = 40.0
+	app.session.course.update_progress(app.session.level.finish_x)
+	app.session.hud.next_requested.emit()
+	_check("fire opens with a scene", app.chapter_opening != null and app.session == null
+			and not app.chapter_opening.is_winter)
+	await _seconds(3.0)
+	_check("the bike rides through it", app.chapter_opening.bike.forward_speed() > 200.0
+			and not app.chapter_opening.bike.is_crashed)
+	(app.find_child("Later", true, false) as Button).pressed.emit()
+	_check("later goes on to the next level", app.session.level == app.catalog.levels[5])
+	app.session.elapsed = 40.0
+	app.session.course.update_progress(app.session.level.finish_x)
+	app.session.hud.next_requested.emit()
+	_check("it comes only once", app.chapter_opening == null)
+	app.progress.record_finish(app.catalog.levels[6].id, 40.0, true)
+	app.ride(7)
+	app.session.skip_requested.emit()
+	_check("a skipped level opens winter too", app.chapter_opening.is_winter)
+	(app.find_child("Ride", true, false) as Button).pressed.emit()
+	_check("one tap rides it", app.session.level == app.catalog.levels[15])
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	_clear_ghosts()
+	return true
+
+
+func _test_chapter_opening_fits_screens() -> bool:
+	for size: Vector2i in [Vector2i(1280, 720), Vector2i(1280, 960), Vector2i(1560, 720)]:
+		var margins := Vector4(108, 0, 108, 39) if size.x == 1560 else Vector4.ZERO
+		var viewport := SubViewport.new()
+		viewport.size = size
+		_world.add_child(viewport)
+		var app: App = _start_app(viewport)
+		for index: int in app.catalog.chapters():
+			app.show_chapter(index, app.show_levels)
+			(app.find_child("SafeArea", true, false) as SafeArea).apply(margins)
+			await process_frame
+			await process_frame
+			_check_layout(app.chapter_opening, Rect2(margins.x, margins.y,
+					size.x - margins.x - margins.z, size.y - margins.y - margins.w),
+					"chapter %d at %s" % [index, size])
+		viewport.queue_free()
+		await process_frame
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
 ## At the foot of a wall the bike rolls back and forth, so it never stands still.
 func _test_rocking_bike_can_go_back() -> bool:
 	var session: GameSession = _start_session("white_peak")
@@ -3087,6 +3255,7 @@ func _progress_path() -> String:
 func _start_app(parent: Node = _world) -> App:
 	DirAccess.remove_absolute(_progress_path())
 	var app: App = load("res://scenes/app.tscn").instantiate()
+	app.starts_riding = false
 	app.progress_path = _progress_path()
 	app.settings_path = _settings_path()
 	app.ghost_folder = _ghost_folder()

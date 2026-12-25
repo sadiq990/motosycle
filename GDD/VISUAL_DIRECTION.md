@@ -37,6 +37,12 @@ The fire levels use two warm, dark skies, ember and ash, with pale text and the 
 
 Last Light blends day, late sun, dusk, and night. Long Road goes on to midnight and dawn. The moon rises on the left as the sun sets on the right, stars appear one after another, and the headlight is a soft warm beam. The nearest ridge stays lighter than the ground even at night, and ride text turns pale once the sky is dark.
 
+## Chapter openings
+
+When a chapter opens, the player's own bike rides into it while the volcano rises or the northern lights come up. The words are pale and few, and both buttons work from the first frame. It comes once, between two rides.
+
+The pad that a lesson asks for has a pale frame that grows and fades. It is not orange, because every pad may be pressed at any time.
+
 ## Paint
 
 The bike is the only strong color on screen, whatever its paint. Orange in the interface still means the main action.

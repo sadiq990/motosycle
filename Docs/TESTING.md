@@ -69,6 +69,10 @@ It imports the project, checks that every script compiles, and runs each physics
 | `winter_levels_need_speed`, `holding_gas_fails_*_winter_levels` | The same for the winter chapter |
 | `wind_moves_the_landing`, `avalanche_follows_the_slope`, `thin_ice_breaks_and_slides` | Each winter hazard does what its level teaches |
 | `rocking_bike_can_go_back` | A bike that rolls back and forth at the foot of a climb is offered the way back |
+| `new_player_starts_riding`, `lessons_wait_for_the_player`, `lesson_lights_its_pad` | The first minutes of a new player |
+| `crashes_are_explained` | Each cause of a crash gets the right words, and an unclear one gets none |
+| `help_comes_after_five_falls` | The help starts, makes the ride not clean, and ends at the next checkpoint |
+| `new_chapter_has_an_opening`, `chapter_opening_fits_screens` | The scene comes once, leads on, and fits every screen |
 | `winter_opens_after_eight_levels` | The third chapter opens and can be reached |
 | `fire_opens_after_five_levels` | The second chapter opens and can be reached |
 | `new_shape_keeps_the_medal` | A changed level never costs the player a finish or a medal |

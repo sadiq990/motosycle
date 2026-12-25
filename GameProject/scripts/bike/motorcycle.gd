@@ -43,6 +43,12 @@ var brake: float = 0.0
 var lean: float = 0.0
 
 var is_crashed: bool = false
+## What ended the ride if it was not the rider touching the ground: "rock",
+## "chase", "liquid", or "fall".
+var crash_cause: StringName = &""
+## Help for a player who keeps falling: the rider steadies the bike all the time,
+## and not only after the player leans.
+var is_steadied: bool = false
 var is_airborne: bool = false
 var air_time: float = 0.0
 ## Lean after rider reaction time, for physics and drawing.
@@ -126,9 +132,10 @@ func set_controls(new_throttle: float, new_brake: float, new_lean: float) -> voi
 	lean = clampf(new_lean, -1.0, 1.0)
 
 
-func crash() -> void:
+func crash(cause: StringName = &"") -> void:
 	if is_crashed:
 		return
+	crash_cause = cause
 	set_controls(0.0, 0.0, 0.0)
 	is_crashed = true
 	# Crashes start inside a physics callback, where bodies cannot be added.
@@ -197,7 +204,7 @@ func _update_rider(delta: float) -> void:
 		_is_catching = true
 	_tuck_time = _tuck_time + delta if is_tucking and not _is_catching else 0.0
 	_update_rescue()
-	if absf(lean) > 0.1:
+	if absf(lean) > 0.1 or is_steadied:
 		_balance = tuning.balance_time
 	elif air_time == 0.0:
 		_balance = maxf(_balance - delta, 0.0)

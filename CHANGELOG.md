@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.17.0 (2026-12-25)
+
+### Added
+- A new player starts in First Light and not in a list of closed levels.
+- Lessons for gas, brake, and leaning that stay until the player has tried them. The right touch pad pulses.
+- One line after a crash that says why it happened, such as too little speed at a board.
+- Help after five falls in one place: the rider steadies the bike until the next checkpoint.
+- A scene when the fire or winter chapter opens.
+- 7 more tests.
+
 ## 0.16.0 (2026-12-24)
 
 ### Added

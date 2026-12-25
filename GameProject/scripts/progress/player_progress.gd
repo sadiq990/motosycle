@@ -66,6 +66,11 @@ func is_clean(id: StringName) -> bool:
 	return _is_set(id, "clean")
 
 
+## True once the player has finished, skipped, or crashed in this level.
+func has_tried(id: StringName) -> bool:
+	return is_passed(id) or _crashes(id) > 0
+
+
 func can_skip(id: StringName) -> bool:
 	return not is_passed(id) and _crashes(id) >= SKIP_AFTER
 

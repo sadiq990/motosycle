@@ -4,6 +4,7 @@ extends Node
 
 const RIDE_SCENE: PackedScene = preload("res://scenes/main.tscn")
 const GARAGE_SCENE: PackedScene = preload("res://scenes/ui/garage.tscn")
+const CHAPTER_SCENE: PackedScene = preload("res://scenes/ui/chapter_opening.tscn")
 const LEVELS_SCENE: PackedScene = preload("res://scenes/ui/level_select.tscn")
 
 ## Stands in for a level number during a Last Light ride.
@@ -22,10 +23,13 @@ const STUNT: int = -4
 var progress_path: String = "user://progress.cfg"
 var settings_path: String = "user://settings.cfg"
 var ghost_folder: String = "user://ghosts"
+## A new player starts in the first level, and not in a list of closed ones.
+var starts_riding: bool = true
 var progress: PlayerProgress
 var session: GameSession
 var level_select: LevelSelect
 var garage_screen: GarageScreen
+var chapter_opening: ChapterOpening
 
 ## The level being ridden, LAST_LIGHT, LONG_ROAD, DUEL, or
 ## STUNT.
@@ -37,6 +41,9 @@ var _park: int = 0
 ## The last level ridden from the list, DUEL or STUNT after one of those,
 ## or -1.
 var _last_level: int = -1
+## The first level of a chapter that this ride opened, or -1.
+var _new_chapter: int = -1
+var _chapters_before: Array[bool] = []
 ## Points before the last result, to name what new ones opened.
 var _points_shown: int = 0
 ## The day of the Last Light track being ridden, even past midnight.
@@ -49,7 +56,10 @@ func _ready() -> void:
 		progress.follow_revision(level)
 	GameSettings.new(settings_path).apply_sound()
 	($Music as AudioStreamPlayer).play()
-	show_levels()
+	if starts_riding and not progress.has_tried(catalog.levels[0].id):
+		ride(0)
+	else:
+		show_levels()
 
 
 func show_levels() -> void:
@@ -66,6 +76,42 @@ func show_levels() -> void:
 	level_select.setup(catalog, progress, goals, _is_unlocked_for_playtest(), _last_level)
 	level_select.setup_duels(rivals, progress, _is_unlocked_for_playtest(), _last_level == DUEL)
 	level_select.setup_stunts(stunts, progress, _is_unlocked_for_playtest(), _last_level == STUNT)
+
+
+## Introduces a chapter, and then goes on with `later`, unless the player wants
+## to ride it at once.
+func show_chapter(index: int, later: Callable) -> void:
+	_new_chapter = -1
+	_clear()
+	chapter_opening = CHAPTER_SCENE.instantiate()
+	chapter_opening.setup(index == catalog.winter_chapter, catalog.levels[index].title,
+			garage.model_for(progress), garage.paint_for(progress))
+	chapter_opening.ride_chosen.connect(ride.bind(index))
+	chapter_opening.later_chosen.connect(later)
+	add_child(chapter_opening)
+
+
+## Leaves a ride. A chapter that it opened comes first.
+func _leave(later: Callable) -> void:
+	if _new_chapter >= 0:
+		show_chapter(_new_chapter, later)
+	else:
+		later.call()
+
+
+func _open_chapters() -> Array[bool]:
+	var open: Array[bool] = []
+	for index: int in catalog.chapters():
+		open.append(catalog.is_unlocked(index, progress))
+	return open
+
+
+func _look_for_new_chapter() -> void:
+	var now: Array[bool] = _open_chapters()
+	for i: int in now.size():
+		if now[i] and not _chapters_before[i]:
+			_new_chapter = catalog.chapters()[i]
+	_chapters_before = now
 
 
 func show_garage() -> void:
@@ -114,7 +160,7 @@ func ride_duel(index: int) -> void:
 	session.opponent_ride = rival.load_ride()
 	session.opponent_model = garage.model_named(rival.bike)
 	session.duel_ended.connect(_on_duel_ended)
-	session.next_requested.connect(_ride_next)
+	session.next_requested.connect(_leave.bind(_ride_next))
 	_start_session()
 
 
@@ -129,7 +175,7 @@ func ride_stunt(index: int) -> void:
 	session.level = StuntCourse.build_park(session.park)
 	session.best_points = progress.best_style(session.park.id)
 	session.stunt_ended.connect(_on_stunt_ended)
-	session.next_requested.connect(_ride_next)
+	session.next_requested.connect(_leave.bind(_ride_next))
 	_start_session()
 
 
@@ -138,7 +184,7 @@ func _connect_level() -> void:
 	session.rival = GhostTrack.load_from(_ghost_path())
 	session.finished.connect(_on_finished)
 	session.crashed.connect(_on_crashed)
-	session.next_requested.connect(_ride_next)
+	session.next_requested.connect(_leave.bind(_ride_next))
 	session.skip_requested.connect(_on_skip_requested)
 	_start_session()
 
@@ -162,14 +208,16 @@ func _start_session() -> void:
 	session.settings_path = settings_path
 	session.model = garage.model_for(progress)
 	session.paint = garage.paint_for(progress)
-	session.levels_requested.connect(show_levels)
+	session.levels_requested.connect(_leave.bind(show_levels))
+	_new_chapter = -1
+	_chapters_before = _open_chapters()
 	add_child(session)
 	session.tricks.trick_landed.connect(_on_trick_landed)
 	_points_shown = points()
 
 
 func _clear() -> void:
-	for screen: Node in [session, level_select, garage_screen]:
+	for screen: Node in [session, level_select, garage_screen, chapter_opening]:
 		if is_instance_valid(screen):
 			# Out of the tree now, so two rides never share the physics world.
 			remove_child(screen)
@@ -177,6 +225,7 @@ func _clear() -> void:
 	session = null
 	level_select = null
 	garage_screen = null
+	chapter_opening = null
 
 
 func _ride_next() -> void:
@@ -203,6 +252,7 @@ func _on_finished(seconds: float, is_clean: bool) -> void:
 		if is_clean:
 			progress.record_feat("clean_roads", 1)
 	_show_rewards(before)
+	_look_for_new_chapter()
 	if not had_rival and rivals.is_open(0, progress, catalog.passed_count(progress)):
 		session.hud.add_detail("New: stunt parks, and a duel with %s." % rivals.rivals[0].title)
 	_keep_ghost()
@@ -310,7 +360,8 @@ func _on_crashed() -> void:
 
 func _on_skip_requested() -> void:
 	progress.skip(session.level.id)
-	_ride_next()
+	_look_for_new_chapter()
+	_leave(_ride_next)
 
 
 func _has_next() -> bool:

@@ -93,6 +93,7 @@ func _joint_error(bike: Motorcycle) -> float:
 func _check_memory() -> void:
 	var path: String = "user://soak_progress_%d.cfg" % OS.get_process_id()
 	var app: App = load("res://scenes/app.tscn").instantiate()
+	app.starts_riding = false
 	app.progress_path = path
 	app.settings_path = "user://soak_%d.cfg" % OS.get_process_id()
 	app.ghost_folder = "user://soak_ghosts"

@@ -26,6 +26,7 @@ func _initialize() -> void:
 	_folder = OS.get_cmdline_user_args()[0]
 	DirAccess.remove_absolute(PROGRESS)
 	var app: App = load("res://scenes/app.tscn").instantiate()
+	app.starts_riding = false
 	app.progress_path = PROGRESS
 	app.settings_path = SETTINGS
 	app.ghost_folder = "user://capture_ghosts"

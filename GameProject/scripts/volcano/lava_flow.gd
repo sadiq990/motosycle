@@ -54,7 +54,7 @@ func advance(bike: Motorcycle, delta: float) -> void:
 	else:
 		_sound.volume_linear = clampf(1.0 - (rear - front) / EARSHOT, 0.05, 1.0)
 		if rear < front - REACH and not bike.is_crashed:
-			bike.crash()
+			bike.crash(&"chase")
 
 
 ## In px/s, where the front is now.

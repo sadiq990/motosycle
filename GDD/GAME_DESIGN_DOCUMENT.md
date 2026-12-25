@@ -100,6 +100,11 @@ Gold is 7 percent slower than the ride of the test autopilot, and 12 percent slo
 
 ## 6. Difficulty and progression
 
+- The first start opens First Light at once. The level list comes after the first ride.
+- Lessons in First Light and Long Shadow stay on screen until the player has held the right control for half a second. They never stop the ride.
+- A crash says why it happened, in one line, when the cause is clear.
+- After five falls between the same two checkpoints the rider steadies the bike until the next one. The game says so, and the ride does not count as clean.
+- The shape of the first ten levels stays. On 2026-12-25 a simulated rider with slow, clumsy reactions passed at least half of all tries in every section, and most failures came from arriving too slowly. So the game explains speed instead of removing walls.
 - Levels 1 to 3 should be finished by nearly every new player within five attempts.
 - Difficulty rises in a sawtooth: each new idea starts easier than the previous level ended.
 - Finishing a level unlocks the next. After ten crashes on an unfinished level, the game offers to skip it. A skipped level opens the next one and comes back at the end of the list.

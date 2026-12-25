@@ -32,6 +32,9 @@ const CLEAR_LEAD: float = 130.0
 ## Falls that end a stunt run. Without a limit, trying each jump until it works
 ## would be the best way to score.
 const STUNT_FALLS: int = 3
+## After this many falls between the same two checkpoints the game steadies the
+## bike until the next one.
+const HELP_AFTER: int = 5
 const FINISH_BRAKE: float = 0.5
 ## Landing speed, along the ground normal, that shakes the camera fully.
 const FULL_IMPACT: float = 900.0
@@ -88,6 +91,14 @@ var _stalled: float = 0.0
 var _stuck: float = 0.0
 var _reached_x: float = 0.0
 var _next_tip: int = 0
+var _lesson := RidingLesson.new()
+## Falls since the last checkpoint. Starting over does not forget them.
+var _falls_here: int = 0
+## The last speed board, as distance and speed, and how fast the bike passed it.
+var _board: Vector2 = Vector2.ZERO
+var _board_speed: float = 0.0
+## Seconds since the last jump.
+var _ground_time: float = 0.0
 ## The clock of the rival. Unlike the player's, it runs on after the finish.
 var _duel_time: float = 0.0
 ## 1 while the player leads, -1 while the rival does.
@@ -189,11 +200,11 @@ func _physics_process(delta: float) -> void:
 	if opponent and _has_started and not _is_away:
 		_duel_time += delta / Engine.time_scale
 	if bike.chassis.global_position.y > terrain.lowest_y() + FALL_MARGIN:
-		bike.crash()
+		bike.crash(&"fall")
 	for wheel: BikeWheel in [bike.rear_wheel, bike.front_wheel]:
 		var surface: SurfaceType = wheel.surface() if wheel.is_grounded else null
 		if surface and surface.is_deadly:
-			bike.crash()
+			bike.crash(&"liquid")
 
 
 func _process(delta: float) -> void:
@@ -210,7 +221,7 @@ func _process(delta: float) -> void:
 	if is_journey:
 		_backdrop.palette = JourneySky.at(_along(delta))
 	_backdrop.volcano = _volcano_strength()
-	_show_tips()
+	_show_tips(delta)
 	if daylight or is_journey or opponent or park or level.snow > 0.0 or level.volcano.y > level.volcano.x:
 		var darkness: float = _backdrop.palette.darkness()
 		_rival.headlight = darkness
@@ -254,10 +265,23 @@ func _show_duel(delta: float) -> void:
 
 
 ## Each tip shows once, just before the place it is about.
-func _show_tips() -> void:
+func _show_tips(delta: float) -> void:
+	if is_finished or bike.is_crashed:
+		return
+	if _lesson.advance(delta, rider):
+		haptics.checkpoint()
+		hud.end_lesson(true)
 	if (teaches and _next_tip < level.tip_places.size()
 			and bike.chassis.global_position.x >= level.tip_places[_next_tip]):
-		hud.show_tip(level.tip_texts[_next_tip])
+		_lesson.stop()
+		hud.end_lesson(false)
+		var control: String = (level.tip_controls[_next_tip]
+				if _next_tip < level.tip_controls.size() else "")
+		if control.is_empty():
+			hud.show_tip(level.tip_texts[_next_tip])
+		else:
+			_lesson.start(level.tip_texts[_next_tip], control)
+			hud.show_lesson(_lesson.text, _lesson.control)
 		_next_tip += 1
 
 
@@ -381,6 +405,8 @@ func _ride(delta: float) -> void:
 		recording.record(elapsed, bike)
 	course.advance_hazards(bike, delta)
 	tricks.advance(bike, delta)
+	_ground_time = 0.0 if bike.is_airborne else _ground_time + delta
+	_watch_boards()
 	_watch_for_stall(delta)
 	if not bike.is_crashed:
 		var rear: float = minf(
@@ -389,6 +415,21 @@ func _ride(delta: float) -> void:
 		course.update_progress(rear)
 	if daylight and daylight.is_out() and not is_finished:
 		_end_run("Night fell")
+
+
+## Remembers the speed at each board, to explain a crash behind it.
+func _watch_boards() -> void:
+	var x: float = bike.chassis.global_position.x
+	for board: Vector2 in level.signs:
+		if board.x > _board.x and x >= board.x and x < board.x + bike.chassis.linear_velocity.x * 0.1:
+			_board = board
+			_board_speed = bike.chassis.linear_velocity.x
+
+
+## Only where the ride can go on after a fall, and never against a rival or for
+## points.
+func _may_help() -> bool:
+	return daylight == null and opponent == null and park == null
 
 
 ## A bike that ran out of speed cannot reverse, so the way back is offered.
@@ -436,6 +477,15 @@ func _spawn() -> void:
 	_stalled = 0.0
 	_stuck = 0.0
 	_reached_x = bike.position.x
+	_board = Vector2.ZERO
+	_ground_time = 1.0
+	if _may_help() and _falls_here >= HELP_AFTER:
+		bike.is_steadied = true
+		is_clean = false
+	if bike.is_steadied and _falls_here == HELP_AFTER:
+		hud.show_tip("Your rider now steadies the bike until the next checkpoint")
+	elif _lesson.is_active():
+		hud.show_lesson(_lesson.text, _lesson.control)
 	_update_controls()
 
 
@@ -443,6 +493,8 @@ func _on_checkpoint_reached(number: int, total: int) -> void:
 	_checkpoint_sound.play()
 	haptics.checkpoint()
 	tricks.save_checkpoint()
+	_falls_here = 0
+	bike.is_steadied = false
 	if daylight:
 		_pass_gate(number)
 		return
@@ -527,7 +579,10 @@ func _on_bike_crashed() -> void:
 		else:
 			_end_stunt(false)
 	else:
-		hud.show_crashed(can_return())
+		_falls_here += 1
+		var at: float = bike.chassis.global_position.x
+		hud.show_crashed(can_return(), CrashAdvice.explain(bike, terrain.angle_at(at),
+				_ground_time, _board, _board_speed, level.snow > 0.0))
 		crashed.emit()
 
 

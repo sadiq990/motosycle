@@ -101,8 +101,9 @@ func show_riding() -> void:
 	_panel.hide()
 
 
-func show_crashed(has_checkpoint: bool) -> void:
-	_show_panel("You crashed", "",
+## `advice` says why it happened. It may be empty.
+func show_crashed(has_checkpoint: bool, advice: String = "") -> void:
+	_show_panel("You crashed", advice,
 			"Back to checkpoint" if has_checkpoint else "Try again", has_checkpoint)
 
 
@@ -342,6 +343,23 @@ func show_title(title: String, idea: String) -> void:
 
 func show_tip(text: String) -> void:
 	_show_toast(text, TIP_TIME)
+
+
+## A tip that waits for the player to use a control. With pads the right one
+## pulses, and without them the text names the key.
+func show_lesson(text: String, control: StringName) -> void:
+	_show_toast(text if is_touch() else "%s (%s)" % [text, RidingLesson.key_name(control)],
+			TIP_TIME)
+	_toast_tween.kill()
+	_touch.lesson = control
+
+
+func end_lesson(is_learned: bool) -> void:
+	_touch.lesson = &""
+	if is_learned:
+		_show_toast("Good", TOAST_TIME * 0.5)
+	else:
+		_toast.hide()
 
 
 func _show_toast(text: String, duration: float) -> void:

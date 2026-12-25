@@ -89,6 +89,9 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 | `ui/hud.gd` | Ride display, crash panel, and finish panel |
 | `ui/pause_menu.gd` | Pause screen with settings |
 | `ui/safe_area.gd` | Margins for the notch and home indicator |
+| `game/riding_lesson.gd` | A tip that waits until the player has used a control |
+| `game/crash_advice.gd` | Says why a ride ended |
+| `chapter/chapter_opening.gd` | The scene that introduces a new chapter |
 | `game/game_session.gd` | One ride: spawn, clock, crash, retry, finish, pause |
 
 ## Art, effects, and sound

@@ -25,6 +25,9 @@ const MEDAL_TITLES: PackedStringArray = ["No medal", "Bronze", "Silver", "Gold"]
 ## Shown on the way until the level has been finished once.
 @export var tip_places: PackedFloat32Array = []
 @export var tip_texts: PackedStringArray = []
+## The control each tip asks for, or empty. Such a tip stays until the player has
+## used the control. The list may be shorter than the texts.
+@export var tip_controls: PackedStringArray = []
 @export_group("Track")
 ## Surface control points. Y points down, so hills have negative Y.
 @export var points: PackedVector2Array = []

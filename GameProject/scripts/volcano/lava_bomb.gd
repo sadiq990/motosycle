@@ -46,7 +46,7 @@ func advance(bike: Motorcycle, delta: float) -> void:
 	if before < FALL_TIME and _time >= FALL_TIME:
 		_sound.play()
 	if _time < FALL_TIME and not bike.is_crashed and _hits(bike):
-		bike.crash()
+		bike.crash(&"rock")
 
 
 func reset() -> void:

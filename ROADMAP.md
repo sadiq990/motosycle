@@ -107,5 +107,13 @@
 - [x] A way back for bikes that rock at the foot of a climb
 - [ ] Adjust speeds and medal times after people have played
 
+## Phase 17: First five minutes (built, awaiting playtest)
+- [x] The first start opens the first level
+- [x] Lessons that wait for the player, with a pulsing pad
+- [x] A line that explains each crash
+- [x] Help after five falls in one place
+- [x] A scene when a chapter opens
+- [ ] Watch a person who has never seen the game play it, without helping
+
 ## Maintenance
 - [ ] Move to Godot 4.8 once 4.8.1 is out, and rerun every test
