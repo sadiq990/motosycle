@@ -85,7 +85,7 @@ func show_chapter(index: int, later: Callable) -> void:
 	_clear()
 	chapter_opening = CHAPTER_SCENE.instantiate()
 	chapter_opening.setup(index == catalog.winter_chapter, catalog.levels[index].title,
-			garage.model_for(progress), garage.paint_for(progress))
+			garage.model_for(progress), garage.paint_for(progress), garage.gear_for(progress))
 	chapter_opening.ride_chosen.connect(ride.bind(index))
 	chapter_opening.later_chosen.connect(later)
 	add_child(chapter_opening)
@@ -208,6 +208,7 @@ func _start_session() -> void:
 	session.settings_path = settings_path
 	session.model = garage.model_for(progress)
 	session.paint = garage.paint_for(progress)
+	session.gear = garage.gear_for(progress)
 	session.levels_requested.connect(_leave.bind(show_levels))
 	_new_chapter = -1
 	_chapters_before = _open_chapters()

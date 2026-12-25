@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.18.0 (2026-12-25)
+
+### Added
+- Seven outfits for the rider: Rider, Racer, Scout, Fox, Knight, Astronaut, and Viking. Scarves, tails, and plumes move with the wind.
+- Four paints: Frost, Copper, Aurora, and Champion.
+- An outfit of their own for each of the six rivals.
+- 3 more tests.
+
+### Changed
+- The garage has a tab each for bikes, paints, and riders. Paints with two colors show both.
+
 ## 0.17.0 (2026-12-25)
 
 ### Added

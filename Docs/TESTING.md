@@ -81,6 +81,8 @@ It imports the project, checks that every script compiles, and runs each physics
 | `holding_longer_turns_more_flips`, `flips_are_worth_more_each` | The catch lands every hold upright, and greed pays |
 | `balancing_rider_survives_descents`, `corrections_never_flip` | A rider with human faults gets down a hill, and a correction stays one |
 | `vent_throws_the_same_way`, `every_road_has_a_volcano` | A throw does not depend on speed, and no road lacks one |
+| `outfits_change_only_the_looks` | The same controls give the same ride in every outfit |
+| `every_outfit_draws`, `rivals_wear_their_own` | Outfits draw without faults, riding and thrown, and no two rivals share one |
 | `goals_count_and_open_paints` | Every goal can be reached, is saved, and counts for the garage |
 | `tips_stop_after_a_finish` | Tips show on the first ride only |
 | `slow_motion_ends`, `music_loops_and_can_be_off` | Time returns to normal, and the music switch works |

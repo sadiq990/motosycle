@@ -29,11 +29,15 @@ const _ENGINE: PackedVector2Array = [
 
 var model := BikeModel.new()
 var paint := BikePaint.new()
+var gear := RiderGear.new()
 ## From 0, off, to 1.
 var headlight: float = 0.0
 
+var _time: float = 0.0
 
-func _process(_delta: float) -> void:
+
+func _process(delta: float) -> void:
+	_time += delta
 	queue_redraw()
 
 
@@ -49,7 +53,7 @@ func _draw() -> void:
 		head_angle = bike.ragdoll.head_angle() - global_rotation
 	else:
 		joints = body * RiderPose.joints(bike.rider_lean)
-		RiderFigure.draw_far_limbs(self, joints)
+		RiderFigure.draw_far_limbs(self, joints, gear)
 
 	if headlight > 0.0:
 		_draw_headlight(body)
@@ -58,8 +62,9 @@ func _draw() -> void:
 	_draw_suspension(body, rear.origin, front.origin)
 	_draw_body(body)
 	if bike.ragdoll:
-		RiderFigure.draw_far_limbs(self, joints)
-	RiderFigure.draw_body(self, joints, head_angle, paint)
+		RiderFigure.draw_far_limbs(self, joints, gear)
+	RiderFigure.draw_body(self, joints, head_angle, paint, gear,
+			to_local_space.basis_xform(bike.chassis.linear_velocity), _time)
 
 
 ## A beam that fades with distance, and a glow at the lamp.

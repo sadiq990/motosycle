@@ -76,7 +76,8 @@ func _draw_portrait(strength: float) -> void:
 	body.append(Vector2(place.x + 62.0, size.y - FOOTING))
 	draw_colored_polygon(body, Color(paint.shade, maxf(strength, 0.8)))
 	draw_set_transform(place, 0.0, Vector2.ONE * PORTRAIT_SCALE * Vector2(-1.0, 1.0))
-	RiderFigure.draw_helmet(self, Transform2D.IDENTITY, paint)
+	HelmetFigure.draw(self, Transform2D.IDENTITY, paint,
+			_rival.gear.helmet if _rival.gear and not disabled else RiderGear.Helmet.PEAK)
 	draw_set_transform(Vector2.ZERO)
 
 

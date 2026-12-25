@@ -23,7 +23,7 @@ Lean back to lift the front wheel. Lean forward to hold a climb. Every crash is 
 - Stunt parks: trampolines, huge ramps, and rings. Flip for points, but land it.
 - Last Light: a new track every day. Ride as far as you can before night falls.
 - Long Road: ride out by day, through a moonlit night, and into the dawn.
-- Three bikes with their own handling, and ten paints
+- Three bikes with their own handling, fourteen paints, and seven outfits, all earned by riding
 - Backflips, wheelies, and chains for style points
 - Race the ghost of your own best ride
 - Plays offline. No ads, no accounts, no tracking.

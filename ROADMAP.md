@@ -115,5 +115,11 @@
 - [x] A scene when a chapter opens
 - [ ] Watch a person who has never seen the game play it, without helping
 
+## Phase 18: Outfits (built, awaiting playtest)
+- [x] Seven outfits, and four more paints
+- [x] A garage with a tab for bikes, paints, and riders
+- [x] An outfit for every rival
+- [ ] Ask people which outfits they want first, and adjust the points
+
 ## Maintenance
 - [ ] Move to Godot 4.8 once 4.8.1 is out, and rerun every test

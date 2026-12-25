@@ -1,12 +1,14 @@
 class_name GarageCatalog
 extends Resource
-## Every bike and paint, in the order they open.
+## Every bike, paint, and outfit, in the order they open.
 
 const MODEL: String = "bike"
 const PAINT: String = "paint"
+const GEAR: String = "gear"
 
 @export var models: Array[BikeModel] = []
 @export var paints: Array[BikePaint] = []
+@export var gears: Array[RiderGear] = []
 
 
 ## The bike with this name, or the first one.
@@ -29,10 +31,17 @@ func paint_for(progress: PlayerProgress) -> BikePaint:
 	return paints[0]
 
 
-## How many bikes and paints opened between two medal counts.
+func gear_for(progress: PlayerProgress) -> RiderGear:
+	for gear: RiderGear in gears:
+		if gear.id == progress.choice(GEAR):
+			return gear
+	return gears[0]
+
+
+## The names of everything that opened between two numbers of points.
 func opened_between(before: int, after: int) -> PackedStringArray:
 	var titles: PackedStringArray = []
-	for item: Resource in (models as Array) + (paints as Array):
+	for item: Resource in (models as Array) + (paints as Array) + (gears as Array):
 		var needed: int = item.get("needed")
 		if needed > before and needed <= after:
 			titles.append(item.get("title"))

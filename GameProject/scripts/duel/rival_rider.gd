@@ -22,6 +22,7 @@ var name_edge: Color = PALE
 
 var _now: PackedFloat32Array = []
 var _is_near: bool = false
+var _velocity: Vector2 = Vector2.ZERO
 var _engine := AudioStreamPlayer2D.new()
 
 
@@ -39,10 +40,12 @@ func _ready() -> void:
 func show_at(seconds: float) -> void:
 	var before: Vector2 = place()
 	_now = track.at(seconds)
+	_time = seconds
 	var speed: float = 0.0
 	if seconds > 0.1:
 		var earlier: PackedFloat32Array = track.at(seconds - 0.1)
-		speed = Vector2(_now[0] - earlier[0], _now[1] - earlier[1]).length() * 10.0
+		_velocity = Vector2(_now[0] - earlier[0], _now[1] - earlier[1]) * 10.0
+		speed = _velocity.length()
 	_engine.position = place()
 	var pitch: float = lerpf(IDLE_PITCH, TOP_PITCH, clampf(speed / TOP_SPEED, 0.0, 1.0))
 	_engine.pitch_scale = lerpf(_engine.pitch_scale, pitch * engine_pitch, 0.12)
@@ -72,14 +75,14 @@ func _draw() -> void:
 	var rear := Transform2D(_now[3] / WHEEL_RADIUS, Vector2(_now[3], _now[4]))
 	var front := Transform2D(_now[5] / WHEEL_RADIUS, Vector2(_now[5], _now[6]))
 	var joints: PackedVector2Array = body * RiderPose.joints(_now[7])
-	RiderFigure.draw_far_limbs(self, joints)
+	RiderFigure.draw_far_limbs(self, joints, gear)
 	if headlight > 0.0:
 		_draw_headlight(body)
 	_draw_wheel(rear)
 	_draw_wheel(front)
 	_draw_suspension(body, rear.origin, front.origin)
 	_draw_body(body)
-	RiderFigure.draw_body(self, joints, body.get_rotation(), paint)
+	RiderFigure.draw_body(self, joints, body.get_rotation(), paint, gear, _velocity, _time)
 	_draw_name(joints[RiderPose.Joint.HEAD])
 
 

@@ -59,6 +59,17 @@ corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
 
+[sub_resource type="StyleBoxFlat" id="tab_on"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.078, 0.137, 0.165, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
 [sub_resource type="StyleBoxFlat" id="chip_pressed"]
 content_margin_left = 24.0
 content_margin_top = 12.0
@@ -207,6 +218,13 @@ Primary/base_type = &"Button"
 Primary/styles/hover = SubResource("primary")
 Primary/styles/normal = SubResource("primary")
 Primary/styles/pressed = SubResource("primary_pressed")
+Tab/base_type = &"Button"
+Tab/styles/hover = SubResource("chip")
+Tab/styles/hover_pressed = SubResource("tab_on")
+Tab/styles/normal = SubResource("chip")
+Tab/styles/pressed = SubResource("tab_on")
+Tab/colors/font_hover_pressed_color = Color(0.941, 0.914, 0.859, 1)
+Tab/colors/font_pressed_color = Color(0.941, 0.914, 0.859, 1)
 Title/base_type = &"Label"
 Title/font_sizes/font_size = 48
 Title/fonts/font = SubResource("strong")

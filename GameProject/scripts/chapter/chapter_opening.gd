@@ -24,6 +24,7 @@ var is_winter: bool = false
 var first_level: String = ""
 var model: BikeModel
 var paint: BikePaint
+var gear: RiderGear
 var bike: Motorcycle
 
 var _sky: SkyPalette
@@ -35,11 +36,12 @@ var _sky: SkyPalette
 
 ## Call it before adding the screen.
 func setup(new_is_winter: bool, new_first_level: String, new_model: BikeModel,
-		new_paint: BikePaint) -> void:
+		new_paint: BikePaint, new_gear: RiderGear) -> void:
 	is_winter = new_is_winter
 	first_level = new_first_level
 	model = new_model
 	paint = new_paint
+	gear = new_gear
 
 
 func _ready() -> void:
@@ -57,7 +59,7 @@ func _ready() -> void:
 	(%Ride as Button).grab_focus(true)
 	bike = BIKE_SCENE.instantiate()
 	if model:
-		bike.wear(model, paint)
+		bike.wear(model, paint, gear)
 	bike.position = Vector2(0, _terrain.height_at(0.0) - GameSession.SPAWN_CLEARANCE)
 	add_child(bike)
 	bike.is_steadied = true

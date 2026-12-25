@@ -16,6 +16,7 @@ extends Resource
 ## A bike from the garage.
 @export var bike: StringName = &"trail"
 @export var paint: BikePaint
+@export var gear: RiderGear
 @export_group("Track")
 @export var length: float = 36000.0
 ## 0 for the mildest speed pieces at the end of the track, 1 for the hardest.

@@ -70,6 +70,7 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 | `last_light/daylight.gd` | Light left in a ride, and what brings it back |
 | `last_light/falling_sky.gd` | Turns the light left into a sky |
 | `garage/bike_model.gd`, `bike_paint.gd` | One bike, and one paint |
+| `garage/rider_gear.gd`, `bike/helmet_figure.gd` | One outfit, and how each helmet is drawn |
 | `garage/garage_catalog.gd` | All of them, and which is chosen |
 | `ui/garage_screen.gd`, `garage_card.gd` | The garage, and one choice in it |
 | `ui/mode_card.gd` | Way into Last Light or a long road, on the level list |

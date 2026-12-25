@@ -9,6 +9,12 @@
 [ext_resource type="Resource" path="res://resources/skies/ember.tres" id="ember"]
 [ext_resource type="Resource" path="res://resources/skies/midnight.tres" id="midnight"]
 [ext_resource type="Resource" path="res://resources/skies/dusk.tres" id="dusk"]
+[ext_resource type="Resource" path="res://resources/gear/scout.tres" id="gear_scout"]
+[ext_resource type="Resource" path="res://resources/gear/viking.tres" id="gear_viking"]
+[ext_resource type="Resource" path="res://resources/gear/fox.tres" id="gear_fox"]
+[ext_resource type="Resource" path="res://resources/gear/racer.tres" id="gear_racer"]
+[ext_resource type="Resource" path="res://resources/gear/knight.tres" id="gear_knight"]
+[ext_resource type="Resource" path="res://resources/gear/astronaut.tres" id="gear_astronaut"]
 
 [sub_resource type="Resource" id="mira_paint"]
 script = ExtResource("paint")
@@ -27,6 +33,7 @@ after_losing = "You ride like you mean it."
 after_winning = "See? No rush at all."
 bike = &"trail"
 paint = SubResource("mira_paint")
+gear = ExtResource("gear_scout")
 length = 30000.0
 hardness = 0.0
 has_volcano = false
@@ -49,6 +56,7 @@ after_losing = "Hm. Lighter is faster, then."
 after_winning = "Weight wins. Always has."
 bike = &"hauler"
 paint = SubResource("otto_paint")
+gear = ExtResource("gear_viking")
 length = 34000.0
 hardness = 0.15
 has_volcano = false
@@ -71,6 +79,7 @@ after_losing = "Nobody stays with me. You did."
 after_winning = "Too slow! Again?"
 bike = &"hopper"
 paint = SubResource("wren_paint")
+gear = ExtResource("gear_fox")
 length = 38000.0
 hardness = 0.3
 is_dense = true
@@ -94,6 +103,7 @@ after_losing = "You were not even afraid."
 after_winning = "The fire likes me better."
 bike = &"trail"
 paint = SubResource("cinder_paint")
+gear = ExtResource("gear_racer")
 length = 42000.0
 hardness = 0.45
 is_dense = true
@@ -117,6 +127,7 @@ after_losing = "You see well at night."
 after_winning = "The dark was on my side."
 bike = &"hauler"
 paint = SubResource("sable_paint")
+gear = ExtResource("gear_knight")
 length = 46000.0
 hardness = 0.65
 is_dense = true
@@ -140,6 +151,7 @@ after_losing = "So it is your road now."
 after_winning = "Come back when you are ready."
 bike = &"trail"
 paint = SubResource("vale_paint")
+gear = ExtResource("gear_astronaut")
 length = 52000.0
 hardness = 0.9
 is_dense = true

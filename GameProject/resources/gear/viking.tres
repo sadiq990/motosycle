@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RiderGear" format=3]
+
+[ext_resource type="Script" path="res://scripts/garage/rider_gear.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"viking"
+title = "Viking"
+needed = 47
+helmet = 6
+trousers = Color(0.294, 0.247, 0.220, 1)
+far = Color(0.227, 0.204, 0.192, 1)
+boots = Color(0.427, 0.353, 0.290, 1)
+has_shoulder = true

@@ -33,7 +33,7 @@ Status: everything in this table is built.
 | Boost strip | Speeds a bike on the ground up to 980 px/s | P15 |
 | Ring | 200 points for flying through, given after a safe landing | P15 |
 | Last Light | A daily track ridden against fading light. No checkpoints to return to. | P8 |
-| Garage | Three bikes and ten paints, opened with points from medals, goals, beaten rivals, and stunt parks | P8, P12, P14, P15 |
+| Garage | Three bikes, fourteen paints, and seven outfits, opened with points from medals, goals, beaten rivals, and stunt parks. Gold in every level and all goals are enough for everything. | P8, P12, P14, P15, P18 |
 | Vent | Throws the bike up at a fixed speed. Keeps its forward speed. | P12 |
 | Lava | Ends the ride on touch, like water | P12 |
 | Lava flow | Breaks out 640 px behind the bike and follows at a steady pace. Touching it ends the ride. It cools at the end of its stretch. | P13 |

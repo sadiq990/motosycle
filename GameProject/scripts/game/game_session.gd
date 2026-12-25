@@ -48,9 +48,10 @@ var daylight: Daylight
 var is_journey: bool = false
 ## Shows the tips of the level. Set it before adding the scene.
 var teaches: bool = false
-## What the player rides. Set both before adding the scene.
+## What the player rides and wears. Set them before adding the scene.
 var model: BikeModel
 var paint: BikePaint
+var gear: RiderGear
 
 var bike: Motorcycle
 var elapsed: float = 0.0
@@ -137,6 +138,8 @@ func _ready() -> void:
 		_rival.track = opponent_ride
 		_rival.title = opponent.title
 		_rival.paint = opponent.paint
+		if opponent.gear:
+			_rival.gear = opponent.gear
 		_rival.model = opponent_model
 		_rival.engine_pitch = opponent_model.engine_pitch
 		_rival.show()
@@ -464,7 +467,7 @@ func _spawn() -> void:
 	bike = BIKE_SCENE.instantiate()
 	tricks.only_forward = park != null
 	if model:
-		bike.wear(model, paint)
+		bike.wear(model, paint, gear)
 	bike.position = Vector2(x, terrain.height_at(x) - SPAWN_CLEARANCE)
 	bike.crashed.connect(_on_bike_crashed)
 	bike.landed.connect(_on_bike_landed)

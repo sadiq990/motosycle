@@ -47,6 +47,12 @@ The pad that a lesson asks for has a pale frame that grows and fades. It is not 
 
 The bike is the only strong color on screen, whatever its paint. Orange in the interface still means the main action.
 
+## Outfits
+
+Rider, Racer, Scout, Fox, Knight, Astronaut, and Viking. Each one is known by the outline of its helmet at riding size, and most have one loose or added part: a scarf, a tail, a plume, a pack, or fur. The jersey keeps the paint of the bike, and everything else is steel, pale, or a muted cloth color, so the bike stays the strongest color. Cloth streams back with speed and hangs down at rest. Outfits never change the hit shapes.
+
+Every rival wears an outfit of their own, so they are known by shape as well as by color.
+
 ## Birds
 
 Birds are flat silhouettes in the ridge or ground color, never orange. Sky flocks move slowly in a loose V, beat a few times, and glide. Birds on the ground are a small surprise, not a hazard, so they stay clear of checkpoints and obstacles.

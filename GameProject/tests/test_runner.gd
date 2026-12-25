@@ -70,7 +70,8 @@ const TESTS: PackedStringArray = [
 	"winter_opens_after_eight_levels", "rocking_bike_can_go_back",
 	"new_player_starts_riding", "lessons_wait_for_the_player", "lesson_lights_its_pad",
 	"crashes_are_explained", "help_comes_after_five_falls", "new_chapter_has_an_opening",
-	"chapter_opening_fits_screens"]
+	"chapter_opening_fits_screens",
+	"outfits_change_only_the_looks", "every_outfit_draws", "rivals_wear_their_own"]
 
 ## Speeds that ride each level well, as pairs of distance and target speed.
 const PLANS: Dictionary[String, PackedVector2Array] = {
@@ -1671,10 +1672,10 @@ func _test_garage_opens_with_medals() -> bool:
 	await process_frame
 	app.show_garage()
 	var cards: Array[Node] = app.garage_screen.find_children("*", "GarageCard", true, false)
-	_check("one card for every bike and paint", cards.size()
-			== app.garage.models.size() + app.garage.paints.size())
+	_check("one card for every bike, paint, and outfit", cards.size()
+			== app.garage.models.size() + app.garage.paints.size() + app.garage.gears.size())
 	_check("only the first of each is open", cards.filter(func(card: Node) -> bool:
-			return not (card as Button).disabled).size() == 2)
+			return not (card as Button).disabled).size() == 3)
 	var total: int = (app.catalog.levels.size() * LevelData.Medal.GOLD
 			+ app.goals.goals.size() + app.rivals.rivals.size() * app.rivals.reward)
 	for card: Node in cards:
@@ -1704,6 +1705,64 @@ func _test_garage_opens_with_medals() -> bool:
 	return true
 
 
+## Two rides with the same controls must end in the same place, whatever is worn.
+func _test_outfits_change_only_the_looks() -> bool:
+	var app: App = _start_app()
+	await process_frame
+	var ends: PackedVector2Array = []
+	# The first ride in a fresh app starts at another moment within a frame, so it
+	# is ridden once before and not compared.
+	for i: int in [0, 0, 3, 6]:
+		var gear: RiderGear = app.garage.gears[i]
+		app.progress.choose(GarageCatalog.GEAR, gear.id)
+		app.ride(0)
+		_check("%s is worn" % gear.title, (app.session.bike.find_child(
+				"Visual", true, false) as BikeVisual).gear == gear)
+		app.session.rider = FullGas.new()
+		await _seconds(3.0)
+		ends.append(app.session.bike.chassis.global_position)
+	_check("the same ride %s" % ends, ends[1].distance_to(ends[2]) < 0.1
+			and ends[1].distance_to(ends[3]) < 0.1)
+	app.progress.choose(GarageCatalog.GEAR, &"no such outfit")
+	_check("an unknown outfit falls back", app.garage.gear_for(app.progress).id == &"rider")
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+## Riding, standing, and thrown. A shape that cannot be drawn logs an error, and
+## any error fails a test.
+func _test_every_outfit_draws() -> bool:
+	var garage: GarageCatalog = load("res://resources/bike/garage.tres")
+	_add_flat_ground()
+	for gear: RiderGear in garage.gears:
+		var bike: Motorcycle = _bike_scene.instantiate()
+		bike.wear(garage.models[0], garage.paints[0], gear)
+		bike.position = Vector2(0, -90)
+		_world.add_child(bike)
+		await _seconds(0.13)
+		bike.set_controls(1.0, 0.0, -1.0)
+		await _seconds(0.42)
+		bike.crash()
+		await _seconds(0.25)
+		_check("%s rides and falls" % gear.title, bike.ragdoll != null)
+		bike.free()
+	var kinds: Array = garage.gears.map(func(gear: RiderGear) -> int: return gear.helmet)
+	for kind: int in RiderGear.Helmet.values():
+		_check("helmet %d is used once" % kind, kinds.count(kind) == 1)
+	return true
+
+
+func _test_rivals_wear_their_own() -> bool:
+	var list: RivalList = load("res://resources/rivals.tres")
+	var worn: Array[RiderGear] = []
+	for rival: Rival in list.rivals:
+		_check("%s has an outfit nobody else has" % rival.title,
+				rival.gear != null and rival.gear not in worn)
+		worn.append(rival.gear)
+	return true
+
+
 func _test_garage_fits_screens() -> bool:
 	var screens: Dictionary[Vector2i, Vector4] = {
 		Vector2i(1280, 720): Vector4.ZERO, Vector2i(1280, 960): Vector4.ZERO,
@@ -1718,8 +1777,13 @@ func _test_garage_fits_screens() -> bool:
 		(app.garage_screen.find_child("SafeArea", true, false) as SafeArea).apply(margins)
 		await process_frame
 		await process_frame
-		_check_layout(app.garage_screen, Rect2(margins.x, margins.y,
-				size.x - margins.x - margins.z, size.y - margins.y - margins.w), "garage at %s" % size)
+		for kind: String in [GarageCatalog.MODEL, GarageCatalog.PAINT, GarageCatalog.GEAR]:
+			app.garage_screen.show_kind(kind)
+			await process_frame
+			await process_frame
+			_check_layout(app.garage_screen, Rect2(margins.x, margins.y,
+					size.x - margins.x - margins.z, size.y - margins.y - margins.w),
+					"garage, %s at %s" % [kind, size])
 		viewport.queue_free()
 		await process_frame
 	DirAccess.remove_absolute(_progress_path())

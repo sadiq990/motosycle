@@ -116,12 +116,14 @@ func celebrate() -> void:
 
 
 ## Takes the handling, sound, and looks of a bike. Call it before adding the bike.
-func wear(model: BikeModel, paint: BikePaint) -> void:
+func wear(model: BikeModel, paint: BikePaint, gear: RiderGear = null) -> void:
 	tuning = model.tuning
 	($Audio as BikeAudio).engine_pitch = model.engine_pitch
 	var visual: BikeVisual = $Visual
 	visual.model = model
 	visual.paint = paint
+	if gear:
+		visual.gear = gear
 
 
 func set_controls(new_throttle: float, new_brake: float, new_lean: float) -> void:
