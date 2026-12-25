@@ -2,7 +2,7 @@
 
 A 2D motorcycle physics game for iPhone, built with Godot 4 and GDScript.
 
-**Status:** Phase 18. Twenty levels in three chapters, six stunt parks for flips, duels against six rivals, long roads through the night and past a volcano, a new Last Light track every day, and three bikes with paints and outfits to earn, with medals, saved progress, final art, sound, touch controls, tricks, a ghost of the best ride, goals, music, settings, and credits. Playable on Windows. The iOS export is prepared but has never been built or run on an iPhone.
+**Status:** Phase 19. Twenty levels in three chapters, six stunt parks for flips, duels against six rivals, long roads through the night and past a volcano, a new Last Light track every day, and three bikes with paints and outfits to earn, with medals, saved progress, final art, sound, touch controls, tricks, a ghost of the best ride, goals, music, settings, and credits. Playable on Windows. The iOS export is prepared but has never been built or run on an iPhone.
 
 ## Run it
 
@@ -19,7 +19,7 @@ A 2D motorcycle physics game for iPhone, built with Godot 4 and GDScript.
 | R | Restart the level |
 | Esc / P | Pause and settings |
 
-`Tools\play.cmd touch` shows the touch controls and lets the mouse press them, one at a time. `Tools\play.cmd unlock` opens every level and the whole garage without changing your results.
+`Tools\play.cmd touch` shows the touch controls and lets the mouse press them, one at a time. Every level and the whole garage are open in these test builds, without changing your results. `Tools\play.cmd locked` shows the game as players will get it.
 
 ## Test it
 

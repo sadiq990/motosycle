@@ -68,7 +68,8 @@ const TESTS: PackedStringArray = [
 	"clumsy_rider_finishes_first_winter_levels", "clumsy_rider_finishes_last_winter_levels",
 	"wind_moves_the_landing", "avalanche_follows_the_slope", "thin_ice_breaks_and_slides",
 	"winter_opens_after_eight_levels", "rocking_bike_can_go_back",
-	"new_player_starts_riding", "lessons_wait_for_the_player", "lesson_lights_its_pad",
+	"game_opens_with_a_title", "title_leads_everywhere", "title_fits_screens",
+	"playtests_open_everything", "lessons_wait_for_the_player", "lesson_lights_its_pad",
 	"crashes_are_explained", "help_comes_after_five_falls", "new_chapter_has_an_opening",
 	"chapter_opening_fits_screens",
 	"outfits_change_only_the_looks", "every_outfit_draws", "rivals_wear_their_own"]
@@ -1223,6 +1224,14 @@ func _test_app_records_and_moves_on() -> bool:
 	await process_frame
 	_check("the pause menu leads back", app.session == null and app.level_select != null
 			and not paused)
+	app.ride(0)
+	app.session.pause()
+	(app.session.find_child("Ghost", true, false) as Button).button_pressed = false
+	_button(app.session, "MainMenu").pressed.emit()
+	await process_frame
+	_check("and to the title", app.session == null and app.title_screen != null and not paused)
+	_check("with the settings saved", not GameSettings.new(_settings_path()).ghost)
+	app.show_levels()
 	cards = _level_cards(app.level_select)
 	_check("the next level is open now", not (cards[1] as LevelCard).disabled)
 	app.ride(app.catalog.levels.size() - 1)
@@ -2841,24 +2850,111 @@ func _test_fire_opens_after_five_levels() -> bool:
 	return true
 
 
-## A first start leads into the first level, and every later one to the list.
-func _test_new_player_starts_riding() -> bool:
-	for is_new: bool in [true, false]:
-		DirAccess.remove_absolute(_progress_path())
-		if not is_new:
-			PlayerProgress.new(_progress_path()).record_crash(&"first_light")
-		var app: App = load("res://scenes/app.tscn").instantiate()
-		app.progress_path = _progress_path()
-		app.settings_path = _settings_path()
-		app.ghost_folder = _ghost_folder()
-		_world.add_child(app)
+## The first screen has one large button that goes on where the player stopped.
+func _test_game_opens_with_a_title() -> bool:
+	var app: App = _start_app()
+	app.show_title()
+	await _seconds(1.0)
+	_check("the title comes alone", app.title_screen != null and app.level_select == null
+			and app.session == null)
+	_check("the bike rides by itself", app.title_screen.bike.chassis.linear_velocity.x > 100.0)
+	(app.title_screen.get_node("%Play") as Button).pressed.emit()
+	_check("a new player rides the first level, with lessons", app.title_screen == null
+			and app.session.level.id == &"first_light" and app.session.teaches)
+	app.progress.record_finish(&"first_light", 40.0, true)
+	app.show_title()
+	(app.title_screen.get_node("%Play") as Button).pressed.emit()
+	_check("later it goes on with the next", app.session.level == app.catalog.levels[1])
+	for level: LevelData in app.catalog.levels:
+		app.progress.record_finish(level.id, 40.0, true)
+	app.show_title()
+	_check("and then with a long road",
+			(app.title_screen.get_node("%Play") as PlayButton).target == "Long Road 1")
+	(app.title_screen.get_node("%Play") as Button).pressed.emit()
+	_check("which starts", app.session != null and app.session.level not in app.catalog.levels)
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+func _test_title_leads_everywhere() -> bool:
+	var app: App = _start_app()
+	for way: String in ["ToLevels", "ToDuels", "ToStunts"]:
+		app.show_title()
+		(app.title_screen.get_node("%" + way) as Button).pressed.emit()
+		_check("%s opens its page" % way, app.title_screen == null and app.level_select != null
+				and (app.level_select.get_node({"ToLevels": "%Grid", "ToDuels": "%DuelGrid",
+				"ToStunts": "%StuntGrid"}[way]) as Control).visible)
+		(app.level_select.get_node("%ToTitle") as Button).pressed.emit()
+		_check("and the menu button leads back", app.title_screen != null
+				and app.level_select == null)
+	(app.title_screen.get_node("%ToGarage") as Button).pressed.emit()
+	_check("the garage opens", app.garage_screen != null)
+	app.garage_screen.closed.emit()
+	_check("and returns to the title", app.title_screen != null and app.garage_screen == null)
+	(app.title_screen.get_node("%ToLastLight") as Button).pressed.emit()
+	_check("Last Light starts", app.session != null and app.title_screen == null)
+	app.show_title()
+	var options := app.title_screen.get_node("%Options") as PauseMenu
+	(app.title_screen.get_node("%OpenSettings") as Button).pressed.emit()
+	_check("settings open without ride buttons", options.visible
+			and not (options.get_node("%RestartLevel") as Control).visible)
+	(options.get_node("%Toggles/Ghost") as Button).toggled.emit(false)
+	(options.get_node("%Resume") as Button).pressed.emit()
+	_check("and are saved", not options.visible and not GameSettings.new(_settings_path()).ghost)
+	app.free()
+	DirAccess.remove_absolute(_progress_path())
+	DirAccess.remove_absolute(_settings_path())
+	return true
+
+
+func _test_title_fits_screens() -> bool:
+	var screens: Dictionary[Vector2i, Vector4] = {
+		Vector2i(1280, 720): Vector4.ZERO, Vector2i(1280, 960): Vector4.ZERO,
+		Vector2i(1560, 720): Vector4(108, 0, 108, 39)}
+	for size: Vector2i in screens:
+		var viewport := SubViewport.new()
+		viewport.size = size
+		_world.add_child(viewport)
+		var app: App = _start_app(viewport)
+		app.show_title()
+		var margins: Vector4 = screens[size]
+		(app.title_screen.find_child("SafeArea", true, false) as SafeArea).apply(margins)
+		var safe := Rect2(margins.x, margins.y, size.x - margins.x - margins.z,
+				size.y - margins.y - margins.w)
 		await process_frame
-		_check("rides at once: %s" % is_new, (app.session != null) == is_new
-				and (app.level_select == null) == is_new)
-		if is_new:
-			_check("in the first level, with lessons",
-					app.session.level.id == &"first_light" and app.session.teaches)
-		app.free()
+		await process_frame
+		_check_layout(app.title_screen, safe, "title at %s" % size)
+		var play := app.title_screen.get_node("%Play") as PlayButton
+		_check("the button is above the row", not play.get_global_rect().intersects(
+				(app.title_screen.get_node("%ToLevels") as Control).get_global_rect()))
+		for i: int in app.catalog.levels.size():
+			play.target = "%d  %s" % [i + 1, app.catalog.levels[i].title]
+			if not play.text_fits():
+				_check("%s fits on the button" % play.target, false)
+		app.title_screen.get_node("%Options").call("open_settings", true)
+		await process_frame
+		await process_frame
+		_check_layout(app.title_screen.get_node("%Options") as Node, safe, "settings at %s" % size)
+		viewport.queue_free()
+		await process_frame
+	DirAccess.remove_absolute(_progress_path())
+	return true
+
+
+func _test_playtests_open_everything() -> bool:
+	var app: App = _start_app()
+	app.unlocks_all = true
+	app.show_levels()
+	await process_frame
+	_check("every card is open", _level_cards(app.level_select).all(
+			func(card: Node) -> bool: return not (card as Button).disabled))
+	app.show_garage()
+	_check("the whole garage too", app.garage_screen.find_children(
+			"*", "GarageCard", true, false).all(
+			func(card: Node) -> bool: return not (card as Button).disabled))
+	_check("without changing results", app.points() == 0)
+	app.free()
 	DirAccess.remove_absolute(_progress_path())
 	return true
 
@@ -3319,7 +3415,8 @@ func _progress_path() -> String:
 func _start_app(parent: Node = _world) -> App:
 	DirAccess.remove_absolute(_progress_path())
 	var app: App = load("res://scenes/app.tscn").instantiate()
-	app.starts_riding = false
+	app.starts_at_title = false
+	app.unlocks_all = false
 	app.progress_path = _progress_path()
 	app.settings_path = _settings_path()
 	app.ghost_folder = _ghost_folder()

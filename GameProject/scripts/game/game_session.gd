@@ -7,6 +7,7 @@ signal finished(seconds: float, is_clean: bool)
 signal crashed
 signal next_requested
 signal levels_requested
+signal title_requested
 signal skip_requested
 ## A Last Light ride is over, after this many metres.
 signal run_ended(metres: int)
@@ -160,6 +161,7 @@ func _ready() -> void:
 	hud.levels_requested.connect(levels_requested.emit)
 	hud.skip_requested.connect(skip_requested.emit)
 	hud.pause_menu.levels_requested.connect(levels_requested.emit)
+	hud.pause_menu.title_requested.connect(title_requested.emit)
 	settings = GameSettings.new(settings_path)
 	settings.changed.connect(_apply_settings)
 	hud.pause_menu.setup(settings)

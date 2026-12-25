@@ -1,11 +1,13 @@
 class_name LevelSelect
 extends CanvasLayer
-## The level list, and the first screen of the game. One tap starts a ride.
+## The level list, with a page for each chapter, the duels, and the stunt parks.
+## One tap starts a ride.
 
 signal level_chosen(index: int)
 signal last_light_chosen
 signal road_chosen
 signal garage_chosen
+signal title_chosen
 signal duel_chosen(index: int)
 signal stunt_chosen(index: int)
 
@@ -24,8 +26,7 @@ var _catalog: LevelCatalog
 
 
 func _ready() -> void:
-	# The name is set once, in the project settings.
-	(%Title as Label).text = ProjectSettings.get_setting("application/config/name")
+	(%ToTitle as Button).pressed.connect(title_chosen.emit)
 	(%OpenGoals as Button).pressed.connect(_goals.show)
 	_goals.credits_requested.connect(_credits.open)
 	(%ToFire as Button).pressed.connect(show_page.bind(Page.FIRE))
@@ -36,6 +37,11 @@ func _ready() -> void:
 	(%LastLight as Button).pressed.connect(last_light_chosen.emit)
 	(%LongRoad as Button).pressed.connect(road_chosen.emit)
 	(%OpenGarage as Button).pressed.connect(garage_chosen.emit)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ride_pause") and not _goals.visible and not _credits.visible:
+		title_chosen.emit()
 
 
 func setup(catalog: LevelCatalog, progress: PlayerProgress, goals: GoalList,
@@ -123,6 +129,7 @@ func _page_grid(page: Page) -> GridContainer:
 
 
 func show_page(page: Page) -> void:
+	(%Title as Label).text = {Page.DUELS: "Duels", Page.STUNTS: "Stunts"}.get(page, "Levels")
 	for other: Page in Page.values():
 		_page_grid(other).visible = other == page
 	(%Left as Control).visible = page != Page.FIRST

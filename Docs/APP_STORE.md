@@ -38,7 +38,7 @@ No violence beyond a rider falling off a bike. Expected rating: 4+.
 
 ## Screenshots
 
-Apple wants them in the size of the largest iPhone, in landscape. `tests/capture_levels.gd` makes images to choose from. Suggested order: a backflip, Last Light at dusk, the garage, the level list, a finish with a gold medal.
+Use a release build, or `--locked`: debug builds show every level open. Apple wants them in the size of the largest iPhone, in landscape. `tests/capture_levels.gd` makes images to choose from. Suggested order: a backflip, Last Light at dusk, the garage, the level list, a finish with a gold medal.
 
 ## Before submitting
 

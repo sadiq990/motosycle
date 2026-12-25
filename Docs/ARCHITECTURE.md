@@ -3,6 +3,7 @@
 ## Flow
 
 ```
+App -> TitleScreen (Play, and the way to every page)
 App -> LevelSelect (level list)
  |  -> GameSession (one ride, signals: finished, crashed, next, levels, skip)
  +---- LevelCatalog, PlayerProgress
@@ -19,7 +20,7 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 
 | Script | Responsibility |
 |---|---|
-| `app/app.gd` | Switches between the level list and a ride, and records results |
+| `app/app.gd` | Switches between the title, the level list, and a ride, and records results. `unlocks_all` opens everything in debug builds only |
 | `progress/player_progress.gd` | Best times, crashes, and skips, and their file |
 | `level/level_catalog.gd` | Playing order and which levels are open |
 | `level/sky_palette.gd` | Colors of one sky |
@@ -73,6 +74,8 @@ Calls go down and signals go up. `Motorcycle` accepts three numbers through `set
 | `garage/rider_gear.gd`, `bike/helmet_figure.gd` | One outfit, and how each helmet is drawn |
 | `garage/garage_catalog.gd` | All of them, and which is chosen |
 | `ui/garage_screen.gd`, `garage_card.gd` | The garage, and one choice in it |
+| `chapter/showcase.gd` | A screen behind which the player's bike rides by itself. The title and the chapter openings extend it |
+| `title/title_screen.gd`, `title/play_button.gd` | First screen, and its large button |
 | `ui/mode_card.gd` | Way into Last Light or a long road, on the level list |
 | `effects/slow_motion.gd` | Slows time for a moment |
 | `settings/game_settings.gd` | Player preferences and their file |

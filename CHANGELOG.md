@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.19.0 (2026-12-25)
+
+### Added
+- A title screen. Play goes on where the player stopped, and the player's own bike rides behind it from day into night.
+- A main menu button in the pause menu.
+- Settings can be opened from the title, and not only during a ride.
+- 3 more tests.
+
+### Fixed
+- Settings changed in the pause menu were lost when the player left the ride from there.
+
+### Changed
+- The game opens with the title instead of the level list or the first ride.
+- Debug builds open every level and the whole garage, for playtests. `play.cmd locked` replaces `play.cmd unlock`. Release builds are always locked.
+
 ## 0.18.0 (2026-12-25)
 
 ### Added

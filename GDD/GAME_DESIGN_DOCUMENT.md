@@ -100,7 +100,7 @@ Gold is 7 percent slower than the ride of the test autopilot, and 12 percent slo
 
 ## 6. Difficulty and progression
 
-- The first start opens First Light at once. The level list comes after the first ride.
+- The game opens with a title: the player's own bike rides behind it, from day into night. One tap on Play starts First Light for a new player, the next level later, and a long road once all levels are done.
 - Lessons in First Light and Long Shadow stay on screen until the player has held the right control for half a second. They never stop the ride.
 - A crash says why it happened, in one line, when the cause is clear.
 - After five falls between the same two checkpoints the rider steadies the bike until the next one. The game says so, and the ride does not count as clean.

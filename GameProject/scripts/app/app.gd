@@ -1,9 +1,10 @@
 class_name App
 extends Node
-## Moves between the level list and a ride, and records results.
+## Moves between the title, the level list, and a ride, and records results.
 
 const RIDE_SCENE: PackedScene = preload("res://scenes/main.tscn")
 const GARAGE_SCENE: PackedScene = preload("res://scenes/ui/garage.tscn")
+const TITLE_SCENE: PackedScene = preload("res://scenes/ui/title_screen.tscn")
 const CHAPTER_SCENE: PackedScene = preload("res://scenes/ui/chapter_opening.tscn")
 const LEVELS_SCENE: PackedScene = preload("res://scenes/ui/level_select.tscn")
 
@@ -23,13 +24,18 @@ const STUNT: int = -4
 var progress_path: String = "user://progress.cfg"
 var settings_path: String = "user://settings.cfg"
 var ghost_folder: String = "user://ghosts"
-## A new player starts in the first level, and not in a list of closed ones.
-var starts_riding: bool = true
+## Tests turn this off, to start in the level list.
+var starts_at_title: bool = true
+## Opens every level, rival, park, and the whole garage, without changing the
+## results. For playtests, so only a debug build does it: a release for a store
+## is always locked. "--locked" shows a debug build the way players will see it.
+var unlocks_all: bool = OS.is_debug_build() and not "--locked" in OS.get_cmdline_user_args()
 var progress: PlayerProgress
 var session: GameSession
 var level_select: LevelSelect
 var garage_screen: GarageScreen
 var chapter_opening: ChapterOpening
+var title_screen: TitleScreen
 
 ## The level being ridden, LAST_LIGHT, LONG_ROAD, DUEL, or
 ## STUNT.
@@ -56,10 +62,39 @@ func _ready() -> void:
 		progress.follow_revision(level)
 	GameSettings.new(settings_path).apply_sound()
 	($Music as AudioStreamPlayer).play()
-	if starts_riding and not progress.has_tried(catalog.levels[0].id):
-		ride(0)
+	if starts_at_title:
+		show_title()
 	else:
 		show_levels()
+
+
+func show_title() -> void:
+	_clear()
+	var next: int = catalog.next_to_ride(progress)
+	title_screen = TITLE_SCENE.instantiate()
+	title_screen.wear(garage.model_for(progress), garage.paint_for(progress),
+			garage.gear_for(progress))
+	title_screen.setup("%d  %s" % [next + 1, catalog.levels[next].title] if next >= 0
+			else "Long Road %d" % progress.next_road(),
+			"%d of %d levels finished" % [catalog.finished_count(progress), catalog.levels.size()]
+			if catalog.passed_count(progress) > 0 else "Ride. Flip. Hold on.",
+			GameSettings.new(settings_path))
+	title_screen.play_chosen.connect(func() -> void:
+		if next >= 0:
+			ride(next)
+		else:
+			ride_road(progress.next_road()))
+	title_screen.levels_chosen.connect(show_levels)
+	title_screen.last_light_chosen.connect(ride_last_light)
+	title_screen.duels_chosen.connect(_show_page.bind(LevelSelect.Page.DUELS))
+	title_screen.stunts_chosen.connect(_show_page.bind(LevelSelect.Page.STUNTS))
+	title_screen.garage_chosen.connect(show_garage.bind(show_title))
+	add_child(title_screen)
+
+
+func _show_page(page: LevelSelect.Page) -> void:
+	show_levels()
+	level_select.show_page(page)
 
 
 func show_levels() -> void:
@@ -70,12 +105,12 @@ func show_levels() -> void:
 	level_select.road_chosen.connect(func() -> void: ride_road(progress.next_road()))
 	level_select.duel_chosen.connect(ride_duel)
 	level_select.stunt_chosen.connect(ride_stunt)
-	level_select.garage_chosen.connect(show_garage)
+	level_select.garage_chosen.connect(show_garage.bind(show_levels))
+	level_select.title_chosen.connect(show_title)
 	add_child(level_select)
-	# "--unlock" opens every level for playtests, without changing the results.
-	level_select.setup(catalog, progress, goals, _is_unlocked_for_playtest(), _last_level)
-	level_select.setup_duels(rivals, progress, _is_unlocked_for_playtest(), _last_level == DUEL)
-	level_select.setup_stunts(stunts, progress, _is_unlocked_for_playtest(), _last_level == STUNT)
+	level_select.setup(catalog, progress, goals, unlocks_all, _last_level)
+	level_select.setup_duels(rivals, progress, unlocks_all, _last_level == DUEL)
+	level_select.setup_stunts(stunts, progress, unlocks_all, _last_level == STUNT)
 
 
 ## Introduces a chapter, and then goes on with `later`, unless the player wants
@@ -84,8 +119,9 @@ func show_chapter(index: int, later: Callable) -> void:
 	_new_chapter = -1
 	_clear()
 	chapter_opening = CHAPTER_SCENE.instantiate()
-	chapter_opening.setup(index == catalog.winter_chapter, catalog.levels[index].title,
-			garage.model_for(progress), garage.paint_for(progress), garage.gear_for(progress))
+	chapter_opening.setup(index == catalog.winter_chapter, catalog.levels[index].title)
+	chapter_opening.wear(garage.model_for(progress), garage.paint_for(progress),
+			garage.gear_for(progress))
 	chapter_opening.ride_chosen.connect(ride.bind(index))
 	chapter_opening.later_chosen.connect(later)
 	add_child(chapter_opening)
@@ -114,17 +150,14 @@ func _look_for_new_chapter() -> void:
 	_chapters_before = now
 
 
-func show_garage() -> void:
+## `back` is where the garage was opened from.
+func show_garage(back: Callable = show_levels) -> void:
 	_clear()
 	garage_screen = GARAGE_SCENE.instantiate()
-	garage_screen.setup(garage, progress, 99 if _is_unlocked_for_playtest()
+	garage_screen.setup(garage, progress, 99 if unlocks_all
 			else points())
-	garage_screen.closed.connect(show_levels)
+	garage_screen.closed.connect(back)
 	add_child(garage_screen)
-
-
-func _is_unlocked_for_playtest() -> bool:
-	return "--unlock" in OS.get_cmdline_user_args()
 
 
 func ride(index: int) -> void:
@@ -210,6 +243,7 @@ func _start_session() -> void:
 	session.paint = garage.paint_for(progress)
 	session.gear = garage.gear_for(progress)
 	session.levels_requested.connect(_leave.bind(show_levels))
+	session.title_requested.connect(_leave.bind(show_title))
 	_new_chapter = -1
 	_chapters_before = _open_chapters()
 	add_child(session)
@@ -218,7 +252,7 @@ func _start_session() -> void:
 
 
 func _clear() -> void:
-	for screen: Node in [session, level_select, garage_screen, chapter_opening]:
+	for screen: Node in [session, level_select, garage_screen, chapter_opening, title_screen]:
 		if is_instance_valid(screen):
 			# Out of the tree now, so two rides never share the physics world.
 			remove_child(screen)
@@ -227,6 +261,7 @@ func _clear() -> void:
 	level_select = null
 	garage_screen = null
 	chapter_opening = null
+	title_screen = null
 
 
 func _ride_next() -> void:

@@ -121,5 +121,10 @@
 - [x] An outfit for every rival
 - [ ] Ask people which outfits they want first, and adjust the points
 
+## Phase 19: Title screen (built, awaiting playtest)
+- [x] A title with a large Play button, the player's own bike, and settings
+- [x] One tap to every page, and a way back to the title
+- [x] Everything open in debug builds, for playtests. Release builds stay locked
+
 ## Maintenance
 - [ ] Move to Godot 4.8 once 4.8.1 is out, and rerun every test
